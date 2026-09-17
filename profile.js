@@ -892,8 +892,7 @@ window.exportSurveyProfile = async function(surveyId) {
 
 window.showProfileAnalysis = function(surveyId, ownerUid = null) {
   const ownerPart = ownerUid ? `${ownerUid}/` : '';
-  const url = `${location.origin}${location.pathname}#analysis/${ownerPart}${surveyId}`;
-  window.open(url, '_blank');
+  location.hash = `#analysis/${ownerPart}${surveyId}`;
 };
 
 // ============================================================
@@ -1135,10 +1134,14 @@ window.publishSurvey = async function(id) {
 export function openUserLogin() {
   const modal = document.getElementById('user-login-modal');
   if (modal) modal.style.display = 'flex';
+  if (window.pushModalHistory) window.pushModalHistory('user-login-modal');
 }
 export function closeUserLogin() {
   const modal = document.getElementById('user-login-modal');
   if (modal) modal.style.display = 'none';
+  if (history.state && history.state.modalOpen) {
+    history.back();
+  }
 }
 export async function doUserLogin() {
   try {

@@ -64,10 +64,168 @@ window.requireLoginThenCreate = function() {
   }
 };
 
+// ============================================================
+// MODAL & NAVIGATION HELPERS (SPA HISTORY & BACK BUTTON)
+// ============================================================
+export function closeAnyOpenModal() {
+  let closed = false;
+
+  // 1. Modal de exportación
+  const exportModal = document.getElementById('export-modal-overlay');
+  if (exportModal) {
+    exportModal.remove();
+    closed = true;
+  }
+
+  // 2. Modal de compartir
+  const shareModal = document.getElementById('share-survey-modal');
+  if (shareModal && (shareModal.classList.contains('open') || shareModal.style.display === 'flex' || shareModal.style.display === 'block')) {
+    if (window.closeShareModal) window.closeShareModal();
+    else { shareModal.classList.remove('open'); shareModal.style.display = 'none'; }
+    closed = true;
+  }
+
+  // 3. Modal de login de usuario
+  const loginModal = document.getElementById('user-login-modal');
+  if (loginModal && (loginModal.classList.contains('open') || loginModal.style.display === 'flex' || loginModal.style.display === 'block')) {
+    if (window.closeUserLogin) window.closeUserLogin();
+    else { loginModal.classList.remove('open'); loginModal.style.display = 'none'; }
+    closed = true;
+  }
+
+  // 4. Modal de guía ESDL
+  const guideModal = document.getElementById('guide-modal');
+  if (guideModal && (guideModal.classList.contains('open') || guideModal.style.display === 'flex' || guideModal.style.display === 'block')) {
+    if (window.closeGuideModal) window.closeGuideModal();
+    else { guideModal.classList.remove('open'); guideModal.style.display = 'none'; }
+    closed = true;
+  }
+
+  // 5. Modal de importación
+  const importModal = document.getElementById('import-modal-overlay') || document.querySelector('.import-modal-overlay');
+  if (importModal) {
+    if (window.closeImportModal) window.closeImportModal();
+    else importModal.remove();
+    closed = true;
+  }
+
+  // 6. Modal de análisis de perfil
+  const profileModal = document.getElementById('profile-analysis-modal');
+  if (profileModal) {
+    profileModal.remove();
+    closed = true;
+  }
+
+  // 7. Modal de acciones de importación
+  const actionModal = document.getElementById('import-action-modal');
+  if (actionModal && actionModal.classList.contains('open')) {
+    actionModal.classList.remove('open');
+    closed = true;
+  }
+
+  // 8. Overlay de paneles mobile en builder
+  const panelOverlay = document.getElementById('panel-overlay');
+  if (panelOverlay && panelOverlay.style.display !== 'none') {
+    panelOverlay.click();
+    closed = true;
+  }
+
+  return closed;
+}
+window.closeAnyOpenModal = closeAnyOpenModal;
+
+export function pushModalHistory(modalName = 'modal') {
+  try {
+    if (!history.state || !history.state.modalOpen) {
+      history.pushState({ modalOpen: true, modalName }, '');
+    }
+  } catch(e) {}
+}
+window.pushModalHistory = pushModalHistory;
+
+export function appBack(fallbackHash = '#home') {
+  // Si hay un modal abierto, cerrarlo primero
+  if (closeAnyOpenModal()) return;
+
+  // Si hay historial en la sesión del navegador, volver atrás
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    // Si no hay historial previo, ir de forma segura a la pantalla fallback dentro de la app
+    location.hash = fallbackHash;
+  }
+}
+window.appBack = appBack;
+window._appBack = appBack;
+
+// ============================================================
+// ROUTING CENTRALIZADO Y CONTROL DE HISTORIAL
+// ============================================================
+function handleHash() {
+  window._navigatingFromHash = true;
+
+  const rawHash = location.hash || '';
+  const hash = rawHash.replace(/^#\/?/, ''); // quitar # o #/ inicial
+
+  try {
+    if (!hash || hash === 'home') {
+      const home = document.getElementById('home-screen');
+      if (home && !home.classList.contains('active')) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        home.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      safeRenderHomeScreen();
+    } else if (hash.startsWith('survey/')) {
+      const parts = hash.slice(7).split('/').filter(Boolean);
+      const ownerUid = parts.length > 1 ? parts[0] : null;
+      const id = parts.length > 1 ? parts[1] : parts[0];
+      if (id && window.takeSurvey) window.takeSurvey(id, ownerUid);
+    } else if (hash.startsWith('analysis/')) {
+      const parts = hash.slice(9).split('/').filter(Boolean);
+      const ownerUid = parts.length > 1 ? parts[0] : null;
+      const id = parts.length > 1 ? parts[1] : parts[0];
+      if (id && window.renderAnalysisScreen) window.renderAnalysisScreen(id, ownerUid);
+    } else if (hash.startsWith('search')) {
+      if (window.renderSearchScreen) window.renderSearchScreen();
+      else if (window.showScreen) window.showScreen('search-screen');
+    } else if (hash.startsWith('profile')) {
+      const parts = hash.slice(7).split('/').filter(Boolean);
+      const uid = parts[0] || (currentUser() ? currentUser().uid : null);
+      if (window.renderProfileScreen) window.renderProfileScreen(uid);
+      else if (window.showScreen) window.showScreen('profile-screen');
+    } else if (hash.startsWith('builder')) {
+      const parts = hash.slice(7).split('/').filter(Boolean);
+      const id = parts[0] || null;
+      if (id && window.editSurvey) {
+        window.editSurvey(id);
+      } else {
+        if (window.newSurvey) window.newSurvey();
+        else if (window.showScreen) window.showScreen('builder-screen');
+      }
+    } else if (hash.startsWith('admin')) {
+      if (window.showScreen) window.showScreen('admin-screen');
+      if (window.adminNav) window.adminNav('surveys', null);
+    }
+  } finally {
+    setTimeout(() => {
+      window._navigatingFromHash = false;
+    }, 50);
+  }
+}
+window.handleHash = handleHash;
+
 // Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
   updateDOMTranslations();
-  safeRenderHomeScreen();
+
+  // Pre-seed del historial si se ingresó directamente con un enlace profundo (deep link).
+  // Esto asegura que al pulsar "Atrás" en el navegador se regrese a #home de la app en vez de salir de la web.
+  const initialHash = location.hash;
+  if (initialHash && initialHash !== '#home' && initialHash !== '#' && initialHash !== '') {
+    history.replaceState({ screen: 'home' }, '', '#home');
+    history.pushState({ screen: 'deeplink' }, '', initialHash);
+  }
 
   // Close login modal on backdrop click
   const modal = document.getElementById('user-login-modal');
@@ -77,28 +235,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Handle hash-based routing (e.g. #survey/abc123)
-  function handleHash() {
-    const hash = location.hash;
-    if (hash.startsWith('#survey/')) {
-      const parts = hash.slice(8).split('/').filter(Boolean);
-      const ownerUid = parts.length > 1 ? parts[0] : null;
-      const id = parts.length > 1 ? parts[1] : parts[0];
-      if (id && window.takeSurvey) window.takeSurvey(id, ownerUid);
-    } else if (hash.startsWith('#analysis/')) {
-      const parts = hash.slice(10).split('/').filter(Boolean);
-      const ownerUid = parts.length > 1 ? parts[0] : null;
-      const id = parts.length > 1 ? parts[1] : parts[0];
-      if (id && window.renderAnalysisScreen) window.renderAnalysisScreen(id, ownerUid);
-    } else if (hash.startsWith('#search')) {
-      if (window.renderSearchScreen) window.renderSearchScreen();
-    } else if (hash.startsWith('#profile/')) {
-      const uid = hash.slice(9);
-      renderProfileScreen(uid);
+  // Interceptar el botón "Atrás" del navegador
+  window.addEventListener('popstate', (e) => {
+    // Si había un modal abierto y el usuario presionó 'Atrás', cerramos el modal y permanecemos en la pantalla
+    if (closeAnyOpenModal()) {
+      return;
     }
-  }
-  window.addEventListener('hashchange', handleHash);
-  if (location.hash) handleHash();
+    handleHash();
+  });
+
+  window.addEventListener('hashchange', () => {
+    handleHash();
+  });
+
+  // Renderizar la ruta inicial
+  handleHash();
 });
 
 // Sync nav on auth state change + F2 hero buttons

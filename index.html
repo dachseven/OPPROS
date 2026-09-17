@@ -144,7 +144,7 @@
       </svg>
       <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em;color:var(--text)">OPPROS</span>
     </div>
-    <button class="nav-btn" onclick="showScreen('home-screen'); if(!document.getElementById('public-feed-grid')) renderHomeScreen();" title="Volver"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
+    <button class="nav-btn" onclick="appBack('#home')" title="Volver"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
     <div class="nav-spacer"></div>
     <span id="builder-status" class="text-muted nav-txt">Sin guardar</span>
     <!-- Mobile panel toggles (solo visibles en mobile) -->
@@ -1185,22 +1185,38 @@ function acceptCookieBanner() {
 
 <!-- ES MODULES -->
 <script type="module" src="firebase-config.js"></script>
-<script type="module" src="data.js?v=4"></script>
+<script type="module" src="data.js?v=5"></script>
 <script type="module" src="builder.js"></script>
-<script type="module" src="survey.js"></script>
+<script type="module" src="survey.js?v=5"></script>
 <script type="module" src="admin.js"></script>
-<script type="module" src="app.js"></script>
-<script type="module" src="profile.js"></script>
+<script type="module" src="app.js?v=5"></script>
+<script type="module" src="profile.js?v=5"></script>
 <script type="module" src="feed.js"></script>
-<script type="module" src="analysis.js?v=4"></script>
-<script type="module" src="search.js"></script>
-<script type="module" src="app-init.js?v=4"></script>
+<script type="module" src="analysis.js?v=5"></script>
+<script type="module" src="search.js?v=5"></script>
+<script type="module" src="app-init.js?v=5"></script>
 <script>
 // Wrapper global para que el HTML inline funcione antes de que carguen los módulos
 function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
-  document.getElementById(id).classList.add('active');
+  if (window._showScreen) {
+    window._showScreen(id);
+  } else {
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    var el = document.getElementById(id);
+    if (el) el.classList.add('active');
+  }
 }
+function appBack(fallbackHash) {
+  if (window._appBack) {
+    window._appBack(fallbackHash);
+  } else if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    location.hash = fallbackHash || '#home';
+  }
+}
+window.appBack = appBack;
+
 function newSurvey()              { window._newSurvey             && window._newSurvey(); }
 function doLogin()                { window._doLogin               && window._doLogin(); }
 function doLogout()               { window._doLogout              && window._doLogout(); }
@@ -1220,8 +1236,8 @@ function deleteResponse(s,r)      { window._deleteResponse        && window._del
 function deleteSurveyFromHome(id) { window._deleteSurveyFromHome  && window._deleteSurveyFromHome(id); }
 function viewAnalysisFromHome(id) { window._viewAnalysisFromHome  && window._viewAnalysisFromHome(id); }
 function exportSurvey(id)         { window._exportSurvey          && window._exportSurvey(id); }
-function openImportModal()        { window._openImportModal        && window._openImportModal(); }
-function closeImportModal()       { window._closeImportModal       && window._closeImportModal(); }
+function openImportModal()        { if (window.pushModalHistory) window.pushModalHistory('import-modal'); if (window._openImportModal) window._openImportModal(); }
+function closeImportModal()       { if (window._closeImportModal) window._closeImportModal(); if (history.state && history.state.modalOpen) history.back(); }
 function previewImport()          { window._previewImport          && window._previewImport(); }
 function handleImportFile(el)     { window._handleImportFile       && window._handleImportFile(el); }
 function confirmImport()          { if (typeof window._confirmImport === 'function') window._confirmImport(); }
@@ -1231,8 +1247,8 @@ function doUserLogin()            { if (typeof window._doUserLogin === 'function
 function doUserLogout()           { if (typeof window._doUserLogout === 'function') window._doUserLogout(); else if (window.doUserLogout && window.doUserLogout !== doUserLogout) window.doUserLogout(); }
 function renderHomeScreen()       { if (typeof window._renderHomeScreen === 'function') window._renderHomeScreen(); else if (window.renderHomeScreen && window.renderHomeScreen !== renderHomeScreen) window.renderHomeScreen(); }
 function renderProfileScreen(uid) { if (typeof window._renderProfileScreen === 'function') window._renderProfileScreen(uid); else if (window.renderProfileScreen && window.renderProfileScreen !== renderProfileScreen) window.renderProfileScreen(uid); }
-function openGuideModal()         { if (typeof window._openGuideModal === 'function') window._openGuideModal(); }
-function closeGuideModal()        { if (typeof window._closeGuideModal === 'function') window._closeGuideModal(); }
+function openGuideModal()         { if (window.pushModalHistory) window.pushModalHistory('guide-modal'); if (typeof window._openGuideModal === 'function') window._openGuideModal(); }
+function closeGuideModal()        { if (typeof window._closeGuideModal === 'function') window._closeGuideModal(); if (history.state && history.state.modalOpen) history.back(); }
 function downloadGuide()          { openGuideModal(); }
 function downloadESDLFile()       { if (typeof window._downloadESDLFile === 'function') window._downloadESDLFile(); }
 function executeImportAction(act) { if (typeof window._executeImportAction === 'function') window._executeImportAction(act); }
@@ -1241,6 +1257,7 @@ function setSurveyColorPreset(hex) { if (typeof window._setSurveyColorPreset ===
 function closeImportActionModal() {
   var modal = document.getElementById('import-action-modal');
   if (modal) modal.classList.remove('open');
+  if (history.state && history.state.modalOpen) history.back();
 }
 
 function openShareModal(surveyId, ownerUid, title) {
@@ -1277,6 +1294,7 @@ function openShareModal(surveyId, ownerUid, title) {
 
   modal.classList.add('open');
   modal.style.display = 'flex';
+  if (window.pushModalHistory) window.pushModalHistory('share-modal');
 }
 
 function closeShareModal() {
@@ -1284,6 +1302,9 @@ function closeShareModal() {
   if (modal) {
     modal.classList.remove('open');
     modal.style.display = 'none';
+  }
+  if (history.state && history.state.modalOpen) {
+    history.back();
   }
 }
 

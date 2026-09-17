@@ -1337,10 +1337,33 @@ export async function exportSurveyCSV(surveyId, ownerUid = null) {
 }
 
 // ============================================================
-// SCREEN MANAGEMENT
+// SCREEN MANAGEMENT & SPA ROUTING SYNC
 // ============================================================
 export function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  // Sincronizar hash de la URL para que el historial del navegador (atrás/adelante) funcione siempre
+  if (!window._navigatingFromHash) {
+    const screenToHash = {
+      'home-screen': '#home',
+      'search-screen': '#search',
+      'profile-screen': '#profile',
+      'builder-screen': '#builder',
+      'admin-screen': '#admin'
+    };
+    const targetHash = screenToHash[id];
+    if (targetHash && location.hash !== targetHash) {
+      if (id === 'home-screen' && (!location.hash || location.hash === '#' || location.hash === '#home')) {
+        // Ya estamos en la pantalla principal
+      } else {
+        location.hash = targetHash;
+      }
+    }
+  }
 }
 window.showScreen = showScreen;
+window._showScreen = showScreen;
+

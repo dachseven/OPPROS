@@ -10,8 +10,15 @@ import { parseSurveyText, serializeSurvey } from './parser.js';
 import { t } from './i18n.js';
 
 // builder.js y survey.js exponen sus funciones vía window (no son ES modules)
-const takeSurvey = (id, ownerUid = null) => window.takeSurvey && window.takeSurvey(id, ownerUid);
-const editSurvey = (id) => window.editSurvey && window.editSurvey(id);
+const takeSurvey = (id, ownerUid = null) => {
+  const ownerPart = ownerUid ? `${ownerUid}/` : '';
+  location.hash = `#survey/${ownerPart}${id}`;
+  if (window.takeSurvey) window.takeSurvey(id, ownerUid);
+};
+const editSurvey = (id) => {
+  location.hash = `#builder/${id}`;
+  if (window.editSurvey) window.editSurvey(id);
+};
 
 export { showScreen };
 
@@ -117,11 +124,11 @@ export async function viewAnalysisFromHome(id) {
   const survey = await getSurveyById(id);
   const ownerUid = survey ? (survey._ownerId || survey.ownerId) : u.uid;
 
-  const url = `${location.origin}${location.pathname}#analysis/${ownerUid}/${id}`;
-  window.open(url, '_blank');
+  location.hash = `#analysis/${ownerUid}/${id}`;
 }
 
 export function newSurvey() {
+  location.hash = '#builder';
   import('./builder.js').then(m => m.newSurvey());
 }
 

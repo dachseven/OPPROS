@@ -53,7 +53,7 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
           <span style="font-weight:700;font-size:1.1rem;color:var(--text)">${t('search.title')}</span>
         </div>
         <div class="nav-spacer"></div>
-        <button class="nav-btn" onclick="showScreen('home-screen')">
+        <button class="nav-btn" onclick="appBack('#home')">
           <i class="ti ti-home"></i> <span class="nav-txt">${t('nav.home')}</span>
         </button>
         <button class="nav-btn primary" onclick="requireLoginThenCreate()">

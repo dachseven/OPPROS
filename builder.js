@@ -56,6 +56,9 @@ export async function newSurvey() {
   };
   selectedQIdx = null;
   renderBuilder();
+  if (!window._navigatingFromHash && location.hash !== '#builder') {
+    location.hash = '#builder';
+  }
   showScreen('builder-screen');
 }
 
@@ -69,6 +72,10 @@ export function loadSurveyObjectToBuilder(surveyObj) {
   currentSurvey = JSON.parse(JSON.stringify(surveyObj));
   selectedQIdx = null;
   renderBuilder();
+  if (!window._navigatingFromHash) {
+    const targetHash = currentSurvey?.id ? `#builder/${currentSurvey.id}` : '#builder';
+    if (location.hash !== targetHash) location.hash = targetHash;
+  }
   showScreen('builder-screen');
 }
 window.loadSurveyObjectToBuilder = loadSurveyObjectToBuilder;

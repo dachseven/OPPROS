@@ -48,6 +48,11 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
       </div>
     </div>
   `;
+  const ownerPart = ownerUid ? `${ownerUid}/` : '';
+  const expectedHash = `#analysis/${ownerPart}${surveyId}`;
+  if (!window._navigatingFromHash && location.hash !== expectedHash) {
+    location.hash = expectedHash;
+  }
   if (window.showScreen) window.showScreen('analysis-screen');
 
   try {
@@ -60,7 +65,7 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
           <i class="ti ti-alert-circle" style="font-size:3rem;color:var(--warning);margin-bottom:1rem"></i>
           <h3>${t('analysis.notFoundTitle')}</h3>
           <p class="text-muted" style="margin-bottom:1.5rem">${t('analysis.notFoundDesc')}</p>
-          <button class="nav-btn primary" onclick="showScreen('home-screen')"><i class="ti ti-arrow-left"></i> ${t('survey.backHome')}</button>
+          <button class="nav-btn primary" onclick="appBack('#home')"><i class="ti ti-arrow-left"></i> ${t('survey.backHome')}</button>
         </div>
       `;
       return;
@@ -80,7 +85,7 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
           <p style="color:var(--text2);font-size:14px;line-height:1.6;margin-bottom:1.75rem">
             ${t('analysis.privateAccessDesc')}
           </p>
-          <button class="nav-btn primary" onclick="showScreen('home-screen')" style="margin:0 auto;display:inline-flex">
+          <button class="nav-btn primary" onclick="appBack('#home')" style="margin:0 auto;display:inline-flex">
             <i class="ti ti-home"></i> ${t('survey.backHome')}
           </button>
         </div>
@@ -147,7 +152,7 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
     container.innerHTML = `
     <nav style="background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0.75rem 1.5rem">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <button class="nav-btn" onclick="history.back() || showScreen('profile-screen')" title="${t('actions.back')}">
+        <button class="nav-btn" onclick="appBack('#profile')" title="${t('actions.back')}">
           <i class="ti ti-arrow-left"></i> <span class="nav-txt">${t('actions.back')}</span>
         </button>
         <div style="display:flex;align-items:center;gap:8px">
@@ -287,7 +292,7 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
         <i class="ti ti-alert-triangle" style="font-size:3rem;color:var(--danger);margin-bottom:1rem"></i>
         <h3 style="margin-bottom:0.5rem">Error al cargar el análisis</h3>
         <p class="text-muted" style="margin-bottom:1.5rem">${escapeHtml(err.message || 'Ocurrió un error inesperado al cargar los datos.')}</p>
-        <button class="nav-btn primary" onclick="showScreen('profile-screen')"><i class="ti ti-arrow-left"></i> Volver a mi perfil</button>
+        <button class="nav-btn primary" onclick="appBack('#profile')"><i class="ti ti-arrow-left"></i> Volver a mi perfil</button>
       </div>
     `;
   }
@@ -1178,11 +1183,15 @@ window.openExportModal = function() {
   `;
 
   document.body.insertAdjacentHTML('beforeend', modalHtml);
+  if (window.pushModalHistory) window.pushModalHistory('export-modal');
 };
 
 window.closeExportModal = function() {
   const modal = document.getElementById('export-modal-overlay');
   if (modal) modal.remove();
+  if (history.state && history.state.modalOpen) {
+    history.back();
+  }
 };
 
 window.doExportExcel = async function() {
