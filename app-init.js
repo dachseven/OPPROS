@@ -186,6 +186,13 @@ function handleHash() {
       const ownerUid = parts.length > 1 ? parts[0] : null;
       const id = parts.length > 1 ? parts[1] : parts[0];
       if (id && window.renderAnalysisScreen) window.renderAnalysisScreen(id, ownerUid);
+    } else if (hash.startsWith('embed/')) {
+      const parts = hash.slice(6).split('/').filter(Boolean);
+      const ownerUid = parts.length > 1 ? parts[0] : null;
+      const id = parts.length > 1 ? parts[1] : parts[0];
+      if (id) {
+        window.location.href = window.location.origin + '/embed.html?id=' + id + (ownerUid ? '&owner=' + ownerUid : '');
+      }
     } else if (hash.startsWith('search')) {
       if (window.renderSearchScreen) window.renderSearchScreen();
       else if (window.showScreen) window.showScreen('search-screen');

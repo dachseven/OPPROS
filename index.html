@@ -684,44 +684,138 @@
   </div>
 </div>
 
-<!-- MODAL COMPARTIR ENCUESTA (QR + LINK + REDES) -->
+<!-- MODAL COMPARTIR ENCUESTA (QR + LINK + REDES + EMBED) -->
 <div id="share-survey-modal" class="import-modal-overlay" onclick="if(event.target===this)closeShareModal()">
-  <div class="import-modal-box" style="max-width:480px;text-align:center">
-    <div class="import-modal-header">
-      <span><i class="ti ti-share" style="color:var(--primary)"></i> Compartir Encuesta & Código QR</span>
+  <div class="import-modal-box" style="max-width:540px;text-align:center;max-height:92vh;overflow-y:auto">
+    <div class="import-modal-header" style="padding:1rem 1.25rem 0.5rem">
+      <span style="font-weight:700;font-size:1.05rem"><i class="ti ti-share" style="color:var(--primary)"></i> Compartir Encuesta</span>
       <button onclick="closeShareModal()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text2)"><i class="ti ti-x"></i></button>
     </div>
-    <div class="import-modal-body" style="padding:1.5rem">
-      <h3 id="share-modal-title" style="margin:0 0 1rem;font-size:1.1rem;color:var(--text)">...</h3>
 
-      <!-- CONTENEDOR CÓDIGO QR -->
-      <div style="background:white;padding:1rem;border-radius:16px;display:inline-block;border:1px solid var(--border);margin-bottom:1rem;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
-        <img id="share-qr-img" src="" alt="Código QR Encuesta" style="width:180px;height:180px;display:block">
-      </div>
-      <div>
-        <a id="share-qr-download" href="" download="OPPROS_Encuesta_QR.png" target="_blank" class="btn-sm" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-bottom:1.25rem">
-          <i class="ti ti-download"></i> Descargar Código QR
-        </a>
-      </div>
+    <!-- TABS DEL MODAL COMPARTIR -->
+    <div style="display:flex;border-bottom:1px solid var(--border);padding:0 1.25rem;gap:6px">
+      <button type="button" id="share-tab-btn-link" onclick="switchShareTab('link')" style="padding:9px 16px;border:none;background:none;font-weight:600;font-size:13px;cursor:pointer;border-bottom:2px solid var(--primary);color:var(--primary);display:inline-flex;align-items:center;gap:6px">
+        <i class="ti ti-link"></i> Enlace & QR
+      </button>
+      <button type="button" id="share-tab-btn-embed" onclick="switchShareTab('embed')" style="padding:9px 16px;border:none;background:none;font-weight:600;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);display:inline-flex;align-items:center;gap:6px">
+        <i class="ti ti-code"></i> Embeber en tu Web / App
+      </button>
+    </div>
 
-      <!-- CAJA LINK DIRECTO -->
-      <div class="form-group" style="text-align:left;margin-bottom:1.25rem">
-        <label class="form-label"><i class="ti ti-link"></i> Enlace directo a la encuesta</label>
-        <div style="display:flex;gap:6px">
-          <input type="text" id="share-link-input" readonly class="form-input" style="font-size:13px;background:var(--surface2)">
-          <button class="btn-primary-sm" onclick="copyShareLink()" style="white-space:nowrap;padding:0 16px;font-size:13px">
-            <i class="ti ti-copy"></i> Copiar
-          </button>
+    <div class="import-modal-body" style="padding:1.25rem">
+      <h3 id="share-modal-title" style="margin:0 0 1rem;font-size:1.05rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">...</h3>
+
+      <!-- TAB 1: ENLACE & QR -->
+      <div id="share-tab-content-link">
+        <!-- CONTENEDOR CÓDIGO QR -->
+        <div style="background:white;padding:1rem;border-radius:16px;display:inline-block;border:1px solid var(--border);margin-bottom:1rem;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
+          <img id="share-qr-img" src="" alt="Código QR Encuesta" style="width:180px;height:180px;display:block">
+        </div>
+        <div>
+          <a id="share-qr-download" href="" download="OPPROS_Encuesta_QR.png" target="_blank" class="btn-sm" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-bottom:1.25rem">
+            <i class="ti ti-download"></i> Descargar Código QR
+          </a>
+        </div>
+
+        <!-- CAJA LINK DIRECTO -->
+        <div class="form-group" style="text-align:left;margin-bottom:1.25rem">
+          <label class="form-label"><i class="ti ti-link"></i> Enlace directo a la encuesta</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="share-link-input" readonly class="form-input" style="font-size:13px;background:var(--surface2)">
+            <button class="btn-primary-sm" onclick="copyShareLink()" style="white-space:nowrap;padding:0 16px;font-size:13px">
+              <i class="ti ti-copy"></i> Copiar
+            </button>
+          </div>
+        </div>
+
+        <!-- REDES SOCIALES -->
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-align:left">Compartir en redes:</div>
+        <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px">
+          <a id="share-btn-wa" href="#" target="_blank" class="btn-sm" style="background:#25D366;color:white;border:none;justify-content:center" title="Compartir en WhatsApp"><i class="ti ti-brand-whatsapp" style="font-size:1.2rem"></i></a>
+          <a id="share-btn-x" href="#" target="_blank" class="btn-sm" style="background:#000;color:white;border:none;justify-content:center" title="Compartir en X / Twitter"><i class="ti ti-brand-x" style="font-size:1.2rem"></i></a>
+          <a id="share-btn-ln" href="#" target="_blank" class="btn-sm" style="background:#0A66C2;color:white;border:none;justify-content:center" title="Compartir en LinkedIn"><i class="ti ti-brand-linkedin" style="font-size:1.2rem"></i></a>
+          <a id="share-btn-fb" href="#" target="_blank" class="btn-sm" style="background:#1877F2;color:white;border:none;justify-content:center" title="Compartir en Facebook"><i class="ti ti-brand-facebook" style="font-size:1.2rem"></i></a>
         </div>
       </div>
 
-      <!-- REDES SOCIALES -->
-      <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-align:left">Compartir en redes:</div>
-      <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px">
-        <a id="share-btn-wa" href="#" target="_blank" class="btn-sm" style="background:#25D366;color:white;border:none;justify-content:center" title="Compartir en WhatsApp"><i class="ti ti-brand-whatsapp" style="font-size:1.2rem"></i></a>
-        <a id="share-btn-x" href="#" target="_blank" class="btn-sm" style="background:#000;color:white;border:none;justify-content:center" title="Compartir en X / Twitter"><i class="ti ti-brand-x" style="font-size:1.2rem"></i></a>
-        <a id="share-btn-ln" href="#" target="_blank" class="btn-sm" style="background:#0A66C2;color:white;border:none;justify-content:center" title="Compartir en LinkedIn"><i class="ti ti-brand-linkedin" style="font-size:1.2rem"></i></a>
-        <a id="share-btn-fb" href="#" target="_blank" class="btn-sm" style="background:#1877F2;color:white;border:none;justify-content:center" title="Compartir en Facebook"><i class="ti ti-brand-facebook" style="font-size:1.2rem"></i></a>
+      <!-- TAB 2: EMBEBER EN TU WEB / APP -->
+      <div id="share-tab-content-embed" style="display:none;text-align:left">
+        <!-- Selector Tipo: iFrame vs Widget -->
+        <label class="form-label" style="margin-bottom:6px">Formato de integración:</label>
+        <div style="display:flex;gap:8px;margin-bottom:1rem">
+          <button type="button" id="embed-btn-type-iframe" onclick="setEmbedType('iframe')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--primary);color:white;border:none;padding:8px 12px">
+            <i class="ti ti-layout-bottombar"></i> Bloque iFrame (Incrustado)
+          </button>
+          <button type="button" id="embed-btn-type-widget" onclick="setEmbedType('widget')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:8px 12px">
+            <i class="ti ti-message-dots"></i> Botón Flotante (Widget)
+          </button>
+        </div>
+
+        <!-- Opciones de personalización -->
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <span style="font-size:12px;font-weight:600;color:var(--text)">Color de acento:</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span onclick="setEmbedColor('#6366f1')" style="width:20px;height:20px;border-radius:50%;background:#6366f1;cursor:pointer;display:inline-block" title="Indigo OPPROS"></span>
+              <span onclick="setEmbedColor('#10b981')" style="width:20px;height:20px;border-radius:50%;background:#10b981;cursor:pointer;display:inline-block" title="Emerald"></span>
+              <span onclick="setEmbedColor('#0284c7')" style="width:20px;height:20px;border-radius:50%;background:#0284c7;cursor:pointer;display:inline-block" title="Sky"></span>
+              <span onclick="setEmbedColor('#f59e0b')" style="width:20px;height:20px;border-radius:50%;background:#f59e0b;cursor:pointer;display:inline-block" title="Amber"></span>
+              <span onclick="setEmbedColor('#ef4444')" style="width:20px;height:20px;border-radius:50%;background:#ef4444;cursor:pointer;display:inline-block" title="Rose"></span>
+              <span onclick="setEmbedColor('#0f172a')" style="width:20px;height:20px;border-radius:50%;background:#0f172a;cursor:pointer;display:inline-block" title="Dark"></span>
+              <input type="color" id="embed-custom-color" value="#6366f1" onchange="setEmbedColor(this.value)" style="width:24px;height:24px;border:none;padding:0;background:none;cursor:pointer">
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px">
+            <div>
+              <label class="form-label" style="margin-bottom:4px;font-size:11px">Tema visual:</label>
+              <select id="embed-opt-theme" class="form-input" style="font-size:12px;padding:6px 8px" onchange="updateEmbedSnippet()">
+                <option value="light">Claro (Light)</option>
+                <option value="dark">Oscuro (Dark)</option>
+              </select>
+            </div>
+            <div id="embed-opt-pos-wrap" style="display:none">
+              <label class="form-label" style="margin-bottom:4px;font-size:11px">Posición del botón:</label>
+              <select id="embed-opt-position" class="form-input" style="font-size:12px;padding:6px 8px" onchange="updateEmbedSnippet()">
+                <option value="bottom-right">Abajo a la derecha</option>
+                <option value="bottom-left">Abajo a la izquierda</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:14px;margin-top:10px;font-size:12px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="embed-opt-transparent" checked onchange="updateEmbedSnippet()">
+              <span>Fondo transparente</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="embed-opt-hidetitle" onchange="updateEmbedSnippet()">
+              <span>Ocultar título</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Caja de Código -->
+        <div class="form-group" style="margin-bottom:10px">
+          <label class="form-label" style="display:flex;justify-content:space-between">
+            <span><i class="ti ti-code"></i> Código HTML listo para pegar:</span>
+            <span id="embed-badge-type" style="font-size:10px;color:var(--primary);font-weight:700;text-transform:uppercase">iFrame</span>
+          </label>
+          <textarea id="share-embed-code-output" readonly class="form-input" style="font-family:Consolas, monospace;font-size:11px;height:80px;resize:none;line-height:1.45;background:var(--surface2)"></textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <button type="button" class="btn-primary-sm" onclick="copyEmbedSnippet()" style="flex:1;justify-content:center;font-size:13px;padding:8px">
+            <i class="ti ti-copy"></i> Copiar Código
+          </button>
+          <a id="embed-preview-link" href="#" target="_blank" class="btn-sm" style="justify-content:center;display:inline-flex;align-items:center;gap:4px;font-size:12px">
+            <i class="ti ti-external-link"></i> Vista previa en vivo
+          </a>
+        </div>
+
+        <p id="embed-instructions-text" style="font-size:11.5px;color:var(--text2);line-height:1.4;margin:0">
+          Incrusta este bloque dentro de tu página web (React, WordPress, Webflow, HTML, etc.). Se adaptará automáticamente a la altura de las preguntas.
+        </p>
       </div>
     </div>
   </div>
@@ -1185,7 +1279,7 @@ function acceptCookieBanner() {
 
 <!-- ES MODULES -->
 <script type="module" src="firebase-config.js"></script>
-<script type="module" src="data.js?v=5"></script>
+<script type="module" src="data.js?v=6"></script>
 <script type="module" src="builder.js"></script>
 <script type="module" src="survey.js?v=5"></script>
 <script type="module" src="admin.js"></script>
@@ -1194,7 +1288,7 @@ function acceptCookieBanner() {
 <script type="module" src="feed.js"></script>
 <script type="module" src="analysis.js?v=5"></script>
 <script type="module" src="search.js?v=5"></script>
-<script type="module" src="app-init.js?v=5"></script>
+<script type="module" src="app-init.js?v=6"></script>
 <script>
 // Wrapper global para que el HTML inline funcione antes de que carguen los módulos
 function showScreen(id) {
@@ -1260,9 +1354,132 @@ function closeImportActionModal() {
   if (history.state && history.state.modalOpen) history.back();
 }
 
+var _shareCurrentSurveyId = '';
+var _shareCurrentOwnerUid = '';
+var _shareCurrentTitle = '';
+var _embedType = 'iframe';
+var _embedColor = '#6366f1';
+
+function switchShareTab(tab) {
+  var btnLink = document.getElementById('share-tab-btn-link');
+  var btnEmbed = document.getElementById('share-tab-btn-embed');
+  var contentLink = document.getElementById('share-tab-content-link');
+  var contentEmbed = document.getElementById('share-tab-content-embed');
+
+  if (tab === 'link') {
+    if (btnLink) { btnLink.style.borderBottomColor = 'var(--primary)'; btnLink.style.color = 'var(--primary)'; }
+    if (btnEmbed) { btnEmbed.style.borderBottomColor = 'transparent'; btnEmbed.style.color = 'var(--text2)'; }
+    if (contentLink) contentLink.style.display = 'block';
+    if (contentEmbed) contentEmbed.style.display = 'none';
+  } else {
+    if (btnEmbed) { btnEmbed.style.borderBottomColor = 'var(--primary)'; btnEmbed.style.color = 'var(--primary)'; }
+    if (btnLink) { btnLink.style.borderBottomColor = 'transparent'; btnLink.style.color = 'var(--text2)'; }
+    if (contentLink) contentLink.style.display = 'none';
+    if (contentEmbed) contentEmbed.style.display = 'block';
+    updateEmbedSnippet();
+  }
+}
+
+function setEmbedType(type) {
+  _embedType = type;
+  var btnIframe = document.getElementById('embed-btn-type-iframe');
+  var btnWidget = document.getElementById('embed-btn-type-widget');
+  var posWrap = document.getElementById('embed-opt-pos-wrap');
+  var badge = document.getElementById('embed-badge-type');
+  var instrText = document.getElementById('embed-instructions-text');
+
+  if (type === 'iframe') {
+    if (btnIframe) { btnIframe.style.background = 'var(--primary)'; btnIframe.style.color = 'white'; btnIframe.style.border = 'none'; }
+    if (btnWidget) { btnWidget.style.background = 'var(--surface2)'; btnWidget.style.color = 'var(--text)'; btnWidget.style.border = '1px solid var(--border)'; }
+    if (posWrap) posWrap.style.display = 'none';
+    if (badge) badge.textContent = 'iFrame';
+    if (instrText) instrText.textContent = 'Incrusta este bloque dentro de tu página web (React, WordPress, Webflow, HTML, etc.). Se adaptará automáticamente a la altura de las preguntas.';
+  } else {
+    if (btnWidget) { btnWidget.style.background = 'var(--primary)'; btnWidget.style.color = 'white'; btnWidget.style.border = 'none'; }
+    if (btnIframe) { btnIframe.style.background = 'var(--surface2)'; btnIframe.style.color = 'var(--text)'; btnIframe.style.border = '1px solid var(--border)'; }
+    if (posWrap) posWrap.style.display = 'block';
+    if (badge) badge.textContent = 'Widget Script';
+    if (instrText) instrText.textContent = 'Pega este script antes del cierre de tu etiqueta </body>. Aparecerá una pastilla flotante que tus usuarios podrán pulsar para responder en 1 clic.';
+  }
+  updateEmbedSnippet();
+}
+
+function setEmbedColor(hex) {
+  _embedColor = hex;
+  var customColorInput = document.getElementById('embed-custom-color');
+  if (customColorInput) customColorInput.value = hex;
+  updateEmbedSnippet();
+}
+
+function updateEmbedSnippet() {
+  if (!_shareCurrentSurveyId) return;
+
+  var origin = window.location.origin;
+  var theme = document.getElementById('embed-opt-theme')?.value || 'light';
+  var isTransparent = document.getElementById('embed-opt-transparent')?.checked !== false;
+  var isHideTitle = document.getElementById('embed-opt-hidetitle')?.checked === true;
+  var position = document.getElementById('embed-opt-position')?.value || 'bottom-right';
+
+  var embedUrl = origin + '/embed.html?id=' + _shareCurrentSurveyId;
+  if (_shareCurrentOwnerUid) embedUrl += '&owner=' + _shareCurrentOwnerUid;
+  if (_embedColor && _embedColor !== '#6366f1') embedUrl += '&color=' + _embedColor.replace('#', '');
+  if (theme && theme !== 'light') embedUrl += '&theme=' + theme;
+  if (isTransparent) embedUrl += '&transparent=true';
+  if (isHideTitle) embedUrl += '&hide_title=true';
+
+  var previewLink = document.getElementById('embed-preview-link');
+  if (previewLink) previewLink.href = embedUrl;
+
+  var output = document.getElementById('share-embed-code-output');
+  if (!output) return;
+
+  if (_embedType === 'iframe') {
+    output.value = '<iframe\n' +
+      '  src="' + embedUrl + '"\n' +
+      '  width="100%"\n' +
+      '  height="260"\n' +
+      '  frameborder="0"\n' +
+      '  style="border-radius:12px;overflow:hidden;border:none;"\n' +
+      '  allowtransparency="true">\n' +
+      '</iframe>';
+  } else {
+    var widgetScript = '<script\n' +
+      '  src="' + origin + '/widget.js"\n' +
+      '  data-survey="' + _shareCurrentSurveyId + '"\n' +
+      (_shareCurrentOwnerUid ? '  data-owner="' + _shareCurrentOwnerUid + '"\n' : '') +
+      (_embedColor ? '  data-color="' + _embedColor + '"\n' : '') +
+      (theme !== 'light' ? '  data-theme="' + theme + '"\n' : '') +
+      (position !== 'bottom-right' ? '  data-position="' + position + '"\n' : '') +
+      '><\/script>';
+    output.value = widgetScript;
+  }
+}
+
+function copyEmbedSnippet() {
+  var output = document.getElementById('share-embed-code-output');
+  if (!output) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(output.value).then(function() {
+      alert('¡Código copiado al portapapeles! Ya puedes pegarlo en tu web.');
+    }).catch(function() {
+      output.select();
+      document.execCommand('copy');
+      alert('¡Código copiado al portapapeles!');
+    });
+  } else {
+    output.select();
+    document.execCommand('copy');
+    alert('¡Código copiado al portapapeles!');
+  }
+}
+
 function openShareModal(surveyId, ownerUid, title) {
   var modal = document.getElementById('share-survey-modal');
   if (!modal) return;
+
+  _shareCurrentSurveyId = surveyId;
+  _shareCurrentOwnerUid = ownerUid || '';
+  _shareCurrentTitle = title || '';
 
   var origin = window.location.origin + window.location.pathname;
   var link = origin + '#survey/' + (ownerUid ? ownerUid + '/' : '') + surveyId;
@@ -1291,6 +1508,8 @@ function openShareModal(surveyId, ownerUid, title) {
   if (xBtn)  xBtn.href  = 'https://twitter.com/intent/tweet?text=' + encMsg;
   if (lnBtn) lnBtn.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encLink;
   if (fbBtn) fbBtn.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encLink;
+
+  switchShareTab('link');
 
   modal.classList.add('open');
   modal.style.display = 'flex';
@@ -1328,6 +1547,11 @@ function copyShareLink() {
 window.openShareModal = openShareModal;
 window.closeShareModal = closeShareModal;
 window.copyShareLink = copyShareLink;
+window.switchShareTab = switchShareTab;
+window.setEmbedType = setEmbedType;
+window.setEmbedColor = setEmbedColor;
+window.updateEmbedSnippet = updateEmbedSnippet;
+window.copyEmbedSnippet = copyEmbedSnippet;
 </script>
 
 <script>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPPROS — Encuesta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: rgba(99, 102, 241, 0.1);
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --radius: 12px;
+      --success: #10b981;
+      --star-color: #f59e0b;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    body.theme-dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    body.is-transparent {
+      --bg: transparent;
+      --surface-card: transparent;
+      --shadow: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100%;
+    }
+
+    #oppros-embed-container {
+      width: 100%;
+      max-width: 620px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      transition: all 0.25s ease;
+    }
+
+    body.is-transparent #oppros-embed-container {
+      border: none;
+      padding: 8px 4px;
+    }
+
+    /* Header */
+    .embed-header {
+      margin-bottom: 14px;
+    }
+    .embed-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+    .embed-header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Questions list */
+    .questions-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .embed-q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    body.is-transparent .embed-q-card {
+      background: rgba(248, 250, 252, 0.6);
+    }
+    body.theme-dark.is-transparent .embed-q-card {
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .embed-q-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      line-height: 1.3;
+    }
+    .embed-q-num {
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .embed-q-req {
+      color: #ef4444;
+      font-size: 0.9rem;
+    }
+
+    /* Rating (Stars) */
+    .embed-stars {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.85rem;
+      color: var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .embed-stars i {
+      transition: transform 0.15s, color 0.15s;
+    }
+    .embed-stars i:hover,
+    .embed-stars i.active {
+      color: var(--star-color);
+      transform: scale(1.15);
+    }
+
+    /* NPS & Scale */
+    .embed-scale-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(28px, 1fr));
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .embed-scale-btn {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .embed-scale-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .embed-scale-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px var(--primary-light);
+    }
+    .embed-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    /* Single Choice & Multi Choice */
+    .embed-options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .embed-opt-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .embed-opt-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .embed-opt-item.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .embed-opt-bullet {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .embed-opt-item.active .embed-opt-bullet {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+    .embed-opt-item.active .embed-opt-bullet::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    /* Text & Inputs */
+    .embed-input, .embed-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .embed-input:focus, .embed-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .embed-textarea {
+      resize: vertical;
+      min-height: 65px;
+    }
+
+    /* Actions & Submit */
+    .embed-actions {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .embed-submit-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+    .embed-submit-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+    .embed-submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .embed-footer-brand {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .embed-footer-brand:hover {
+      color: var(--primary);
+    }
+
+    /* Success Screen */
+    .embed-success {
+      text-align: center;
+      padding: 24px 12px;
+      animation: fadeIn 0.3s ease forwards;
+    }
+    .embed-success-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--success);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+    .embed-success h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .embed-success p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    /* Loading / Spinner */
+    .embed-loading {
+      text-align: center;
+      padding: 28px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .spinner {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="oppros-embed-container">
+  <div id="embed-loading-state" class="embed-loading">
+    <div class="spinner"></div>
+    <div>Cargando encuesta...</div>
+  </div>
+
+  <div id="embed-content-state" style="display:none">
+    <div id="embed-header" class="embed-header">
+      <h2 id="embed-survey-title">Encuesta</h2>
+      <p id="embed-survey-desc" style="display:none"></p>
+    </div>
+
+    <form id="embed-form" onsubmit="event.preventDefault(); submitEmbedSurvey();">
+      <div id="embed-questions-list" class="questions-wrapper"></div>
+
+      <div class="embed-actions" id="embed-actions-bar">
+        <a href="https://oppros.web.app" target="_blank" class="embed-footer-brand" title="Creá tus encuestas en OPPROS">
+          <i class="ti ti-chart-bar"></i> OPPROS
+        </a>
+        <button type="submit" id="embed-submit-btn" class="embed-submit-btn">
+          <span>Enviar</span> <i class="ti ti-arrow-right"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div id="embed-success-state" class="embed-success" style="display:none">
+    <div class="embed-success-icon"><i class="ti ti-check"></i></div>
+    <h3>¡Muchas gracias!</h3>
+    <p>Tu opinión ha sido registrada con éxito.</p>
+    <a href="https://oppros.web.app" target="_blank" class="embed-footer-brand" style="justify-content:center">
+      Potenciado por <strong>OPPROS</strong>
+    </a>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { initializeFirestore, doc, getDocs, getDoc, setDoc, updateDoc, query, collectionGroup, where, increment } 
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAhS1iuJy5M09kfGePZ0Pvw7nQFklDJX_A",
+    authDomain: "oppros.firebaseapp.com",
+    projectId: "oppros",
+    storageBucket: "oppros.firebasestorage.app",
+    messagingSenderId: "385359351986",
+    appId: "1:385359351986:web:6b78ff21eda8d3f31839ab",
+    measurementId: "G-STG4NFP8GX"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+  // URL Params parsing
+  const urlParams = new URLSearchParams(window.location.search);
+  const surveyId = urlParams.get('id');
+  const ownerUidParam = urlParams.get('owner');
+  const customColor = urlParams.get('color');
+  const themeParam = urlParams.get('theme') || 'light';
+  const transparentParam = urlParams.get('transparent') === 'true';
+  const hideTitleParam = urlParams.get('hide_title') === 'true';
+  const autoSubmitParam = urlParams.get('auto_submit') !== 'false';
+
+  // Respondent metadata passed from external host
+  const extUser = urlParams.get('ext_user') || urlParams.get('user') || '';
+  const extEmail = urlParams.get('ext_email') || urlParams.get('email') || '';
+  const extId = urlParams.get('ext_id') || urlParams.get('id_user') || null;
+
+  // Apply visual settings
+  if (customColor) {
+    const cleanHex = customColor.startsWith('#') ? customColor : `#${customColor}`;
+    document.documentElement.style.setProperty('--primary', cleanHex);
+    document.documentElement.style.setProperty('--primary-hover', cleanHex);
+    document.documentElement.style.setProperty('--primary-light', `${cleanHex}18`);
+  }
+  if (themeParam === 'dark') {
+    document.body.classList.add('theme-dark');
+  }
+  if (transparentParam) {
+    document.body.classList.add('is-transparent');
+  }
+
+  let surveyData = null;
+  let targetOwnerUid = null;
+  const answers = {};
+  const startTime = Date.now();
+
+  // ResizeObserver to notify parent window of iframe height
+  function notifyParentHeight() {
+    const container = document.getElementById('oppros-embed-container');
+    if (!container) return;
+    const height = Math.ceil(container.offsetHeight + 24);
+    window.parent.postMessage({
+      type: 'oppros:resize',
+      height: height,
+      surveyId: surveyId
+    }, '*');
+  }
+
+  new ResizeObserver(notifyParentHeight).observe(document.body);
+  window.addEventListener('load', notifyParentHeight);
+
+  // Fetch Survey
+  async function loadSurvey() {
+    if (!surveyId) {
+      showError('No se proporcionó el identificador de encuesta (?id=...).');
+      return;
+    }
+
+    try {
+      if (ownerUidParam) {
+        const snap = await getDoc(doc(db, "users", ownerUidParam, "surveys", surveyId));
+        if (snap.exists()) {
+          surveyData = { id: snap.id, ...snap.data() };
+          targetOwnerUid = ownerUidParam;
+        }
+      }
+
+      if (!surveyData) {
+        // Search via collectionGroup
+        const qSnap = await getDocs(
+          query(
+            collectionGroup(db, "surveys"),
+            where("id", "==", surveyId)
+          )
+        );
+        if (!qSnap.empty) {
+          const docSnap = qSnap.docs[0];
+          surveyData = { id: docSnap.id, ...docSnap.data() };
+          const pathParts = docSnap.ref.path.split('/');
+          targetOwnerUid = pathParts[1];
+        }
+      }
+
+      if (!surveyData) {
+        showError('La encuesta solicitada no existe o no está disponible.');
+        return;
+      }
+
+      if (surveyData.status === 'closed') {
+        showError('Esta encuesta ha sido cerrada y ya no acepta nuevas respuestas.');
+        return;
+      }
+
+      renderSurvey();
+    } catch(err) {
+      console.error('Error cargando encuesta embebida:', err);
+      showError('No se pudo cargar la encuesta. Verifica tu conexión.');
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById('embed-loading-state').innerHTML = `
+      <div style="color:#ef4444;font-size:1.5rem;margin-bottom:8px"><i class="ti ti-alert-triangle"></i></div>
+      <div style="color:var(--text);font-weight:600">${msg}</div>
+    `;
+    notifyParentHeight();
+  }
+
+  function renderSurvey() {
+    document.getElementById('embed-loading-state').style.display = 'none';
+    document.getElementById('embed-content-state').style.display = 'block';
+
+    const headerEl = document.getElementById('embed-header');
+    if (hideTitleParam) {
+      headerEl.style.display = 'none';
+    } else {
+      document.getElementById('embed-survey-title').textContent = surveyData.title || 'Encuesta OPPROS';
+      if (surveyData.description) {
+        const descEl = document.getElementById('embed-survey-desc');
+        descEl.textContent = surveyData.description;
+        descEl.style.display = 'block';
+      }
+    }
+
+    const qList = surveyData.questions || [];
+    const container = document.getElementById('embed-questions-list');
+    container.innerHTML = '';
+
+    const isSingleQuestion = qList.length === 1;
+
+    // Check if we should auto-hide submit button for 1-click rating
+    const isOneClickEligible = isSingleQuestion && autoSubmitParam && ['rating', 'nps', 'opinion_scale', 'choice', 'yes_no'].includes(qList[0]?.type);
+    if (isOneClickEligible) {
+      document.getElementById('embed-submit-btn').style.display = 'none';
+    }
+
+    qList.forEach((q, idx) => {
+      const card = document.createElement('div');
+      card.className = 'embed-q-card';
+      card.id = `q-card-${q.id}`;
+
+      const qNum = qList.length > 1 ? `<span class="embed-q-num">P${idx+1}.</span> ` : '';
+      const reqBadge = q.required ? '<span class="embed-q-req">*</span>' : '';
+
+      card.innerHTML = `
+        <div class="embed-q-title">
+          <span>${qNum}${q.text || 'Pregunta'}${reqBadge}</span>
+        </div>
+        <div class="embed-q-input-wrap" id="q-input-${q.id}"></div>
+      `;
+      container.appendChild(card);
+
+      renderQuestionInput(q, card.querySelector(`#q-input-${q.id}`), idx, isOneClickEligible);
+    });
+
+    notifyParentHeight();
+  }
+
+  function renderQuestionInput(q, targetEl, qIdx, isOneClickEligible) {
+    const type = q.type || 'text';
+
+    // 1. Rating (Stars)
+    if (type === 'rating') {
+      const maxStars = q.maxStars || 5;
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-stars';
+      for (let s = 1; s <= maxStars; s++) {
+        const star = document.createElement('i');
+        star.className = 'ti ti-star';
+        star.dataset.val = s;
+        star.addEventListener('mouseenter', () => highlightStars(wrap, s));
+        star.addEventListener('mouseleave', () => highlightStars(wrap, answers[q.id] || 0));
+        star.addEventListener('click', () => {
+          answers[q.id] = s;
+          highlightStars(wrap, s);
+          handleQuestionAnswered(q, isOneClickEligible);
+        });
+        wrap.appendChild(star);
+      }
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 2. NPS & Opinion Scale
+    if (type === 'nps' || type === 'opinion_scale') {
+      const isNps = type === 'nps';
+      const min = isNps ? 0 : (q.minScale || 1);
+      const max = isNps ? 10 : (q.maxScale || 10);
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-scale-group';
+
+      for (let num = min; num <= max; num++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'embed-scale-btn';
+        btn.textContent = num;
+        btn.addEventListener('click', () => {
+          wrap.querySelectorAll('.embed-scale-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          answers[q.id] = num;
+          handleQuestionAnswered(q, isOneClickEligible);
+        });
+        wrap.appendChild(btn);
+      }
+
+      const labels = document.createElement('div');
+      labels.className = 'embed-scale-labels';
+      labels.innerHTML = `
+        <span>${isNps ? '0 (Nada probable)' : (q.scaleLabels?.[0] || 'Bajo')}</span>
+        <span>${isNps ? '10 (Muy probable)' : (q.scaleLabels?.[1] || 'Alto')}</span>
+      `;
+
+      targetEl.appendChild(wrap);
+      targetEl.appendChild(labels);
+      return;
+    }
+
+    // 3. Single / Multi Choice
+    if (type === 'choice' || type === 'quiz') {
+      const isMulti = !!q.multiple;
+      const opts = q.options || q.quizOpts || ['Opción 1', 'Opción 2'];
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-options-grid';
+
+      opts.forEach((opt, oIdx) => {
+        const optLabel = typeof opt === 'object' ? (opt.label || opt.text) : opt;
+        const item = document.createElement('div');
+        item.className = 'embed-opt-item';
+        item.innerHTML = `
+          <div class="embed-opt-bullet"></div>
+          <span>${optLabel}</span>
+        `;
+        item.addEventListener('click', () => {
+          if (isMulti) {
+            if (!answers[q.id]) answers[q.id] = [];
+            const idxInAns = answers[q.id].indexOf(optLabel);
+            if (idxInAns >= 0) {
+              answers[q.id].splice(idxInAns, 1);
+              item.classList.remove('active');
+            } else {
+              answers[q.id].push(optLabel);
+              item.classList.add('active');
+            }
+          } else {
+            wrap.querySelectorAll('.embed-opt-item').forEach(it => it.classList.remove('active'));
+            item.classList.add('active');
+            answers[q.id] = optLabel;
+            handleQuestionAnswered(q, isOneClickEligible);
+          }
+        });
+        wrap.appendChild(item);
+      });
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 4. Yes / No
+    if (type === 'yes_no') {
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-options-grid';
+      wrap.style.flexDirection = 'row';
+      ['Sí', 'No'].forEach(val => {
+        const item = document.createElement('div');
+        item.className = 'embed-opt-item';
+        item.style.flex = '1';
+        item.style.justifyContent = 'center';
+        item.innerHTML = `<span>${val}</span>`;
+        item.addEventListener('click', () => {
+          wrap.querySelectorAll('.embed-opt-item').forEach(it => it.classList.remove('active'));
+          item.classList.add('active');
+          answers[q.id] = val;
+          handleQuestionAnswered(q, isOneClickEligible);
+        });
+        wrap.appendChild(item);
+      });
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 5. Textarea / Text Feedback
+    if (type === 'textarea') {
+      const ta = document.createElement('textarea');
+      ta.className = 'embed-textarea';
+      ta.placeholder = q.placeholder || 'Escribí tu comentario u opinión aquí...';
+      ta.addEventListener('input', (e) => {
+        answers[q.id] = e.target.value;
+        notifyParentHeight();
+      });
+      targetEl.appendChild(ta);
+      return;
+    }
+
+    // Default: Text / Email / Number
+    const inp = document.createElement('input');
+    inp.className = 'embed-input';
+    inp.type = type === 'number' ? 'number' : (type === 'email' ? 'email' : 'text');
+    inp.placeholder = q.placeholder || 'Tu respuesta...';
+    inp.addEventListener('input', (e) => {
+      answers[q.id] = e.target.value;
+    });
+    targetEl.appendChild(inp);
+  }
+
+  function highlightStars(wrap, count) {
+    const stars = wrap.querySelectorAll('i');
+    stars.forEach((s, idx) => {
+      if (idx < count) {
+        s.classList.add('active');
+        s.classList.replace('ti-star', 'ti-star-filled');
+      } else {
+        s.classList.remove('active');
+        s.classList.replace('ti-star-filled', 'ti-star');
+      }
+    });
+  }
+
+  function handleQuestionAnswered(q, isOneClickEligible) {
+    notifyParentHeight();
+    if (isOneClickEligible) {
+      submitEmbedSurvey();
+      return;
+    }
+
+    const submitBtn = document.getElementById('embed-submit-btn');
+    if (submitBtn) submitBtn.style.display = 'inline-flex';
+  }
+
+  window.submitEmbedSurvey = async function() {
+    const qList = surveyData.questions || [];
+    for (const q of qList) {
+      if (q.required) {
+        const val = answers[q.id];
+        if (val === undefined || val === null || val === '' || (Array.isArray(val) && !val.length)) {
+          const card = document.getElementById(`q-card-${q.id}`);
+          if (card) {
+            card.style.borderColor = '#ef4444';
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => card.style.borderColor = '', 2000);
+          }
+          return;
+        }
+      }
+    }
+
+    const submitBtn = document.getElementById('embed-submit-btn');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-width:2px;margin:0"></div> Enviando...';
+    }
+
+    const duration = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+    const responseId = 'emb_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+
+    const responsePayload = {
+      id: responseId,
+      surveyId: surveyData.id,
+      timestamp: Date.now(),
+      durationSeconds: duration,
+      userName: extUser || 'Anónimo (Embed)',
+      userEmail: extEmail || '',
+      userId: extId || null,
+      surveyTitle: surveyData.title || '',
+      answers: answers,
+      origin: 'embed',
+      source: 'embed'
+    };
+
+    try {
+      const ownerId = targetOwnerUid || surveyData._ownerId || surveyData.ownerId;
+      if (!ownerId) throw new Error("No se pudo determinar el propietario de la encuesta.");
+
+      // Guardar en la misma colección de Firestore: users/{ownerId}/surveys/{surveyId}/responses/{responseId}
+      await setDoc(doc(db, "users", ownerId, "surveys", surveyData.id, "responses", responseId), responsePayload);
+
+      // Incrementar responseCount en el documento de la encuesta
+      try {
+        await updateDoc(doc(db, "users", ownerId, "surveys", surveyData.id), {
+          responseCount: increment(1)
+        });
+      } catch(e) {
+        await updateDoc(doc(db, "users", ownerId, "surveys", surveyData.id), {
+          responseCount: 1
+        });
+      }
+
+      // Pantalla de agradecimiento
+      document.getElementById('embed-content-state').style.display = 'none';
+      document.getElementById('embed-success-state').style.display = 'block';
+      notifyParentHeight();
+
+      // Emitir postMessage al padre
+      window.parent.postMessage({
+        type: 'oppros:survey_submitted',
+        surveyId: surveyData.id,
+        responseId: responseId
+      }, '*');
+
+    } catch(err) {
+      console.error('Error enviando respuesta embebida:', err);
+      alert('Hubo un inconveniente guardando tu respuesta. Por favor intenta nuevamente.');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Reintentar</span> <i class="ti ti-arrow-right"></i>';
+      }
+    }
+  };
+
+  loadSurvey();
+</script>
+
+</body>
+</html>

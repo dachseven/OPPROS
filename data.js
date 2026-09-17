@@ -965,6 +965,20 @@ export function exportUnifiedSurveyCSV(survey, responses, feedbackList = []) {
   URL.revokeObjectURL(url);
 }
 
+function sanitizeExcelCellValue(val) {
+  if (val === null || val === undefined) return '';
+  let str = String(val);
+  // Normalizar saltos de línea para que Excel no muestre caracteres rotos
+  str = str.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  // Prevenir inyección de fórmulas en Excel (=, +, -, @) que rompen el archivo con #NAME? o avisos de corrupción
+  if (/^[\=\+\-\@]/.test(str)) {
+    if (!/^\-?\d+(\.\d+)?$/.test(str.trim())) {
+      str = "'" + str;
+    }
+  }
+  return str;
+}
+
 export async function exportSurveyToExcel(survey, responses, feedbackList = []) {
   if (!responses || !responses.length) {
     alert('No hay respuestas para exportar.');
@@ -1033,14 +1047,14 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
     font: { name: 'Calibri', sz: 10, color: { rgb: '1E293B' } },
     fill: { fgColor: { rgb: 'FFFFFF' } },
     border: thinBorder,
-    alignment: { vertical: 'center', horizontal: 'left', wrapText: true }
+    alignment: { vertical: 'top', horizontal: 'left', wrapText: true }
   };
 
   const altDataCellStyle = {
     font: { name: 'Calibri', sz: 10, color: { rgb: '1E293B' } },
     fill: { fgColor: { rgb: 'F8FAFC' } }, // Very light slate
     border: thinBorder,
-    alignment: { vertical: 'center', horizontal: 'left', wrapText: true }
+    alignment: { vertical: 'top', horizontal: 'left', wrapText: true }
   };
 
   const metaLabelStyle = {
@@ -1078,13 +1092,21 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
   // 1. BANNER PRINCIPAL
   addSheet1Row(['REPORTE DE ANÁLISIS Y ESTADÍSTICAS — OPPROS', '', '', '', ''], 'banner', [0, 4]);
 
-  // 2. METADATOS DE LA ENCUESTA
+  // 2. METADATOS DE LA ENCUESTA (Cada metadato con su fila completa para que nunca se corte texto ni fechas)
+  const exportDateStr = new Date().toLocaleString('es', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  const statusLabel = analytics.status === 'active' ? 'Activa / Publicada' : (analytics.status === 'closed' ? 'Cerrada' : analytics.status);
+
   addSheet1Row(['Título de la encuesta:', analytics.surveyTitle, '', '', ''], 'meta', [1, 4]);
   if (analytics.surveyDesc) {
     addSheet1Row(['Descripción:', analytics.surveyDesc, '', '', ''], 'meta', [1, 4]);
   }
-  addSheet1Row(['Estado:', analytics.status, '', 'Creador:', analytics.ownerName], 'meta_split', [1, 2]);
-  addSheet1Row(['Fecha de creación:', analytics.createdAt, '', 'Fecha de exportación:', new Date().toLocaleString('es')], 'meta_split', [1, 2]);
+  addSheet1Row(['Estado de la encuesta:', statusLabel, '', '', ''], 'meta', [1, 4]);
+  addSheet1Row(['Creador / Propietario:', analytics.ownerName, '', '', ''], 'meta', [1, 4]);
+  addSheet1Row(['Fecha de creación:', analytics.createdAt, '', '', ''], 'meta', [1, 4]);
+  addSheet1Row(['Fecha de exportación:', exportDateStr, '', '', ''], 'meta', [1, 4]);
 
   // Separador
   sheet1Data.push(['', '', '', '', '']);
@@ -1140,23 +1162,23 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
       if (analytics.isQuiz && q.type === 'quiz') {
         addSheet1Row(['Opción', 'Votos / Frecuencia', 'Porcentaje', 'Es Correcta', 'Puntos'], 'theader');
         q.options.forEach(opt => {
-          addSheet1Row([opt.label, opt.count, `${opt.pct}%`, opt.isCorrect ? 'SÍ' : 'NO', opt.points], 'data');
+          addSheet1Row([sanitizeExcelCellValue(opt.label), opt.count, `${opt.pct}%`, opt.isCorrect ? 'SÍ' : 'NO', opt.points], 'data');
         });
       } else {
         addSheet1Row(['Opción / Valor', 'Votos / Frecuencia', 'Porcentaje', '', ''], 'theader', [2, 4]);
         q.options.forEach(opt => {
-          addSheet1Row([opt.label, opt.count, `${opt.pct}%`, '', ''], 'data', [2, 4]);
+          addSheet1Row([sanitizeExcelCellValue(opt.label), opt.count, `${opt.pct}%`, '', ''], 'data', [2, 4]);
         });
       }
     } else if (q.matrixData && q.matrixData.length) {
       addSheet1Row(['Fila / Criterio', 'Columna / Opción', 'Respuestas', 'Porcentaje', ''], 'theader', [3, 4]);
       q.matrixData.forEach(m => {
-        addSheet1Row([m.row, m.col, m.count, `${m.pct}%`, ''], 'data', [3, 4]);
+        addSheet1Row([sanitizeExcelCellValue(m.row), sanitizeExcelCellValue(m.col), m.count, `${m.pct}%`, ''], 'data', [3, 4]);
       });
     } else if (q.textAnswers && q.textAnswers.length) {
       addSheet1Row(['#', 'Respuesta Registrada', '', '', ''], 'theader', [1, 4]);
       q.textAnswers.forEach((ans, aIdx) => {
-        addSheet1Row([aIdx + 1, ans, '', '', ''], 'data', [1, 4]);
+        addSheet1Row([aIdx + 1, sanitizeExcelCellValue(ans), '', '', ''], 'data', [1, 4]);
       });
     }
     // Separador entre preguntas
@@ -1167,12 +1189,50 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
   const wsAnalysis = XLSX.utils.aoa_to_sheet(sheet1Data);
   wsAnalysis['!merges'] = sheet1Merges;
   wsAnalysis['!cols'] = [
-    { wch: 34 }, // Col 0: Labels, questions, options
-    { wch: 22 }, // Col 1: Counts, ranges, values
-    { wch: 20 }, // Col 2: Pct, stats
-    { wch: 16 }, // Col 3: Correct, points
-    { wch: 16 }  // Col 4: Points, etc.
+    { wch: 38 }, // Col 0: Etiquetas completas sin corte ('Fecha de exportación:' cabe con holgura)
+    { wch: 28 }, // Col 1: Conteos, rangos, valores
+    { wch: 24 }, // Col 2: Porcentajes, detalles
+    { wch: 18 }, // Col 3: Aciertos / opciones
+    { wch: 18 }  // Col 4: Puntos / extras
   ];
+
+  // Altura dinámica de filas para Hoja 1 para que ninguna celda combinada o texto se corte
+  const sheet1RowHeights = [];
+  sheet1Data.forEach((row, rIdx) => {
+    const rowInfo = rowTypes1[rIdx];
+    if (!rowInfo || rowInfo.type === 'empty') {
+      sheet1RowHeights.push({ hpt: 14 });
+      return;
+    }
+    const type = rowInfo.type;
+    if (type === 'banner') {
+      sheet1RowHeights.push({ hpt: 32 });
+    } else if (type === 'section') {
+      sheet1RowHeights.push({ hpt: 26 });
+    } else if (type === 'qheader') {
+      const qText = String(row[0] || '');
+      const qLines = Math.max(1, Math.ceil(qText.length / 110));
+      sheet1RowHeights.push({ hpt: Math.min(80, Math.max(26, qLines * 20)) });
+    } else if (type === 'theader') {
+      sheet1RowHeights.push({ hpt: 22 });
+    } else if (type === 'meta') {
+      const metaVal = String(row[1] || '');
+      const lines = Math.max(1, Math.ceil(metaVal.length / 85));
+      sheet1RowHeights.push({ hpt: Math.min(90, Math.max(22, lines * 19)) });
+    } else {
+      let maxCellLines = 1;
+      row.forEach((cVal, cIdx) => {
+        const text = String(cVal || '');
+        const nlines = (text.match(/\n/g) || []).length + 1;
+        const availableW = (rowInfo.mergeConfig && cIdx === 1) ? 85 : (wsAnalysis['!cols'][cIdx]?.wch || 25);
+        const wlines = Math.ceil(text.length / Math.max(10, availableW - 2));
+        maxCellLines = Math.max(maxCellLines, nlines, wlines);
+      });
+      const hpt = maxCellLines > 1 ? Math.min(140, Math.max(22, maxCellLines * 19)) : 22;
+      sheet1RowHeights.push({ hpt });
+    }
+  });
+  wsAnalysis['!rows'] = sheet1RowHeights;
 
   // Apply cell styles to Sheet 1 with full borders on every cell
   sheet1Data.forEach((row, rIdx) => {
@@ -1196,8 +1256,6 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
         wsAnalysis[cellRef].s = (rIdx % 2 === 0) ? altDataCellStyle : dataCellStyle;
       } else if (type === 'meta') {
         wsAnalysis[cellRef].s = (cIdx === 0) ? metaLabelStyle : metaValueStyle;
-      } else if (type === 'meta_split') {
-        wsAnalysis[cellRef].s = (cIdx === 0 || cIdx === 3) ? metaLabelStyle : metaValueStyle;
       } else if (type === 'meta_sub') {
         wsAnalysis[cellRef].s = metaValueStyle;
       }
@@ -1216,13 +1274,20 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
   const rawRows = responses.map((r, i) => {
     const duration = r.durationSeconds ? `${r.durationSeconds}s` : 'N/A';
     const score = hasQuiz ? (r.quizScore !== undefined ? r.quizScore : 0) : null;
-    const formattedAnswers = qs.map(q => formatAnswerForExport(q, r.answers?.[q.id]));
+    const formattedAnswers = qs.map(q => sanitizeExcelCellValue(formatAnswerForExport(q, r.answers?.[q.id])));
+    const formattedDate = r.timestamp
+      ? new Date(r.timestamp).toLocaleString('es', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        })
+      : 'N/A';
+
     return [
       i + 1,
-      r.timestamp ? new Date(r.timestamp).toLocaleString('es') : 'N/A',
+      formattedDate,
       duration,
-      r.userName || 'Anónimo',
-      r.userEmail || '',
+      sanitizeExcelCellValue(r.userName || 'Anónimo'),
+      sanitizeExcelCellValue(r.userEmail || ''),
       ...(hasQuiz ? [score] : []),
       ...formattedAnswers
     ];
@@ -1231,16 +1296,16 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
   const sheet2Data = [rawHeaders, ...rawRows];
   const wsResponses = XLSX.utils.aoa_to_sheet(sheet2Data);
 
-  // Auto-calculated column widths with safety limits
+  // Auto-calculated column widths with generous limits for long text responses
   const sheet2Cols = [
     { wch: 6 },  // #
-    { wch: 20 }, // Fecha y Hora
+    { wch: 24 }, // Fecha y Hora (suficiente ancho para evitar '###' bajo cualquier configuración regional)
     { wch: 15 }, // Duración
-    { wch: 22 }, // Usuario
-    { wch: 26 }  // Email
+    { wch: 24 }, // Usuario
+    { wch: 28 }  // Email
   ];
   if (hasQuiz) {
-    sheet2Cols.push({ wch: 14 }); // Puntaje Quiz
+    sheet2Cols.push({ wch: 15 }); // Puntaje Quiz
   }
   qs.forEach((q, idx) => {
     const qHeaderLen = (`P${idx+1}. ${q.text || q.id}`).length;
@@ -1249,13 +1314,32 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
       const ansStr = String(formatAnswerForExport(q, r.answers?.[q.id]) || '');
       if (ansStr.length > maxAnsLen) maxAnsLen = ansStr.length;
     });
-    const w = Math.min(50, Math.max(20, Math.min(qHeaderLen, 40) + 4, maxAnsLen + 2));
+    // Si la respuesta o pregunta es de texto largo, expandir hasta 65 caracteres de ancho
+    const targetW = Math.max(18, Math.min(qHeaderLen + 4, 45), maxAnsLen + 3);
+    const w = Math.min(65, Math.max(20, targetW));
     sheet2Cols.push({ wch: w });
   });
   wsResponses['!cols'] = sheet2Cols;
 
   // Freeze panes: Keep header row visible on scroll
   wsResponses['!views'] = [{ state: 'frozen', ySplit: 1 }];
+
+  // Altura dinámica de filas para Hoja 2 para respuestas largas o multilínea
+  const sheet2RowHeights = [{ hpt: 28 }]; // Fila de cabecera amplia
+  sheet2Data.slice(1).forEach((row) => {
+    let maxLines = 1;
+    row.forEach((cellVal, cIdx) => {
+      const strVal = String(cellVal || '');
+      const colW = sheet2Cols[cIdx]?.wch || 25;
+      const explicitNewlines = (strVal.match(/\n/g) || []).length + 1;
+      const wrappedLines = Math.ceil(strVal.length / Math.max(10, colW - 2));
+      const cellLines = Math.max(explicitNewlines, wrappedLines);
+      if (cellLines > maxLines) maxLines = cellLines;
+    });
+    const hpt = maxLines > 1 ? Math.min(140, Math.max(24, maxLines * 18)) : 22;
+    sheet2RowHeights.push({ hpt });
+  });
+  wsResponses['!rows'] = sheet2RowHeights;
 
   // Apply cell styles to Sheet 2
   sheet2Data.forEach((row, rIdx) => {
@@ -1271,7 +1355,7 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
         wsResponses[cellRef].s = {
           ...baseStyle,
           alignment: {
-            vertical: 'center',
+            vertical: 'top',
             horizontal: isCenterCol ? 'center' : 'left',
             wrapText: true
           }
@@ -1289,17 +1373,33 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
     const fbHeaders = ['#', 'Fecha y Hora', 'Comentario Anónimo'];
     const fbRows = feedbackList.map((f, i) => [
       i + 1,
-      f.timestamp ? new Date(f.timestamp).toLocaleString('es') : 'N/A',
-      f.text || ''
+      f.timestamp
+        ? new Date(f.timestamp).toLocaleString('es', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          })
+        : 'N/A',
+      sanitizeExcelCellValue(f.text || '')
     ]);
     const sheet3Data = [fbHeaders, ...fbRows];
     const wsFeedback = XLSX.utils.aoa_to_sheet(sheet3Data);
     wsFeedback['!cols'] = [
       { wch: 6 },
-      { wch: 22 },
+      { wch: 24 },
       { wch: 80 }
     ];
     wsFeedback['!views'] = [{ state: 'frozen', ySplit: 1 }];
+
+    const sheet3RowHeights = [{ hpt: 28 }];
+    sheet3Data.slice(1).forEach((row) => {
+      const textVal = String(row[2] || '');
+      const explicitNewlines = (textVal.match(/\n/g) || []).length + 1;
+      const wrappedLines = Math.ceil(textVal.length / 75);
+      const lines = Math.max(explicitNewlines, wrappedLines);
+      const hpt = lines > 1 ? Math.min(140, Math.max(24, lines * 18)) : 22;
+      sheet3RowHeights.push({ hpt });
+    });
+    wsFeedback['!rows'] = sheet3RowHeights;
 
     sheet3Data.forEach((row, rIdx) => {
       row.forEach((cellVal, cIdx) => {
@@ -1314,7 +1414,7 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
           wsFeedback[cellRef].s = {
             ...baseStyle,
             alignment: {
-              vertical: 'center',
+              vertical: 'top',
               horizontal: isCenter ? 'center' : 'left',
               wrapText: true
             }
