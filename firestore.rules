@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() &&
+        request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        (request.auth.token.email != null && request.auth.token.email.lower() == "oviedoagustin46337@gmail.com")
+      );
+    }
+
+    function isSurveyReadable() {
+      return resource.data.status == "active" && (
+        resource.data.visibility in ["public", "private_link"] ||
+        (
+          resource.data.visibility == "private_access" &&
+          isSignedIn() &&
+          request.auth.token.email != null &&
+          request.auth.token.email in resource.data.restrictedEmails
+        )
+      );
+    }
+
+    function isValidResponsePayload() {
+      return (request.resource.data.answers is map) &&
+             request.resource.data.answers.keys().size() <= 100;
+    }
+
+    function isValidFeedbackPayload() {
+      return (request.resource.data.text is string) &&
+             request.resource.data.text.size() <= 2000;
+    }
+
+    // ============================================================
+    // USERS
+    // ============================================================
+
+    match /users/{uid} {
+
+      allow read: if true;
+
+      allow write: if isOwner(uid) || isAdmin();
+
+      // ==========================================================
+      // DATOS PRIVADOS (email). Solo el dueño o el admin pueden leerlo.
+      // El documento público de arriba (/users/{uid}) NO debe contener
+      // el campo "email" — eso vive acá.
+      // ==========================================================
+
+      match /private/data {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid) || isAdmin();
+      }
+
+      // ==========================================================
+      // SURVEYS
+      // ==========================================================
+
+      match /surveys/{surveyId} {
+
+        // Permitir lectura si:
+        // 1. Eres dueño o admin, O
+        // 2. La encuesta es pública/con link/restringida autorizada y está activa
+        allow read: if
+          (isOwner(uid) || isAdmin()) ||
+          isSurveyReadable();
+
+        allow create, delete: if isOwner(uid) || isAdmin();
+
+        allow update: if
+          isOwner(uid) ||
+          isAdmin() ||
+          request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(["responseCount"]);
+
+        // ========================================================
+        // RESPONSES
+        // ========================================================
+
+        match /responses/{responseId} {
+
+          allow read: if isOwner(uid) || isAdmin();
+
+          // Validar en servidor que la encuesta esté activa y los límites de respuesta
+          allow create: if
+            isOwner(uid) || isAdmin() ||
+            (
+              request.resource.data.surveyId == surveyId &&
+              isValidResponsePayload() &&
+              get(/databases/$(database)/documents/users/$(uid)/surveys/$(surveyId)).data.status == "active"
+            );
+
+          allow update, delete: if
+            isOwner(uid) ||
+            isAdmin() ||
+            (
+              isSignedIn() &&
+              resource.data.userId == request.auth.uid
+            );
+        }
+
+        // ========================================================
+        // FEEDBACK ANÓNIMO
+        // ========================================================
+
+        match /feedback/{feedbackId} {
+          allow read, delete: if isOwner(uid) || isAdmin();
+
+          allow create: if
+            isOwner(uid) || isAdmin() ||
+            (
+              request.resource.data.surveyId == surveyId &&
+              isValidFeedbackPayload() &&
+              get(/databases/$(database)/documents/users/$(uid)/surveys/$(surveyId)).data.status == "active"
+            );
+        }
+      }
+    }
+
+    // ============================================================
+    // EXPLICIT COLLECTIONGROUP RULES (para consultas de grupo)
+    // Necesario para que collectionGroup queries funcionen
+    // ============================================================
+
+    match /{path=**}/surveys/{surveyId} {
+      allow read: if
+        (isOwner(resource.data.ownerId) || isAdmin()) ||
+        isSurveyReadable();
+    }
+
+    match /{path=**}/responses/{responseId} {
+      allow read: if isOwner(resource.data.ownerId) || (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if
+        request.resource.data.surveyId != null &&
+        request.resource.data.surveyOwnerId != null &&
+        get(/databases/$(database)/documents/users/$(request.resource.data.surveyOwnerId)/surveys/$(request.resource.data.surveyId)).data.status == "active";
+      allow update, delete: if
+        isOwner(resource.data.ownerId) ||
+        isAdmin() ||
+        (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    match /{path=**}/feedback/{feedbackId} {
+      allow read, delete: if isOwner(resource.data.ownerId) || isAdmin();
+    }
+
+    // ============================================================
+    // CATCH-ALL (denegar todo lo demás)
+    // ============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

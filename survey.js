@@ -1,0 +1,890 @@
+// ============================================================
+// survey.js — Responder encuestas con auth, consentimiento y anti-duplicado
+// ============================================================
+
+import { getSurveys, getSurveyById, getResponses, addResponse, editResponse as editResponseInDb, checkUserResponded, isSurveyOpen, getSurveyClosedReason, getVisibleQuestions, uid, addSurveyFeedback } from './data.js';
+import { currentUser, loginWithGoogle, isAdmin } from './firebase-config.js';
+import { showScreen } from './data.js';
+import { t } from './i18n.js';
+
+
+let takeSurveyData = null;
+let takeAnswers = {};
+let takeEditResponseId = null;
+let takeStartTime = null;
+let takeTimerInterval = null;
+
+function clearTakeTimer() {
+  if (takeTimerInterval) {
+    clearInterval(takeTimerInterval);
+    takeTimerInterval = null;
+  }
+}
+
+function startSurveyTimer(timeLimitSeconds) {
+  clearTakeTimer();
+  function updateTimer() {
+    if (!takeStartTime) return;
+    const elapsed = Math.floor((Date.now() - takeStartTime) / 1000);
+    const left = Math.max(0, timeLimitSeconds - elapsed);
+    const el = document.getElementById('take-timer-countdown');
+    const badge = document.getElementById('take-timer-badge');
+
+    if (el) {
+      const mins = Math.floor(left / 60).toString().padStart(2, '0');
+      const secs = (left % 60).toString().padStart(2, '0');
+      el.textContent = `${mins}:${secs}`;
+    }
+
+    if (badge && left <= 60) {
+      badge.style.borderColor = 'var(--danger)';
+      badge.style.color = 'var(--danger)';
+    }
+
+    if (left <= 0) {
+      clearTakeTimer();
+      alert('⏰ ¡Se ha agotado el tiempo límite! Tus respuestas recopiladas serán enviadas automáticamente.');
+      if (window.submitSurvey) window.submitSurvey(true);
+    }
+  }
+  updateTimer();
+  takeTimerInterval = setInterval(updateTimer, 1000);
+}
+
+function escapeHtml(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// ============================================================
+// INICIAR ENCUESTA
+// ============================================================
+export async function takeSurvey(id, ownerUid = null) {
+  // getSurveyById busca por owner explícito si viene en el link; si no, usa fallback compatible.
+  takeSurveyData = await getSurveyById(id, ownerUid);
+  if (!takeSurveyData) {
+    showSurveyClosed('La encuesta no existe o ya no se encuentra disponible.');
+    return;
+  }
+  const s = takeSurveyData;
+
+  // Para verificar límite de respuestas usamos responseCount del doc de la encuesta.
+  const respsCount = typeof s.responseCount === 'number'
+    ? s.responseCount
+    : (currentUser() ? (await getResponses(id, s._ownerId)).length : 0);
+
+  const isRestricted = s.visibility === 'private_access';
+  const requiresAuth = s.requireLogin || isRestricted;
+
+  // Admin puede siempre responder/previsualizar
+  if (!isAdmin()) {
+    const reason = getSurveyClosedReason(s, respsCount);
+    if (reason) { showSurveyClosed(reason); return; }
+
+    // Si la encuesta requiere login o es de acceso restringido
+    if (requiresAuth) {
+      const user = currentUser();
+      if (!user) {
+        showConsentAndLogin(s);
+        return;
+      }
+
+      // Validar lista de emails autorizados en visibilidad restringida
+      const isOwner = (s._ownerId === user.uid || s.ownerId === user.uid);
+      if (isRestricted && !isOwner) {
+        const allowedList = (s.restrictedEmails || []).map(e => e.trim().toLowerCase());
+        const userEmail = (user.email || '').toLowerCase();
+        if (allowedList.length > 0 && !allowedList.includes(userEmail)) {
+          showSurveyClosed(`Acceso restringido: La cuenta (${escapeHtml(user.email)}) no se encuentra autorizada para responder esta encuesta.`);
+          return;
+        }
+      }
+
+      // Verificar si ya respondió
+      const alreadyAnswered = await checkUserResponded(id, s._ownerId);
+      if (alreadyAnswered) {
+        showSurveyClosed('Ya enviaste una respuesta a esta encuesta. Solo se permite una respuesta por cuenta.');
+        return;
+      }
+
+      // Mostrar pantalla de consentimiento antes de responder
+      showConsentScreen(s, () => {
+        takeAnswers = {};
+        takeEditResponseId = null;
+        renderTakeSurvey();
+        showScreen('take-screen');
+      });
+      return;
+    }
+  }
+
+  takeAnswers = {};
+  takeEditResponseId = null;
+  renderTakeSurvey();
+  showScreen('take-screen');
+}
+
+// ============================================================
+// PANTALLA DE CONSENTIMIENTO + LOGIN
+// ============================================================
+function showConsentAndLogin(survey) {
+  showScreen('take-screen');
+  const safeTitle = escapeHtml(survey.title || '');
+  document.getElementById('take-wrapper').innerHTML = `
+    <div class="thank-you" style="border-color:var(--border2);max-width:500px">
+      <i class="ti ti-shield-check" style="color:#6D28D9;font-size:2.5rem"></i>
+      <h2>${t('survey.loginRequiredTitle')}</h2>
+      <p style="margin-bottom:1.5rem">${safeTitle}</p>
+      <div style="background:#F5F3FF;border:1px solid #DDD6FE;border-radius:12px;padding:1.25rem;text-align:left;margin-bottom:1.5rem">
+        <p style="font-weight:600;margin-bottom:0.75rem;color:#5B21B6"><i class="ti ti-info-circle"></i> ${t('survey.sharedInfoTitle')}</p>
+        <ul style="margin:0;padding-left:1.25rem;font-size:13px;color:var(--text2);line-height:1.8">
+          <li>${t('survey.sharedInfo1')}</li>
+          <li>${t('survey.sharedInfo2')}</li>
+          <li>${t('survey.sharedInfo3')}</li>
+          <li>${t('survey.sharedInfo4')}</li>
+        </ul>
+        <p style="font-size:12px;color:var(--text3);margin-top:0.75rem">${t('survey.sharedNotice')}</p>
+      </div>
+      <button class="submit-btn" style="max-width:320px;display:flex;align-items:center;gap:10px;justify-content:center" onclick="loginAndTakeSurvey('${survey.id}','${survey._ownerId || survey.ownerId || ''}')">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        ${t('survey.loginGoogleBtn')}
+      </button>
+      <button class="nav-btn" onclick="showScreen('home-screen'); if(window.renderHomeScreen) window.renderHomeScreen();" style="margin-top:10px;width:100%;justify-content:center">${t('actions.cancel')}</button>
+    </div>`;
+}
+
+function showConsentScreen(survey, onAccept) {
+  const user = currentUser();
+  const userName = escapeHtml(user?.displayName || user?.email || 'Usuario');
+  const userEmail = escapeHtml(user?.email || '');
+  const userPhoto = user?.photoURL || '';
+  const surveyTitle = escapeHtml(survey.title || '');
+  showScreen('take-screen');
+  document.getElementById('take-wrapper').innerHTML = `
+    <div class="thank-you" style="border-color:var(--border2);max-width:500px">
+      ${userPhoto ? `<img src="${userPhoto}" style="width:56px;height:56px;border-radius:50%;margin-bottom:0.5rem;object-fit:cover">` : ''}
+      <h2>${t('survey.helloUser', { name: userName })}</h2>
+      ${userEmail ? `<p style="color:var(--text3);margin-bottom:1.5rem">${userEmail}</p>` : ''}
+      <div style="background:#F5F3FF;border:1px solid #DDD6FE;border-radius:12px;padding:1.25rem;text-align:left;margin-bottom:1.5rem">
+        <p style="font-weight:600;margin-bottom:0.75rem;color:#5B21B6"><i class="ti ti-shield-check"></i> ${t('survey.consentTitle')}</p>
+        <ul style="margin:0;padding-left:1.25rem;font-size:13px;color:var(--text2);line-height:1.8">
+          <li>Nombre: <strong>${userName}</strong></li>
+          <li>Email: <strong>${userEmail}</strong></li>
+          <li>Tus respuestas a <strong>${surveyTitle}</strong></li>
+        </ul>
+        <p style="font-size:12px;color:var(--text3);margin-top:0.75rem">${t('survey.consentNotice')}</p>
+      </div>
+      <button class="submit-btn" style="max-width:300px" id="consent-accept-btn">
+        ${t('survey.consentBtn')} <i class="ti ti-arrow-right" style="margin-left:6px"></i>
+      </button>
+      <button class="nav-btn" onclick="showScreen('home-screen'); if(window.renderHomeScreen) window.renderHomeScreen();" style="margin-top:10px;width:100%;justify-content:center">${t('actions.cancel')}</button>
+    </div>`;
+  document.getElementById('consent-accept-btn').onclick = onAccept;
+}
+
+window.loginAndTakeSurvey = async function(surveyId, ownerUid = null) {
+  try {
+    await loginWithGoogle();
+    await takeSurvey(surveyId, ownerUid);
+  } catch (e) {
+    alert('Error al iniciar sesión: ' + e.message);
+  }
+};
+
+// ============================================================
+// EDIT MODE
+// ============================================================
+export async function editResponseMode(surveyId, responseId, ownerUid = null) {
+  takeSurveyData = await getSurveyById(surveyId, ownerUid);
+  if (!takeSurveyData) return;
+  const responses = await getResponses(surveyId, takeSurveyData._ownerId);
+  const response = responses.find(r => r.id === responseId);
+  if (!response) return;
+
+  takeAnswers = JSON.parse(JSON.stringify(response.answers || {}));
+  takeEditResponseId = responseId;
+  renderTakeSurvey(true);
+  showScreen('take-screen');
+}
+
+function showSurveyClosed(reason) {
+  showScreen('take-screen');
+  document.getElementById('take-wrapper').innerHTML = `
+    <div class="thank-you" style="border-color:var(--border2)">
+      <i class="ti ti-lock" style="color:var(--text3)"></i>
+      <h2>${t('survey.closedTitle')}</h2>
+      <p>${reason}</p>
+      <button class="submit-btn" onclick="showScreen('home-screen'); if(window.renderHomeScreen) window.renderHomeScreen();" style="margin-top:1.5rem;max-width:300px">${t('survey.backHome')}</button>
+    </div>`;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderTakeSurvey(editMode = false) {
+  const s = takeSurveyData;
+  const wrapper = document.getElementById('take-wrapper');
+
+  const editBanner = editMode
+    ? `<div style="background:#FEF9C3;border:1px solid #FDE047;border-radius:8px;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#713F12;display:flex;align-items:center;gap:8px"><i class="ti ti-edit"></i> ${t('survey.editModeNotice')}</div>`
+    : '';
+
+  const user = currentUser();
+  const userBanner = (user && !editMode && s.requireLogin)
+    ? `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);border-radius:8px;margin-bottom:1rem;font-size:13px">
+        <img src="${user.photoURL || ''}" style="width:28px;height:28px;border-radius:50%;object-fit:cover">
+        <span>${t('survey.respondingAs')} <strong>${user.displayName}</strong> · ${user.email}</span>
+       </div>`
+    : '';
+
+  takeStartTime = Date.now();
+  const hasTimeLimit = s.timeLimit && s.timeLimit > 0;
+  const timerBadgeHtml = hasTimeLimit
+    ? `<div id="take-timer-badge" class="take-timer-badge" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;background:var(--surface2);border:1.5px solid var(--primary);border-radius:var(--radius-lg);margin-bottom:1.5rem;font-weight:700;color:var(--primary);font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.05);transition:all .3s">
+        <i class="ti ti-alarm" style="font-size:1.2rem"></i>
+        <span>${t('survey.timeRemaining')} <strong id="take-timer-countdown">--:--</strong></span>
+       </div>`
+    : '';
+
+  wrapper.innerHTML = `
+    ${editBanner}${userBanner}${timerBadgeHtml}
+    <div class="take-header">
+      <h1>${s.title}</h1>
+      ${s.description ? `<p>${s.description}</p>` : ''}
+    </div>
+    ${s.showProgress !== false ? '<div class="progress-bar"><div class="progress-fill" id="take-progress" style="width:0%"></div></div>' : ''}
+    <div id="take-questions">
+      ${s.questions.map((q, i) => renderTakeQuestion(q, i)).join('')}
+    </div>
+    <button class="submit-btn" onclick="submitSurvey()">${editMode ? '<i class="ti ti-device-floppy" style="margin-right:6px"></i> ' + t('survey.saveChanges') : t('survey.submitAnswers') + ' <i class="ti ti-send" style="margin-left:6px"></i>'}</button>
+  `;
+
+  if (hasTimeLimit && !editMode) {
+    startSurveyTimer(s.timeLimit);
+  } else {
+    clearTakeTimer();
+  }
+
+  if (editMode) {
+    s.questions.forEach(q => {
+      const a = takeAnswers[q.id];
+      if (a !== undefined && a !== null) setTimeout(() => prefillAnswer(q, a), 50);
+    });
+  }
+  refreshVisibility();
+}
+
+function prefillAnswer(q, a) {
+  switch (q.type) {
+    case 'yes_no': setYesNo(q.id, a); break;
+    case 'single': if (q.options) { const k = q.options.indexOf(a); if (k >= 0) setSingle(q.id, a, k); } break;
+    case 'multi':
+      if (Array.isArray(a) && q.options) a.forEach(val => { const k = q.options.indexOf(val); if (k >= 0) { const el = document.getElementById(`multi-${q.id}-${k}`); if (el && !el.classList.contains('selected')) toggleMulti(q.id, val, el); } });
+      break;
+    case 'rating': if (a) setRating(q.id, a, q.stars || 5); break;
+    case 'nps': if (a !== undefined) setNPS(q.id, a); break;
+    case 'slider': { const sl = document.getElementById(`slider-${q.id}`); const sv = document.getElementById(`sval-${q.id}`); if (sl) sl.value = a; if (sv) sv.textContent = a; break; }
+    case 'text': case 'textarea': case 'email': case 'number': case 'date': case 'time': { const el = document.querySelector(`[onchange*="setAnswer('${q.id}'"]`); if (el) el.value = a; break; }
+    case 'dropdown': { const sel = document.querySelector(`select[onchange*="${q.id}"]`); if (sel) sel.value = a; break; }
+    case 'matrix': {
+      if (a && a.row && a.col) {
+        const rows = q.matrixRows || [];
+        const cols = q.matrixCols || [];
+        const ri = rows.indexOf(a.row);
+        const ci = cols.indexOf(a.col);
+        if (ri >= 0 && ci >= 0) {
+          const el = document.getElementById(`matrix-${q.id}-${ri}-${ci}`);
+          if (el) el.checked = true;
+        }
+      }
+      break;
+    }
+    case 'ranking': {
+      if (Array.isArray(a)) {
+        takeAnswers[q.id] = a;
+        const container = document.getElementById(`ranking-${q.id}`);
+        if (container) {
+          container.innerHTML = a.map((item, k) => `
+            <div class="ranking-item" id="rank-${q.id}-${k}" draggable="true" ondragstart="rankingDragStart(event,'${q.id}')" ondragover="rankingDragOver(event)" ondrop="rankingDrop(event,'${q.id}',${k})" ondragend="rankingDragEnd(event)" style="
+              display:flex;
+              align-items:center;
+              gap:12px;
+              padding:12px;
+              border:1px solid var(--border);
+              border-radius:6px;
+              background:var(--surface2);
+              cursor:move;
+              user-select:none;
+              transition:background 0.2s
+            ">
+              <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px">${k+1}</span>
+              <span style="flex:1;font-weight:500">${item}</span>
+              <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px"></i>
+            </div>
+          `).join('');
+        }
+      }
+      break;
+    }
+  }
+}
+
+function renderTakeQuestion(q, i) {
+  const required = q.required ? '<span class="required">*</span>' : '';
+  const desc = q.description ? `<p class="desc">${q.description}</p>` : '';
+  let input = '';
+
+  switch (q.type) {
+    case 'text':
+      input = `<input class="take-input" type="text" placeholder="Tu respuesta..." maxlength="250" value="${(takeAnswers[q.id]||'').toString().replace(/"/g,'&quot;')}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      break;
+    case 'email':
+      input = `<input class="take-input" type="email" placeholder="email@ejemplo.com" maxlength="120" value="${(takeAnswers[q.id]||'').toString().replace(/"/g,'&quot;')}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      break;
+    case 'number':
+      input = `<input class="take-input" type="number" placeholder="Ingresa un número" min="-9007199254740991" max="9007199254740991" value="${takeAnswers[q.id]!==undefined?takeAnswers[q.id]:''}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      break;
+    case 'date':
+      input = `<input class="take-input" type="date" value="${takeAnswers[q.id]||''}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      break;
+    case 'time':
+      input = `<input class="take-input" type="time" value="${takeAnswers[q.id]||''}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      break;
+    case 'textarea':
+      input = `<textarea class="take-input take-textarea" placeholder="Escribe tu respuesta..." maxlength="2000" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">${takeAnswers[q.id]||''}</textarea>`;
+      break;
+    case 'yes_no':
+      input = `<div style="display:flex;gap:10px">
+        <div class="take-option" id="yn-yes-${q.id}" onclick="setYesNo('${q.id}','Sí')" style="flex:1;justify-content:center"><i class="ti ti-thumb-up" style="margin-right:6px"></i> Sí</div>
+        <div class="take-option" id="yn-no-${q.id}" onclick="setYesNo('${q.id}','No')" style="flex:1;justify-content:center"><i class="ti ti-thumb-down" style="margin-right:6px"></i> No</div>
+      </div>`;
+      break;
+    case 'single':
+      input = (q.options || []).map((opt, k) => `<div class="take-option" id="single-${q.id}-${k}" onclick="setSingle('${q.id}','${opt.replace(/'/g,"\\'")}',${k})"><input type="radio" name="${q.id}"> ${opt}</div>`).join('');
+      break;
+    case 'multi':
+      input = (q.options || []).map((opt, k) => `<div class="take-option" id="multi-${q.id}-${k}" onclick="toggleMulti('${q.id}','${opt.replace(/'/g,"\\'")}',this)"><input type="checkbox" id="chk-${q.id}-${k}"> ${opt}</div>`).join('');
+      break;
+    case 'dropdown':
+      input = `<select class="take-input" onchange="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()">
+        <option value="">Selecciona una opción</option>
+        ${(q.options||[]).map(o=>`<option ${o===takeAnswers[q.id]?'selected':''}>${o}</option>`).join('')}
+      </select>`;
+      break;
+    case 'slider':
+      input = `<div style="padding:0.5rem 0">
+        <input type="range" style="width:100%" min="${q.sliderMin||0}" max="${q.sliderMax||100}" step="${q.sliderStep||1}" value="${takeAnswers[q.id]??q.sliderMin??0}" id="slider-${q.id}"
+          oninput="setAnswer('${q.id}',Number(this.value));document.getElementById('sval-${q.id}').textContent=this.value;refreshVisibility();updateProgress()">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:4px">
+          <span>${q.labelLeft||q.sliderMin||0}</span>
+          <span id="sval-${q.id}" style="font-weight:600;color:var(--primary)">${takeAnswers[q.id]??q.sliderMin??0}</span>
+          <span>${q.labelRight||q.sliderMax||100}</span>
+        </div>
+      </div>`;
+      break;
+    case 'rating': {
+      const total = q.stars || 5;
+      input = `<div style="display:flex;gap:6px" id="rating-${q.id}">
+        ${Array.from({length:total},(_,k)=>`<span class="take-star" id="star-${q.id}-${k}" onclick="setRating('${q.id}',${k+1},${total})" style="font-size:1.8rem;cursor:pointer">★</span>`).join('')}
+      </div>`;
+      break;
+    }
+    case 'nps':
+      input = `<div style="display:flex;gap:4px;flex-wrap:wrap">
+        ${Array.from({length:11},(_,k)=>`<button class="take-nps-btn" id="nps-${q.id}-${k}" onclick="setNPS('${q.id}',${k})">${k}</button>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:6px"><span>Muy improbable</span><span>Muy probable</span></div>`;
+      break;
+    case 'quiz': {
+      const opts = q.quizOpts || [];
+      const multi = q.quizMulti;
+      if (multi) {
+        input = opts.map((o, k) => `<div class="take-option" id="quiz-${q.id}-${k}" onclick="toggleQuizMulti('${q.id}',${k},this)"><input type="checkbox" id="qchk-${q.id}-${k}"> ${o.label}</div>`).join('');
+      } else {
+        input = opts.map((o, k) => `<div class="take-option" id="quiz-${q.id}-${k}" onclick="setQuizSingle('${q.id}',${k})"><input type="radio" name="quiz-${q.id}"> ${o.label}</div>`).join('');
+      }
+      break;
+    }
+    case 'matrix': {
+      const rows = q.matrixRows || ['Fila 1'];
+      const cols = q.matrixCols || ['Columna 1', 'Columna 2'];
+      input = `<div style="overflow-x:auto">
+        <table class="matrix-table" style="width:100%;border-collapse:collapse;font-size:13px">
+          <tr>
+            <th style="padding:8px;border:1px solid var(--border);text-align:left;background:var(--surface2)"></th>
+            ${cols.map(c => `<th style="padding:8px;border:1px solid var(--border);background:var(--surface2);font-weight:600;text-align:center">${c}</th>`).join('')}
+          </tr>
+          ${rows.map((r, ri) => `
+            <tr>
+              <td style="padding:8px;border:1px solid var(--border);background:var(--surface2);font-weight:500">${r}</td>
+              ${cols.map((c, ci) => `
+                <td style="padding:8px;border:1px solid var(--border);text-align:center">
+                  <input type="radio" name="matrix-${q.id}-${ri}" id="matrix-${q.id}-${ri}-${ci}" onchange="setMatrixAnswer('${q.id}','${r.replace(/'/g,"\\'")}','${c.replace(/'/g,"\\'")}',this)" style="cursor:pointer">
+                </td>
+              `).join('')}
+            </tr>
+          `).join('')}
+        </table>
+      </div>`;
+      break;
+    }
+    case 'ranking': {
+      const items = q.rankingItems || ['Elemento 1', 'Elemento 2'];
+      const answer = takeAnswers[q.id] || items;
+      input = `<div class="ranking-container" id="ranking-${q.id}" style="display:flex;flex-direction:column;gap:8px">
+        ${answer.map((item, k) => `
+          <div class="ranking-item" id="rank-${q.id}-${k}" draggable="true" ondragstart="rankingDragStart(event,'${q.id}')" ondragover="rankingDragOver(event)" ondrop="rankingDrop(event,'${q.id}',${k})" ondragend="rankingDragEnd(event)" style="
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:12px;
+            border:1px solid var(--border);
+            border-radius:6px;
+            background:var(--surface2);
+            cursor:move;
+            user-select:none;
+            transition:background 0.2s
+          ">
+            <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px">${k+1}</span>
+            <span style="flex:1;font-weight:500">${item}</span>
+            <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px"></i>
+          </div>
+        `).join('')}
+      </div>`;
+      break;
+    }
+    case 'image_choice': {
+      const opts = q.imageOpts || [];
+      const multi = q.imageMulti;
+      input = `<div class="image-choice-grid">${opts.map((o, k) => {
+        const imgContent = o.imageUrl
+          ? `<img src="${o.imageUrl}" alt="${o.label}" style="width:100%;height:100px;object-fit:cover;">`
+          : `<div style="height:100px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--text3)"><i class="ti ti-photo" style="font-size:28px"></i></div>`;
+        return `<div class="image-choice-item" id="imgc-${q.id}-${k}" onclick="${multi?`toggleImageChoice('${q.id}',${k},this)`:`setImageChoice('${q.id}',${k})`}" style="cursor:pointer">${imgContent}<p>${o.label}</p></div>`;
+      }).join('')}</div>`;
+      break;
+    }
+    default:
+      input = `<input class="take-input" type="text" placeholder="Tu respuesta..." onchange="setAnswer('${q.id}',this.value)" oninput="updateProgress()">`;
+  }
+
+  return `<div class="take-card" id="take-card-${q.id}">
+    <h3>Pregunta <span class="q-number">${i+1}</span>. ${q.text || '(sin texto)'}${required}</h3>
+    ${desc}
+    ${input}
+  </div>`;
+}
+
+// ============================================================
+// ANSWER HANDLERS (globales para el HTML inline)
+// ============================================================
+window.setAnswer = (id, val) => { takeAnswers[id] = val; refreshVisibility(); updateProgress(); };
+
+window.setYesNo = (id, val) => {
+  takeAnswers[id] = val;
+  ['yes','no'].forEach(k => { const el = document.getElementById(`yn-${k}-${id}`); if(el) el.classList.remove('selected'); });
+  const el = document.getElementById(`yn-${val==='Sí'?'yes':'no'}-${id}`);
+  if(el) el.classList.add('selected');
+  refreshVisibility(); updateProgress();
+};
+
+window.setSingle = (id, val, k) => {
+  takeAnswers[id] = val;
+  document.querySelectorAll(`[id^="single-${id}-"]`).forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById(`single-${id}-${k}`);
+  if(el) { el.classList.add('selected'); el.querySelector('input').checked = true; }
+  refreshVisibility(); updateProgress();
+};
+
+window.toggleMulti = (id, val, el) => {
+  if(!takeAnswers[id]) takeAnswers[id] = [];
+  const idx = takeAnswers[id].indexOf(val);
+  if(idx>=0) { takeAnswers[id].splice(idx,1); el.classList.remove('selected'); el.querySelector('input').checked=false; }
+  else { takeAnswers[id].push(val); el.classList.add('selected'); el.querySelector('input').checked=true; }
+  refreshVisibility(); updateProgress();
+};
+
+window.setRating = (id, val, total) => {
+  takeAnswers[id] = val;
+  for(let i=0;i<total;i++) { const s = document.getElementById(`star-${id}-${i}`); if(s) s.className='take-star'+(i<val?' active':''); }
+  refreshVisibility(); updateProgress();
+};
+
+window.setNPS = (id, val) => {
+  takeAnswers[id] = val;
+  for(let i=0;i<=10;i++) { const b = document.getElementById(`nps-${id}-${i}`); if(b) b.className='take-nps-btn'+(i===val?' selected':''); }
+  refreshVisibility(); updateProgress();
+};
+
+// Quiz single choice
+window.setQuizSingle = (id, optIdx) => {
+  const q = takeSurveyData.questions.find(x => x.id === id);
+  if (!q) return;
+  takeAnswers[id] = { selectedIdx: optIdx, points: (q.quizOpts[optIdx]||{}).points || 0 };
+  document.querySelectorAll(`[id^="quiz-${id}-"]`).forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById(`quiz-${id}-${optIdx}`);
+  if (el) { el.classList.add('selected'); el.querySelector('input').checked = true; }
+  refreshVisibility(); updateProgress();
+};
+
+// Quiz multi choice
+window.toggleQuizMulti = (id, optIdx, el) => {
+  const q = takeSurveyData.questions.find(x => x.id === id);
+  if (!q) return;
+  if (!takeAnswers[id]) takeAnswers[id] = { selectedIdxs: [], points: 0 };
+  const ans = takeAnswers[id];
+  const idx = ans.selectedIdxs.indexOf(optIdx);
+  if (idx >= 0) {
+    ans.selectedIdxs.splice(idx, 1);
+    el.classList.remove('selected');
+    el.querySelector('input').checked = false;
+  } else {
+    ans.selectedIdxs.push(optIdx);
+    el.classList.add('selected');
+    el.querySelector('input').checked = true;
+  }
+  ans.points = ans.selectedIdxs.reduce((sum, i) => sum + ((q.quizOpts[i]||{}).points || 0), 0);
+  refreshVisibility(); updateProgress();
+};
+
+// Image choice single
+window.setImageChoice = (id, optIdx) => {
+  const q = takeSurveyData.questions.find(x => x.id === id);
+  if (!q) return;
+  takeAnswers[id] = (q.imageOpts[optIdx]||{}).label || `Opción ${optIdx+1}`;
+  document.querySelectorAll(`[id^="imgc-${id}-"]`).forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById(`imgc-${id}-${optIdx}`);
+  if (el) el.classList.add('selected');
+  refreshVisibility(); updateProgress();
+};
+
+// Image choice multi
+window.toggleImageChoice = (id, optIdx, el) => {
+  const q = takeSurveyData.questions.find(x => x.id === id);
+  if (!q) return;
+  if (!takeAnswers[id]) takeAnswers[id] = [];
+  const label = (q.imageOpts[optIdx]||{}).label || `Opción ${optIdx+1}`;
+  const idx = takeAnswers[id].indexOf(label);
+  if (idx >= 0) { takeAnswers[id].splice(idx, 1); el.classList.remove('selected'); }
+  else { takeAnswers[id].push(label); el.classList.add('selected'); }
+  refreshVisibility(); updateProgress();
+};
+
+// Matrix answer handler
+window.setMatrixAnswer = (id, row, col, el) => {
+  takeAnswers[id] = { row, col };
+  refreshVisibility(); updateProgress();
+};
+
+// Ranking drag-drop handlers
+let rankingDragData = null;
+window.rankingDragStart = (e, id) => {
+  rankingDragData = { id, index: parseInt(e.target.closest('.ranking-item').id.split('-').pop()) };
+  e.target.closest('.ranking-item').style.opacity = '0.5';
+};
+
+window.rankingDragOver = (e) => {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+};
+
+window.rankingDrop = (e, id, dropIndex) => {
+  e.preventDefault();
+  if (!rankingDragData || rankingDragData.id !== id) return;
+  const dragIndex = rankingDragData.index;
+  if (dragIndex === dropIndex) return;
+  
+  if (!takeAnswers[id]) takeAnswers[id] = takeSurveyData.questions.find(q => q.id === id)?.rankingItems || [];
+  if (!Array.isArray(takeAnswers[id])) return;
+  
+  const [dragged] = takeAnswers[id].splice(dragIndex, 1);
+  takeAnswers[id].splice(dropIndex, 0, dragged);
+  
+  // Re-render ranking
+  const container = document.getElementById(`ranking-${id}`);
+  if (container) {
+    container.innerHTML = takeAnswers[id].map((item, k) => `
+      <div class="ranking-item" id="rank-${id}-${k}" draggable="true" ondragstart="rankingDragStart(event,'${id}')" ondragover="rankingDragOver(event)" ondrop="rankingDrop(event,'${id}',${k})" ondragend="rankingDragEnd(event)" style="
+        display:flex;
+        align-items:center;
+        gap:12px;
+        padding:12px;
+        border:1px solid var(--border);
+        border-radius:6px;
+        background:var(--surface2);
+        cursor:move;
+        user-select:none;
+        transition:background 0.2s
+      ">
+        <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px">${k+1}</span>
+        <span style="flex:1;font-weight:500">${item}</span>
+        <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px"></i>
+      </div>
+    `).join('');
+  }
+  
+  refreshVisibility(); updateProgress();
+};
+
+window.rankingDragEnd = (e) => {
+  e.target.closest('.ranking-item').style.opacity = '1';
+  rankingDragData = null;
+};
+
+function refreshVisibility() {
+  if(!takeSurveyData) return;
+  const visibleIds = getVisibleQuestions(takeSurveyData.questions, takeAnswers);
+  let visCount = 0;
+  takeSurveyData.questions.forEach(q => {
+    const card = document.getElementById(`take-card-${q.id}`);
+    if(!card) return;
+    if(!visibleIds.has(q.id)) {
+      card.style.display='none';
+    } else {
+      card.style.display='';
+      visCount++;
+      const numSpan = card.querySelector('.q-number');
+      if (numSpan) numSpan.textContent = visCount;
+    }
+  });
+  updateProgress();
+}
+window.refreshVisibility = refreshVisibility;
+
+function updateProgress() {
+  if(!takeSurveyData) return;
+  const visibleIds = getVisibleQuestions(takeSurveyData.questions, takeAnswers);
+  const visible = takeSurveyData.questions.filter(q => visibleIds.has(q.id));
+  const answered = visible.filter(q => { const v=takeAnswers[q.id]; return v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&v.length===0); }).length;
+  const bar = document.getElementById('take-progress');
+  if(bar) bar.style.width = Math.round((answered/visible.length)*100)+'%';
+}
+window.updateProgress = updateProgress;
+
+// ============================================================
+// OFFLINE QUEUE RESILIENCE HANDLER
+// ============================================================
+export async function syncOfflineResponsesQueue() {
+  try {
+    const raw = localStorage.getItem('oppros_offline_responses');
+    if (!raw) return;
+    const queue = JSON.parse(raw);
+    if (!Array.isArray(queue) || !queue.length) return;
+
+    const remaining = [];
+    for (const item of queue) {
+      try {
+        await addResponse(item.surveyId, item.responseData, item.ownerId);
+      } catch (e) {
+        remaining.push(item);
+      }
+    }
+
+    if (remaining.length) {
+      localStorage.setItem('oppros_offline_responses', JSON.stringify(remaining));
+    } else {
+      localStorage.removeItem('oppros_offline_responses');
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('online', () => {
+  syncOfflineResponsesQueue();
+});
+
+// ============================================================
+// SUBMIT
+// ============================================================
+window.submitSurvey = async function(isAutoSubmit = false) {
+  clearTakeTimer();
+  const s = takeSurveyData;
+  const visibleIds = getVisibleQuestions(s.questions, takeAnswers);
+  const btn = document.querySelector('.submit-btn');
+
+  // Rate Limiting: Cooldown de 3 segundos entre envíos locales
+  const lastSubmitTs = Number(localStorage.getItem('oppros_last_submit_ts') || 0);
+  if (!isAutoSubmit && Date.now() - lastSubmitTs < 3000) {
+    alert('Por favor aguardá unos segundos antes de enviar otra respuesta.');
+    return;
+  }
+
+  if (!isAutoSubmit) {
+    for(const q of s.questions) {
+      if(!visibleIds.has(q.id)||!q.required) continue;
+      const a = takeAnswers[q.id];
+      const isEmpty = a===undefined||a===null||a===''||(Array.isArray(a)&&!a.length)||(typeof a==='object'&&a.selectedIdxs!==undefined&&a.selectedIdxs.length===0);
+      if(isEmpty) {
+        const card = document.getElementById(`take-card-${q.id}`);
+        if(card) { card.scrollIntoView({behavior:'smooth',block:'center'}); card.style.borderColor='var(--danger)'; setTimeout(()=>card.style.borderColor='',2000); }
+        alert(`La pregunta "${q.text||'Pregunta'}" es obligatoria.`);
+        return;
+      }
+    }
+  }
+
+  const durationSeconds = Math.max(1, Math.round((Date.now() - (takeStartTime || Date.now())) / 1000));
+
+  // Anti-Bot: rechazar envíos en menos de 1.5s para encuestas de varias preguntas
+  if (!isAutoSubmit && s.questions.length >= 3 && durationSeconds < 2) {
+    alert('Completado demasiado rápido. Por favor tómate un momento para revisar tus respuestas antes de enviar.');
+    return;
+  }
+
+  localStorage.setItem('oppros_last_submit_ts', Date.now());
+
+  // Deshabilitar botón inmediatamente para evitar duplicados
+  if(btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader ti-spin"></i> Guardando respuestas...'; }
+
+  // Calculate quiz score if it's a quiz
+  let quizScore = 0;
+  if (s.isQuiz) {
+    for (const q of s.questions) {
+      if (q.type !== 'quiz') continue;
+      const a = takeAnswers[q.id];
+      if (!a) continue;
+      if (q.quizMulti) quizScore += (a.points || 0);
+      else quizScore += (a.points || 0);
+    }
+  }
+
+  const user = currentUser();
+
+  // Filter answers to include only questions that are currently visible
+  const cleanAnswers = {};
+  s.questions.forEach(q => {
+    if (visibleIds.has(q.id) && takeAnswers[q.id] !== undefined) {
+      cleanAnswers[q.id] = takeAnswers[q.id];
+    }
+  });
+
+  try {
+    const responseData = {
+      id: uid(),
+      timestamp: Date.now(),
+      durationSeconds: durationSeconds,
+      userName: user?.displayName || 'Anónimo',
+      userEmail: user?.email || '',
+      userPhoto: user?.photoURL || '',
+      userId: user?.uid || null,
+      surveyTitle: s.title || '',
+      surveyOwnerId: s._ownerId || s.ownerId || '',
+      answers: JSON.parse(JSON.stringify(cleanAnswers)),
+      ...(s.isQuiz ? { quizScore } : {})
+    };
+
+    try {
+      if(takeEditResponseId) {
+        await editResponseInDb(s.id, takeEditResponseId, {
+          answers: JSON.parse(JSON.stringify(cleanAnswers)),
+          durationSeconds: durationSeconds,
+          editedAt: Date.now(),
+          ...(s.isQuiz ? { quizScore } : {})
+        }, s._ownerId);
+      } else {
+        await addResponse(s.id, responseData, s._ownerId);
+      }
+    } catch (netErr) {
+      // Guardar en cola offline en caso de fallo de red
+      let queue = [];
+      try {
+        queue = JSON.parse(localStorage.getItem('oppros_offline_responses') || '[]');
+      } catch(e) { queue = []; }
+      queue.push({ surveyId: s.id, ownerId: s._ownerId, responseData, timestamp: Date.now() });
+      localStorage.setItem('oppros_offline_responses', JSON.stringify(queue));
+    }
+
+    const wrapper = document.getElementById('take-wrapper');
+    const isEdit = !!takeEditResponseId;
+
+    const feedbackBoxHtml = `
+      <div style="margin-top:1.5rem;padding:1.25rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);text-align:left">
+        <h4 style="margin:0 0 6px;font-size:14px;color:var(--text);display:flex;align-items:center;gap:6px">
+          <i class="ti ti-message-dots" style="color:var(--primary);font-size:1.1rem"></i> ${t('survey.anonymousFeedbackTitle')}
+        </h4>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.4">
+          ${t('survey.anonymousFeedbackDesc')}
+        </p>
+        <textarea id="take-feedback-input" class="form-textarea" placeholder="${t('survey.anonymousFeedbackPlaceholder')}" maxlength="500" rows="3" style="font-size:13px;width:100%;margin-bottom:10px"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn-primary-sm" id="take-feedback-btn" onclick="sendTakeFeedback('${s.id}', '${s._ownerId || s.ownerId || ''}')">
+            <i class="ti ti-send"></i> ${t('survey.sendFeedbackBtn')}
+          </button>
+          <span id="take-feedback-status" style="font-size:12px"></span>
+        </div>
+      </div>
+    `;
+
+    // Show quiz result screen
+    if (s.isQuiz && !isEdit && s.quizResults && s.quizResults.length > 0) {
+      const matchedResult = s.quizResults
+        .find(r => quizScore >= (r.minScore ?? 0) && quizScore <= (r.maxScore ?? Infinity));
+      const resultHtml = matchedResult
+        ? `<div style="margin:1.5rem 0;padding:1.5rem;border-radius:16px;border:2px solid ${matchedResult.color||'#4F46E5'};background:${matchedResult.color||'#4F46E5'}18;text-align:center">
+            ${matchedResult.imageUrl ? `<img src="${matchedResult.imageUrl}" alt="${matchedResult.title}" style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin-bottom:1rem;border:3px solid ${matchedResult.color||'#4F46E5'}">` : ''}
+            <div style="font-size:1.4rem;font-weight:700;color:${matchedResult.color||'#4F46E5'};margin-bottom:0.5rem">${matchedResult.title}</div>
+            <p style="color:var(--text2);font-size:14px;line-height:1.6">${matchedResult.description||''}</p>
+           </div>`
+        : '';
+      const totalPossible = s.questions.filter(q=>q.type==='quiz').reduce((sum,q)=>{
+        if(!q.quizOpts || !q.quizOpts.length) return sum;
+        const maxPts = Math.max(...q.quizOpts.map(o=>o.points||0));
+        return sum + (isFinite(maxPts) ? maxPts : 0);
+      }, 0);
+      wrapper.innerHTML = `<div class="thank-you" style="max-width:560px">
+        <i class="ti ti-trophy" style="color:#F59E0B;font-size:3rem"></i>
+        <h2>${t('survey.testCompleted')}</h2>
+        <div style="font-size:2.5rem;font-weight:700;color:var(--primary);margin:0.5rem 0">${quizScore}<span style="font-size:1rem;color:var(--text3);font-weight:400"> / ${totalPossible} pts</span></div>
+        ${resultHtml}
+        ${feedbackBoxHtml}
+        <p style="color:var(--text3);font-size:13px;margin-top:1rem">${s.thanks || t('survey.thankYou')}</p>
+        <button class="submit-btn" onclick="showScreen('home-screen'); if(window.renderHomeScreen) window.renderHomeScreen();" style="margin-top:1.5rem;max-width:300px">${t('survey.backHome')}</button>
+      </div>`;
+      return;
+    }
+
+    wrapper.innerHTML = `<div class="thank-you" style="max-width:580px">
+      <i class="ti ti-circle-check"></i>
+      <h2>${isEdit ? '¡Respuesta actualizada!' : (s.thanks || t('survey.thankYou'))}</h2>
+      <p>${isEdit ? 'Los cambios han sido guardados correctamente.' : 'Tus respuestas han sido guardadas correctamente.'}</p>
+      ${!isEdit ? feedbackBoxHtml : ''}
+      <button class="submit-btn" onclick="${isEdit ? "showScreen('home-screen');if(window.renderHomeScreen)window.renderHomeScreen();" : "showScreen('home-screen'); if(window.renderHomeScreen) window.renderHomeScreen();"}" style="margin-top:1.5rem;max-width:300px">${isEdit ? t('survey.backPanel') : t('survey.backHome')}</button>
+    </div>`;
+  } catch(e) {
+    if(btn) { btn.disabled=false; btn.textContent='Enviar respuestas'; }
+    alert('Error al guardar: ' + e.message);
+  }
+};
+
+window.takeSurvey = takeSurvey;
+window._takeSurvey = takeSurvey;
+window.editResponseMode = editResponseMode;
+window._editResponseMode = editResponseMode;
+window._renderTakeSurvey = () => { if (takeSurveyData) renderTakeSurvey(!!takeEditResponseId); };
+
+window.sendTakeFeedback = async function(surveyId, ownerUid) {
+  const input = document.getElementById('take-feedback-input');
+  const btn = document.getElementById('take-feedback-btn');
+  const status = document.getElementById('take-feedback-status');
+  const text = input ? input.value.trim() : '';
+
+  if (!text) {
+    if (status) { status.textContent = 'Por favor escribí un comentario.'; status.style.color = 'var(--danger)'; }
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader ti-spin"></i> Enviando...'; }
+  try {
+    await addSurveyFeedback(surveyId, text, ownerUid);
+    if (input) input.value = '';
+    if (status) { status.textContent = '¡Comentario anónimo enviado con éxito!'; status.style.color = 'var(--success)'; }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-check"></i> Enviado'; }
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-send"></i> Reintentar'; }
+    if (status) { status.textContent = 'Error al enviar: ' + e.message; status.style.color = 'var(--danger)'; }
+  }
+};

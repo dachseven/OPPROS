@@ -1,0 +1,745 @@
+/* ============================================================
+   ENHANCED STYLES — Mejoras visuales elegantes
+   ============================================================ */
+
+/* ── ANIMACIONES Y TRANSICIONES BASE ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.1); }
+}
+
+/* ── MEJORADO: BOTONES CON EFECTOS ── */
+.nav-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.nav-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+  pointer-events: none;
+}
+
+.nav-btn:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+.nav-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.nav-btn.primary {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+.nav-btn.primary:hover {
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+  transform: translateY(-2px);
+}
+
+/* ── CARDS CON PROFUNDIDAD ── */
+.survey-card,
+.feed-card,
+.how-card,
+.privacy-card,
+.response-history-card {
+  animation: fadeInUp 0.5s ease-out;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.survey-card::before,
+.feed-card::before,
+.how-card::before,
+.privacy-card::before,
+.response-history-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.survey-card:hover::before,
+.feed-card:hover::before,
+.how-card:hover::before,
+.privacy-card:hover::before,
+.response-history-card:hover::before {
+  opacity: 1;
+}
+
+.survey-card:hover,
+.feed-card:hover,
+.how-card:hover,
+.privacy-card:hover,
+.response-history-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+}
+
+/* ── HERO MEJORADO ── */
+.home-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-hero::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: pulse 4s ease-in-out infinite;
+}
+
+.hero-badge {
+  animation: slideInLeft 0.6s ease-out 0.1s both;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+}
+
+.hero-badge:hover {
+  background: rgba(255,255,255,0.2);
+  transform: translateX(2px);
+}
+
+.home-hero h1 {
+  animation: slideInLeft 0.6s ease-out 0.2s both;
+}
+
+.home-hero p {
+  animation: slideInLeft 0.6s ease-out 0.3s both;
+}
+
+.hero-btn {
+  animation: fadeInUp 0.6s ease-out 0.4s both;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-btn.white:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.hero-btn.outline:hover {
+  transform: translateY(-2px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255,255,255,0.15);
+}
+
+/* ── INPUTS Y FORMS MEJORADOS ── */
+.form-input,
+.form-select,
+.form-textarea {
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--surface);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15), 
+              inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  transform: translateY(-1px);
+}
+
+.form-input::placeholder {
+  transition: color 0.25s ease;
+}
+
+.form-input:focus::placeholder {
+  color: var(--text3);
+}
+
+/* ── BADGES MEJORADAS ── */
+.badge {
+  animation: fadeInUp 0.4s ease-out;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: all 0.2s ease;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.badge:hover {
+  transform: scale(1.05);
+}
+
+.badge.active {
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+.badge.draft {
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+}
+
+/* ── QUESTION TYPES MEJORADOS ── */
+.q-type-btn {
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.q-type-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.5), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.q-type-btn:hover::after {
+  opacity: 1;
+}
+
+.q-type-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.2);
+  border-color: var(--primary);
+}
+
+.q-type-btn i {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.q-type-btn:hover i {
+  transform: scale(1.15) rotate(2deg);
+}
+
+/* ── FEED CARDS MEJORADAS ── */
+.feed-card {
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(255,255,255,0.5) 100%);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.feed-card-header {
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--surface) 100%);
+  transition: all 0.3s ease;
+}
+
+.feed-card:hover .feed-card-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+}
+
+.feed-card-icon {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.feed-card:hover .feed-card-icon {
+  transform: scale(1.15) rotate(-3deg);
+}
+
+.feed-quiz-badge {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeInUp 0.4s ease-out;
+}
+
+/* ── FEED CARD BUTTONS ── */
+.feed-card-btn {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  background: var(--primary);
+  color: white;
+  border: none;
+}
+
+.feed-card-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.feed-card-btn:hover::before {
+  left: 100%;
+}
+
+.feed-card-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(79, 70, 229, 0.3);
+}
+
+.feed-card-share {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.feed-card-share:hover {
+  transform: scale(1.08);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+/* ── PROFILE TABS MEJORADOS ── */
+.profile-tab {
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--primary);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.profile-tab:hover::after {
+  width: 100%;
+}
+
+.profile-tab.active {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+/* ── FILTER CHIPS MEJORADOS ── */
+.filter-chip {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.filter-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.filter-chip:hover::before,
+.filter-chip.active::before {
+  transform: scaleX(1);
+}
+
+.filter-chip:hover {
+  color: white;
+  border-color: var(--primary);
+}
+
+/* ── SPINNER MEJORADO ── */
+.spinner {
+  animation: spin 1s linear infinite;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── MODALES MEJORADOS ── */
+.modal-overlay {
+  animation: fadeInUp 0.25s ease-out;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  animation: slideInLeft 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* ── LOGIN CARD MEJORADA ── */
+.login-card {
+  animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+}
+
+.login-card h2 {
+  animation: slideInLeft 0.5s ease-out 0.1s both;
+}
+
+/* ── QUESTION CARD MEJORADA ── */
+.question-card {
+  animation: fadeInUp 0.4s ease-out;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  border-left: 3px solid var(--primary);
+}
+
+.question-card:hover {
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  transform: translateX(2px);
+}
+
+.question-card.selected {
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--surface) 100%);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* ── ANÁLISIS Y CHARTS MEJORADOS ── */
+.analysis-card {
+  animation: fadeInUp 0.4s ease-out;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.analysis-card:hover {
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+
+.chart-wrap {
+  transition: opacity 0.3s ease;
+}
+
+.analysis-card:hover .chart-wrap {
+  opacity: 1;
+}
+
+/* ── SECTION HEADERS MEJORADOS ── */
+.section-header h2 {
+  position: relative;
+  display: inline-block;
+}
+
+.section-header h2::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.section-header:hover h2::after {
+  width: 100%;
+}
+
+/* ── SEARCH BAR MEJORADA ── */
+.search-bar {
+  position: relative;
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(255,255,255,0.3) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.search-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.search-bar:focus-within {
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2),
+              0 8px 20px rgba(79, 70, 229, 0.15);
+  transform: translateY(-2px);
+}
+
+.search-bar:focus-within::before {
+  opacity: 1;
+}
+
+/* ── LINK HOVER EFFECTS ── */
+a {
+  position: relative;
+  transition: color 0.25s ease;
+}
+
+/* ── SMOOTH PAGE TRANSITIONS ── */
+.screen {
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.screen.hidden {
+  animation: fadeOutDown 0.3s ease-out forwards;
+}
+
+@keyframes fadeOutDown {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(12px); }
+}
+
+/* ── ICON ANIMATIONS ── */
+i[class*="ti-"] {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-block;
+}
+
+/* ── HOW CARD MEJORADA ── */
+.how-icon {
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.how-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.3));
+  transform: translateX(-100%);
+  transition: transform 0.4s ease;
+}
+
+.how-card:hover .how-icon::before {
+  transform: translateX(100%);
+}
+
+.how-card:hover .how-icon {
+  transform: scale(1.1) rotate(-5deg);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+}
+
+/* ── PRIVACY ICON MEJORADO ── */
+.privacy-icon {
+  position: relative;
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.privacy-card:hover .privacy-icon {
+  transform: scale(1.15) rotate(3deg);
+}
+
+/* ── FAQ MEJORADO ── */
+.faq-item {
+  animation: fadeInUp 0.4s ease-out;
+  transition: all 0.3s ease;
+}
+
+.faq-item:hover {
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.15);
+  transform: translateX(2px);
+}
+
+.faq-question {
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.faq-question:hover {
+  color: var(--primary);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.faq-answer.open {
+  animation: slideInLeft 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── PROFILE AVATAR MEJORADO ── */
+.profile-avatar {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 3px solid var(--primary);
+}
+
+.profile-avatar-wrap:hover .profile-avatar {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.2);
+}
+
+.profile-avatar-edit {
+  transition: all 0.25s ease;
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.profile-avatar-edit:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+/* ── STAT CARDS MEJORADOS ── */
+.stat-card {
+  animation: fadeInUp 0.4s ease-out;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-card:hover::before {
+  transform: scaleX(1);
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+/* ── EMPTY STATE MEJORADO ── */
+.empty-state {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.empty-state i {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* ── LOADING STATE ── */
+.loading {
+  position: relative;
+  overflow: hidden;
+}
+
+.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  animation: shimmer 2s infinite;
+  background-size: 1000px 100%;
+}
+
+/* ── DARK MODE COMPATIBILITY ── */
+[data-theme="dark"] .search-bar {
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(255,255,255,0.1) 100%);
+}
+
+[data-theme="dark"] .feed-card {
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(255,255,255,0.1) 100%);
+}
+
+[data-theme="dark"] .hero-badge {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── SMOOTH TRANSITIONS ── */
+* {
+  transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ── FOCUS VISIBLE MEJORADO ── */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ── SELECTION MEJORADA ── */
+::selection {
+  background: var(--primary);
+  color: white;
+}
+
+::-moz-selection {
+  background: var(--primary);
+  color: white;
+}
+
+/* ── RESPONSIVE ANIMATIONS ── */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── PERFORMANCE OPTIMIZATIONS ── */
+@media (hover: hover) and (pointer: fine) {
+  .nav-btn:hover,
+  .hero-btn:hover,
+  .feed-card:hover,
+  .q-type-btn:hover {
+    will-change: transform, box-shadow;
+  }
+}
+
+@media (hover: none) {
+  .nav-btn:hover,
+  .hero-btn:hover,
+  .feed-card:hover {
+    transform: none;
+  }
+}

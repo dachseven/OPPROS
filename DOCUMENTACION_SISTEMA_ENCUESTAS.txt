@@ -1,0 +1,192 @@
+================================================================================
+DOCUMENTACIÓN TÉCNICA Y GUÍA DE MANTENIMIENTO DEL SISTEMA DE ENCUESTAS (OPPROS)
+================================================================================
+
+Este documento detalla la arquitectura completa del módulo de encuestas de la aplicación OPPROS.
+Fue diseñado especialmente para servir como guía de referencia estricta tanto para desarrolladores humanos como para agentes de Inteligencia Artificial (IA) que necesiten modificar, corregir, expandir o realizar mantenimiento al sistema sin alterar el funcionamiento existente ni romper la interfaz o lógica del negocio.
+
+--------------------------------------------------------------------------------
+1. MAPA DE ARCHIVOS Y RESPONSABILIDADES
+--------------------------------------------------------------------------------
+
+El sistema de encuestas se encuentra modularizado en los siguientes archivos clave:
+
+- survey.js : Renderiza y gestiona la experiencia del usuario al responder o editar una respuesta a una encuesta. Controla temporizadores, visibilidad dinámica de preguntas condicionales, progreso, validaciones y envío final.
+- builder.js : Interfaz del creador/editor de encuestas. Permite agregar, modificar, reordenar y configurar preguntas, opciones, respuestas correctas, temporizadores y reglas de lógica condicional.
+- data.js : Capa de persistencia (Firestore/Local) y utilidades de dominio. Contiene el motor de cálculo de visibilidad (`getVisibleQuestions`), coincidencia de reglas (`checkRuleMatch`) y exportación a CSV (`exportResponsesToCSV`).
+- analysis.js : Vista de estadísticas y análisis de respuestas. Procesa los datos recopilados, genera resúmenes gráficos, tarjetas de porcentaje de aciertos en preguntas con respuestas correctas y tablas descriptivas.
+- parser.js : Parser inteligente para importar encuestas desde texto plano o Markdown.
+- i18n.js : Diccionario de internacionalización (Español / Inglés).
+
+--------------------------------------------------------------------------------
+2. CATÁLOGO DE TIPOS DE PREGUNTA Y ESTRUCTURA DE DATOS
+--------------------------------------------------------------------------------
+
+Cada pregunta en el objeto `survey.questions` se representa con la siguiente estructura base:
+
+{
+  id: "q_1690000000000_1",      // ID único de la pregunta (string)
+  type: "single",               // Tipo de pregunta (string)
+  text: "¿Cuál es tu opinión?",  // Enunciado (string)
+  description: "Opcional...",   // Descripción o ayuda (string)
+  required: true,               // Booleano: obligatoria o no
+  options: ["Opción A", ...],   // Array de opciones (según tipo)
+  conditions: [...],            // Reglas de lógica condicional (opcional)
+  conditionLogic: "all"         // "all" (AND) o "any" (OR)
+}
+
+Los 17 tipos de preguntas actualmente soportados son:
+
+1. `text`: Texto corto de una línea.
+   - Respuesta guardada: `string`
+2. `textarea`: Texto largo multilínea.
+   - Respuesta guardada: `string`
+3. `email`: Dirección de correo electrónico.
+   - Respuesta guardada: `string`
+4. `number`: Número entero o decimal.
+   - Respuesta guardada: `number` | `string`
+5. `date`: Selección de fecha (AAAA-MM-DD).
+   - Respuesta guardada: `string`
+6. `time`: Selección de hora (HH:MM).
+   - Respuesta guardada: `string`
+7. `yes_no`: Botones binarios "Sí" / "No".
+   - Respuesta guardada: `"Sí"` | `"No"`
+8. `single`: Selección única (Radio buttons).
+   - Propiedades: `q.options` (Array de strings)
+   - Respuesta guardada: `string` (Texto de la opción elegida)
+9. `multi`: Selección múltiple (Checkboxes).
+   - Propiedades: `q.options` (Array de strings)
+   - Respuesta guardada: `Array<string>` (Lista de opciones seleccionadas)
+10. `dropdown`: Menú desplegable (`<select>`).
+    - Propiedades: `q.options` (Array de strings)
+    - Respuesta guardada: `string`
+11. `slider`: Barra deslizante numérica.
+    - Propiedades: `q.sliderMin` (num), `q.sliderMax` (num), `q.sliderStep` (num), `q.labelLeft` (str), `q.labelRight` (str)
+    - Respuesta guardada: `number`
+12. `rating`: Calificación por estrellas.
+    - Propiedades: `q.stars` (num, por defecto 5)
+    - Respuesta guardada: `number` (Estrellas otorgadas: 1 a N)
+13. `nps`: Net Promoter Score (Escala 0 a 10).
+    - Respuesta guardada: `number` (0 a 10)
+14. `quiz`: Pregunta tipo Cuestionario/Trivia con puntuación o aciertos.
+    - Propiedades: `q.quizOpts` (Array de `{ label: string, isCorrect: bool, points: number }`), `q.quizMulti` (bool)
+    - Respuesta guardada Selección Única: `{ selectedIdx: number, points: number }`
+    - Respuesta guardada Selección Múltiple: `{ selectedIdxs: Array<number>, points: number }`
+15. `matrix`: Matriz de opciones por fila/columna.
+    - Propiedades: `q.matrixRows` (Array<string>), `q.matrixCols` (Array<string>)
+    - Respuesta guardada: `{ row: string, col: string }`
+16. `ranking`: Lista arrastrable para ordenar ítems.
+    - Propiedades: `q.rankingItems` (Array<string>)
+    - Respuesta guardada: `Array<string>` (Orden resultante)
+17. `image_choice`: Selección de imágenes con etiqueta.
+    - Propiedades: `q.imageOpts` (Array de `{ label: string, imageUrl: string }`), `q.imageMulti` (bool)
+    - Respuesta guardada: `string` o `Array<string>`
+
+--------------------------------------------------------------------------------
+3. CICLO DE VIDA DE RESPUESTA Y REGLA DE ORO DE RENDERIZADO (`survey.js`)
+--------------------------------------------------------------------------------
+
+¡REGLA DE ORO!:
+Al ejecutar `renderTakeSurvey()`, **TODAS las preguntas deben renderizarse en el HTML del DOM inicialmente** (`${s.questions.map((q, i) => renderTakeQuestion(q, i)).join('')}`).
+NUNCA se debe filtrar `s.questions` antes de generar el HTML del contenedor (`#take-questions`).
+
+¿Por qué es esto crítico?
+Si una pregunta condicional (ej. Pregunta 2) se filtra antes de crear el HTML, la tarjeta `<div class="take-card" id="take-card-q2">` no existirá en la página. Cuando el usuario responda la Pregunta 1 y se ejecute `refreshVisibility()`, el método `document.getElementById('take-card-q2')` devolverá `null`, haciendo IMPOSIBLE que la pregunta aparezca.
+
+Funcionamiento correcto de Visibilidad Dinámica:
+1. `renderTakeSurvey()` crea el HTML con todas las cards en el DOM.
+2. Inmediatamente invoca `refreshVisibility()`.
+3. `refreshVisibility()` calcula `getVisibleQuestions(takeSurveyData.questions, takeAnswers)`:
+   - Aplica `card.style.display = 'none'` a las preguntas cuyas condiciones aún no se cumplen.
+   - Aplica `card.style.display = ''` a las preguntas visibles.
+   - Re-calcula y actualiza la numeración correlativa visible (`Pregunta <span class="q-number">1</span>`, `2`, etc.).
+   - Actualiza la barra de progreso llamando a `updateProgress()`.
+4. Cada vez que el usuario interactúa con cualquier opción/campo, el manejador correspondiente (`setAnswer`, `setYesNo`, `setSingle`, `toggleMulti`, etc.) actualiza `takeAnswers[id]` e invoca a `refreshVisibility()`.
+
+Envío de Respuestas (`submitSurvey`):
+Al enviar la encuesta, `submitSurvey()` realiza:
+- Validación de campos obligatorios únicamente en las preguntas actualmente visibles (`visibleIds.has(q.id)`).
+- Filtrado de respuestas: crea `cleanAnswers` que incluye ÚNICAMENTE las preguntas que estaban visibles al momento de enviar, descartando respuestas a preguntas que quedaron ocultas.
+
+--------------------------------------------------------------------------------
+4. MOTOR DE LÓGICA CONDICIONAL (`data.js`)
+--------------------------------------------------------------------------------
+
+Función Principal: `getVisibleQuestions(questions, answers)`
+
+Principios de Operación:
+1. Recorre linealmente el array de preguntas.
+2. Si una pregunta no tiene reglas en `q.conditions` ni `q.condition`, se marca como visible (`visible.add(q.id)`).
+3. Si tiene reglas de dependencia:
+   - **Evaluación en cascada**: La pregunta fuente (`rule.questionId`) DEBE estar visible en `visible` para que la regla pueda ser evaluada. Si la fuente está oculta, la regla retorna `false`.
+   - Se procesan las reglas usando la función `checkRuleMatch(rawAnswer, operator, targetValue, sourceQ)`.
+   - Se combina el resultado según `q.conditionLogic`:
+     * `'all'` (AND): Todas las reglas deben cumplirse (`rules.every(...)`).
+     * `'any'` (OR): Al menos una regla debe cumplirse (`rules.some(...)`).
+
+Normalización de Coincidencia (`checkRuleMatch`):
+- Los textos comparados se normalizan mediante la función `norm(s)`:
+  `const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();`
+- Esto garantiza que coincidencias como `"Sí"`, `"si"`, `"SI"` funcionen correctamente sin romperse por tildes o mayúsculas.
+
+Operadores soportados:
+- `equals` / `is`: Coincidencia exacta.
+- `not_equals` / `is_not`: Diferente de.
+- `contains` / `includes`: Contiene subcadena.
+- `not_contains`: No contiene subcadena.
+- `answered`: La pregunta ha sido respondida (no nula/vacía).
+- `not_answered`: La pregunta está vacía.
+- `gt`, `gte`, `lt`, `lte`: Comparaciones numéricas (para `number`, `rating`, `nps`, `slider`).
+
+--------------------------------------------------------------------------------
+5. GUÍA PASO A PASO PARA AGREGAR UN NUEVO TIPO DE PREGUNTA
+--------------------------------------------------------------------------------
+
+Si en el futuro se necesita agregar un nuevo tipo de pregunta (por ejemplo, `file_upload` o `color_picker`), una IA o desarrollador debe realizar las siguientes modificaciones coordinadas:
+
+PASO 1: Registrar el Tipo en el Creador (`builder.js`)
+- En `builder.js`, agregar la definición y constantes visuales del tipo de pregunta en los selectores de tipo.
+- Si el tipo genera opciones discretas utilizables en reglas condicionales, actualizar `getQuestionOptionLabels(q)` en `data.js`.
+
+PASO 2: Configurar los Campos de Edición (`builder.js`)
+- En `renderQuestions()` y `updateSettingsPanel()`, agregar la UI para editar las propiedades específicas del nuevo tipo (ej. límites, opciones, formatos).
+
+PASO 3: Renderizar la Interfaz de Respuesta (`survey.js`)
+- En `renderTakeQuestion(q, i)`, agregar un nuevo bloque `case 'nuevo_tipo':` en el `switch (q.type)`.
+- Generar el HTML seguro utilizando interpolación de variables.
+- Asignar eventos en línea (`oninput`, `onchange`, `onclick`) que invoquen el manejador de respuesta global.
+
+PASO 4: Crear el Manejador de Respuesta Global (`survey.js`)
+- Definir en `window.setNuevoTipo = (id, val) => { takeAnswers[id] = val; refreshVisibility(); updateProgress(); };`.
+- **SIEMPRE** invocar a `refreshVisibility()` y `updateProgress()` dentro del manejador.
+
+PASO 5: Implementar Prefill para Modo Edición (`survey.js`)
+- En `prefillAnswer(q, a)`, agregar el `case 'nuevo_tipo':` para cargar el valor previo `a` en los controles HTML del DOM.
+
+PASO 6: Ajustar el Parser de Lógica Condicional (`data.js`)
+- En `checkRuleMatch(rawAnswer, operator, targetValue, sourceQ)`, agregar la extracción de valores para `rawAnswer` si se guarda como objeto complejo.
+
+PASO 7: Implementar Visualización en Estadísticas (`analysis.js` & `data.js`)
+- En `analysis.js`, agregar la función de renderizado del resumen gráfico o tabla de respuestas para el nuevo tipo.
+- En `data.js` (`exportResponsesToCSV`), agregar el formateo del valor para convertir la respuesta a texto plano en el reporte CSV.
+
+PASO 8: Agregar Textos de Traducción (`i18n.js`)
+- Si el tipo incluye etiquetas o mensajes en pantalla, registrar las entradas en los diccionarios `es` y `en`.
+
+--------------------------------------------------------------------------------
+6. CHECKLIST DE SEGURIDAD Y BUENAS PRÁCTICAS PARA MANTENIMIENTO
+--------------------------------------------------------------------------------
+
+Antes de dar por completado cualquier cambio o refactorización en el módulo de encuestas, verifique lo siguiente:
+
+[ ] ¿Todas las preguntas se renderizan en el DOM en `renderTakeSurvey()` sin filtrar por visibilidad previa?
+[ ] ¿Todos los manejadores de respuestas invocan a `refreshVisibility()` y `updateProgress()`?
+[ ] ¿El motor de visibilidad condicional actualiza correctamente la numeración `.q-number`?
+[ ] ¿Los botones de "Estadísticas" se abren en una nueva pestaña usando `window.open(url, '_blank')` y respetan el idioma `t('analysis.stats')`?
+[ ] ¿No hay llamadas de acceso directo a propiedades de objetos nulos/indefinidos (usar opcional chaining `?.`)?
+[ ] ¿Todas las funciones de eventos inline invocadas desde HTML (`onclick="..."`) están expuestas explícitamente en el objeto `window`?
+[ ] ¿Se ejecutó la verificación de sintaxis Node sin errores (`node --check <archivo>.js`)?
+
+================================================================================
+Fin de la Documentación Técnica.
+================================================================================
