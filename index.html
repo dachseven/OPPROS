@@ -750,14 +750,17 @@
 
       <!-- TAB 2: EMBEBER EN TU WEB / APP -->
       <div id="share-tab-content-embed" style="display:none;text-align:left">
-        <!-- Selector Tipo: iFrame vs Widget -->
+        <!-- Selector Tipo: iFrame vs Pop-up vs Widget -->
         <label class="form-label" style="margin-bottom:6px">Formato de integración:</label>
-        <div style="display:flex;gap:8px;margin-bottom:1rem">
-          <button type="button" id="embed-btn-type-iframe" onclick="setEmbedType('iframe')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--primary);color:white;border:none;padding:8px 12px">
-            <i class="ti ti-layout-bottombar"></i> Bloque iFrame (Incrustado)
+        <div style="display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap">
+          <button type="button" id="embed-btn-type-iframe" onclick="setEmbedType('iframe')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--primary);color:white;border:none;padding:7px 10px;font-size:12px">
+            <i class="ti ti-layout-bottombar"></i> iFrame (Máx 2 preg)
           </button>
-          <button type="button" id="embed-btn-type-widget" onclick="setEmbedType('widget')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:8px 12px">
-            <i class="ti ti-message-dots"></i> Botón Flotante (Widget)
+          <button type="button" id="embed-btn-type-popup" onclick="setEmbedType('popup')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:7px 10px;font-size:12px">
+            <i class="ti ti-app-window"></i> Pop-up Modal (1 preg)
+          </button>
+          <button type="button" id="embed-btn-type-widget" onclick="setEmbedType('widget')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:7px 10px;font-size:12px">
+            <i class="ti ti-message-dots"></i> Widget Flotante (1 preg)
           </button>
         </div>
 
@@ -1393,23 +1396,35 @@ function switchShareTab(tab) {
 function setEmbedType(type) {
   _embedType = type;
   var btnIframe = document.getElementById('embed-btn-type-iframe');
+  var btnPopup = document.getElementById('embed-btn-type-popup');
   var btnWidget = document.getElementById('embed-btn-type-widget');
   var posWrap = document.getElementById('embed-opt-pos-wrap');
   var badge = document.getElementById('embed-badge-type');
   var instrText = document.getElementById('embed-instructions-text');
 
+  [btnIframe, btnPopup, btnWidget].forEach(function(btn) {
+    if (btn) {
+      btn.style.background = 'var(--surface2)';
+      btn.style.color = 'var(--text)';
+      btn.style.border = '1px solid var(--border)';
+    }
+  });
+
   if (type === 'iframe') {
     if (btnIframe) { btnIframe.style.background = 'var(--primary)'; btnIframe.style.color = 'white'; btnIframe.style.border = 'none'; }
-    if (btnWidget) { btnWidget.style.background = 'var(--surface2)'; btnWidget.style.color = 'var(--text)'; btnWidget.style.border = '1px solid var(--border)'; }
     if (posWrap) posWrap.style.display = 'none';
-    if (badge) badge.textContent = 'iFrame';
-    if (instrText) instrText.textContent = 'Incrusta este bloque dentro de tu página web (React, WordPress, Webflow, HTML, etc.). Se adaptará automáticamente a la altura de las preguntas.';
+    if (badge) badge.textContent = 'iFrame (Máx 2 preg)';
+    if (instrText) instrText.textContent = 'Incrusta este bloque dentro de tu página web (React, WordPress, Webflow, HTML, etc.). Se adaptará automáticamente (muestra hasta 2 preguntas).';
+  } else if (type === 'popup') {
+    if (btnPopup) { btnPopup.style.background = 'var(--primary)'; btnPopup.style.color = 'white'; btnPopup.style.border = 'none'; }
+    if (posWrap) posWrap.style.display = 'none';
+    if (badge) badge.textContent = 'Pop-up Modal (1 preg)';
+    if (instrText) instrText.textContent = 'Crea una ventana emergente en tu web que tus usuarios pueden abrir con un botón o evento. Limita automáticamente a 1 pregunta para máxima conversión.';
   } else {
     if (btnWidget) { btnWidget.style.background = 'var(--primary)'; btnWidget.style.color = 'white'; btnWidget.style.border = 'none'; }
-    if (btnIframe) { btnIframe.style.background = 'var(--surface2)'; btnIframe.style.color = 'var(--text)'; btnIframe.style.border = '1px solid var(--border)'; }
     if (posWrap) posWrap.style.display = 'block';
-    if (badge) badge.textContent = 'Widget Script';
-    if (instrText) instrText.textContent = 'Pega este script antes del cierre de tu etiqueta </body>. Aparecerá una pastilla flotante que tus usuarios podrán pulsar para responder en 1 clic.';
+    if (badge) badge.textContent = 'Widget Flotante (1 preg)';
+    if (instrText) instrText.textContent = 'Pega este script antes del cierre de tu etiqueta </body>. Aparecerá una pastilla flotante que tus usuarios podrán pulsar para responder en 1 clic (1 pregunta).';
   }
   updateEmbedSnippet();
 }
@@ -1436,6 +1451,7 @@ function updateEmbedSnippet() {
   if (theme && theme !== 'light') embedUrl += '&theme=' + theme;
   if (isTransparent) embedUrl += '&transparent=true';
   if (isHideTitle) embedUrl += '&hide_title=true';
+  if (_embedType === 'popup') embedUrl += '&popup=true';
 
   var previewLink = document.getElementById('embed-preview-link');
   if (previewLink) previewLink.href = embedUrl;
@@ -1452,6 +1468,18 @@ function updateEmbedSnippet() {
       '  style="border-radius:12px;overflow:hidden;border:none;"\n' +
       '  allowtransparency="true">\n' +
       '</iframe>';
+  } else if (_embedType === 'popup') {
+    output.value = '<!-- Botón disparador y Pop-up Modal OPPROS -->\n' +
+      '<button type="button" onclick="document.getElementById(\'oppros-popup-overlay\').style.display=\'flex\'"\n' +
+      '  style="background:' + (_embedColor || '#6366f1') + ';color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer;">\n' +
+      '  💬 Danos tu opinión\n' +
+      '</button>\n\n' +
+      '<div id="oppros-popup-overlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:99999;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display=\'none\'">\n' +
+      '  <div style="background:#ffffff;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);width:100%;max-width:460px;position:relative;overflow:hidden">\n' +
+      '    <button onclick="document.getElementById(\'oppros-popup-overlay\').style.display=\'none\'" style="position:absolute;top:10px;right:12px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:#64748b;z-index:10">&times;</button>\n' +
+      '    <iframe src="' + embedUrl + '" width="100%" height="240" frameborder="0" style="border:none;display:block" allowtransparency="true"></iframe>\n' +
+      '  </div>\n' +
+      '</div>';
   } else {
     var widgetScript = '<script\n' +
       '  src="' + origin + '/widget.js"\n' +

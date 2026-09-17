@@ -245,6 +245,103 @@
       border-radius: 50%;
     }
 
+    /* Checkbox for Multi */
+    .embed-opt-checkbox {
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: transparent;
+      font-size: 11px;
+      transition: all 0.15s;
+    }
+    .embed-opt-item.active .embed-opt-checkbox {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Select Dropdown */
+    .embed-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .embed-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    /* Slider */
+    .embed-slider-wrap {
+      padding: 4px 0;
+    }
+    .embed-range {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .embed-slider-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .embed-slider-val {
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    /* Yes/No Buttons */
+    .embed-yn-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .embed-yn-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .embed-yn-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+    }
+
     /* Text & Inputs */
     .embed-input, .embed-textarea {
       width: 100%;
@@ -432,6 +529,9 @@
   const transparentParam = urlParams.get('transparent') === 'true';
   const hideTitleParam = urlParams.get('hide_title') === 'true';
   const autoSubmitParam = urlParams.get('auto_submit') !== 'false';
+  const isPopup = urlParams.get('popup') === 'true' || urlParams.get('mode') === 'popup';
+  // Límite: 2 preguntas para encuestas embebidas normales, 1 pregunta para pop-ups
+  const maxAllowedQuestions = isPopup ? 1 : 2;
 
   // Respondent metadata passed from external host
   const extUser = urlParams.get('ext_user') || urlParams.get('user') || '';
@@ -545,14 +645,16 @@
       }
     }
 
-    const qList = surveyData.questions || [];
+    const rawQuestions = surveyData.questions || [];
+    // User requirement: límite de 2 preguntas en las encuestas embebidas y 1 para los pop ups
+    const qList = rawQuestions.slice(0, maxAllowedQuestions);
     const container = document.getElementById('embed-questions-list');
     container.innerHTML = '';
 
     const isSingleQuestion = qList.length === 1;
 
     // Check if we should auto-hide submit button for 1-click rating
-    const isOneClickEligible = isSingleQuestion && autoSubmitParam && ['rating', 'nps', 'opinion_scale', 'choice', 'yes_no'].includes(qList[0]?.type);
+    const isOneClickEligible = isSingleQuestion && autoSubmitParam && ['rating', 'nps', 'opinion_scale', 'single', 'choice', 'yes_no'].includes(qList[0]?.type);
     if (isOneClickEligible) {
       document.getElementById('embed-submit-btn').style.display = 'none';
     }
@@ -564,11 +666,13 @@
 
       const qNum = qList.length > 1 ? `<span class="embed-q-num">P${idx+1}.</span> ` : '';
       const reqBadge = q.required ? '<span class="embed-q-req">*</span>' : '';
+      const descHtml = q.description ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px">${q.description}</div>` : '';
 
       card.innerHTML = `
         <div class="embed-q-title">
           <span>${qNum}${q.text || 'Pregunta'}${reqBadge}</span>
         </div>
+        ${descHtml}
         <div class="embed-q-input-wrap" id="q-input-${q.id}"></div>
       `;
       container.appendChild(card);
@@ -584,7 +688,7 @@
 
     // 1. Rating (Stars)
     if (type === 'rating') {
-      const maxStars = q.maxStars || 5;
+      const maxStars = q.stars || q.maxStars || 5;
       const wrap = document.createElement('div');
       wrap.className = 'embed-stars';
       for (let s = 1; s <= maxStars; s++) {
@@ -638,14 +742,40 @@
       return;
     }
 
-    // 3. Single / Multi Choice
-    if (type === 'choice' || type === 'quiz') {
-      const isMulti = !!q.multiple;
-      const opts = q.options || q.quizOpts || ['Opción 1', 'Opción 2'];
+    // 3. Yes / No
+    if (type === 'yes_no') {
+      const wrap = document.createElement('div');
+      wrap.style.display = 'flex';
+      wrap.style.gap = '10px';
+
+      const options = [
+        { label: 'Sí', icon: 'ti-thumb-up' },
+        { label: 'No', icon: 'ti-thumb-down' }
+      ];
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'embed-yn-btn';
+        btn.innerHTML = `<i class="ti ${opt.icon}"></i> <span>${opt.label}</span>`;
+        btn.addEventListener('click', () => {
+          wrap.querySelectorAll('.embed-yn-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          answers[q.id] = opt.label;
+          handleQuestionAnswered(q, isOneClickEligible);
+        });
+        wrap.appendChild(btn);
+      });
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 4. Single Choice (Radio)
+    if (type === 'single' || (type === 'choice' && !q.multiple)) {
+      const opts = q.options || ['Opción 1', 'Opción 2'];
       const wrap = document.createElement('div');
       wrap.className = 'embed-options-grid';
 
-      opts.forEach((opt, oIdx) => {
+      opts.forEach((opt) => {
         const optLabel = typeof opt === 'object' ? (opt.label || opt.text) : opt;
         const item = document.createElement('div');
         item.className = 'embed-opt-item';
@@ -654,8 +784,109 @@
           <span>${optLabel}</span>
         `;
         item.addEventListener('click', () => {
+          wrap.querySelectorAll('.embed-opt-item').forEach(it => it.classList.remove('active'));
+          item.classList.add('active');
+          answers[q.id] = optLabel;
+          handleQuestionAnswered(q, isOneClickEligible);
+        });
+        wrap.appendChild(item);
+      });
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 5. Multiple Choice (Checkboxes)
+    if (type === 'multi' || (type === 'choice' && q.multiple)) {
+      const opts = q.options || ['Opción 1', 'Opción 2'];
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-options-grid';
+
+      opts.forEach((opt) => {
+        const optLabel = typeof opt === 'object' ? (opt.label || opt.text) : opt;
+        const item = document.createElement('div');
+        item.className = 'embed-opt-item';
+        item.innerHTML = `
+          <div class="embed-opt-checkbox"><i class="ti ti-check"></i></div>
+          <span>${optLabel}</span>
+        `;
+        item.addEventListener('click', () => {
+          if (!Array.isArray(answers[q.id])) answers[q.id] = [];
+          const idxInAns = answers[q.id].indexOf(optLabel);
+          if (idxInAns >= 0) {
+            answers[q.id].splice(idxInAns, 1);
+            item.classList.remove('active');
+          } else {
+            answers[q.id].push(optLabel);
+            item.classList.add('active');
+          }
+          notifyParentHeight();
+        });
+        wrap.appendChild(item);
+      });
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 6. Dropdown
+    if (type === 'dropdown') {
+      const select = document.createElement('select');
+      select.className = 'embed-select';
+      select.innerHTML = `<option value="">Selecciona una opción...</option>` +
+        (q.options || []).map(opt => `<option value="${opt}">${opt}</option>`).join('');
+      select.addEventListener('change', (e) => {
+        answers[q.id] = e.target.value;
+        notifyParentHeight();
+      });
+      targetEl.appendChild(select);
+      return;
+    }
+
+    // 7. Slider / Range
+    if (type === 'slider') {
+      const min = q.sliderMin ?? 0;
+      const max = q.sliderMax ?? 100;
+      const step = q.sliderStep ?? 1;
+      const defVal = answers[q.id] ?? min;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-slider-wrap';
+      wrap.innerHTML = `
+        <input type="range" class="embed-range" min="${min}" max="${max}" step="${step}" value="${defVal}">
+        <div class="embed-slider-labels">
+          <span>${q.labelLeft || min}</span>
+          <span class="embed-slider-val">${defVal}</span>
+          <span>${q.labelRight || max}</span>
+        </div>
+      `;
+      const rangeInput = wrap.querySelector('input');
+      const valBadge = wrap.querySelector('.embed-slider-val');
+      rangeInput.addEventListener('input', (e) => {
+        valBadge.textContent = e.target.value;
+        answers[q.id] = Number(e.target.value);
+      });
+      answers[q.id] = Number(defVal);
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 8. Quiz
+    if (type === 'quiz') {
+      const isMulti = !!q.quizMulti;
+      const opts = q.quizOpts || [{ label: 'Opción 1' }, { label: 'Opción 2' }];
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-options-grid';
+
+      opts.forEach((opt) => {
+        const optLabel = typeof opt === 'object' ? (opt.label || opt.text) : opt;
+        const item = document.createElement('div');
+        item.className = 'embed-opt-item';
+        item.innerHTML = `
+          <div class="${isMulti ? 'embed-opt-checkbox' : 'embed-opt-bullet'}">${isMulti ? '<i class="ti ti-check"></i>' : ''}</div>
+          <span>${optLabel}</span>
+        `;
+        item.addEventListener('click', () => {
           if (isMulti) {
-            if (!answers[q.id]) answers[q.id] = [];
+            if (!Array.isArray(answers[q.id])) answers[q.id] = [];
             const idxInAns = answers[q.id].indexOf(optLabel);
             if (idxInAns >= 0) {
               answers[q.id].splice(idxInAns, 1);
@@ -677,30 +908,7 @@
       return;
     }
 
-    // 4. Yes / No
-    if (type === 'yes_no') {
-      const wrap = document.createElement('div');
-      wrap.className = 'embed-options-grid';
-      wrap.style.flexDirection = 'row';
-      ['Sí', 'No'].forEach(val => {
-        const item = document.createElement('div');
-        item.className = 'embed-opt-item';
-        item.style.flex = '1';
-        item.style.justifyContent = 'center';
-        item.innerHTML = `<span>${val}</span>`;
-        item.addEventListener('click', () => {
-          wrap.querySelectorAll('.embed-opt-item').forEach(it => it.classList.remove('active'));
-          item.classList.add('active');
-          answers[q.id] = val;
-          handleQuestionAnswered(q, isOneClickEligible);
-        });
-        wrap.appendChild(item);
-      });
-      targetEl.appendChild(wrap);
-      return;
-    }
-
-    // 5. Textarea / Text Feedback
+    // 9. Textarea / Text Feedback
     if (type === 'textarea') {
       const ta = document.createElement('textarea');
       ta.className = 'embed-textarea';
@@ -713,10 +921,62 @@
       return;
     }
 
-    // Default: Text / Email / Number
+    // 10. Date
+    if (type === 'date') {
+      const inp = document.createElement('input');
+      inp.className = 'embed-input';
+      inp.type = 'date';
+      inp.addEventListener('change', (e) => {
+        answers[q.id] = e.target.value;
+      });
+      targetEl.appendChild(inp);
+      return;
+    }
+
+    // 11. Time
+    if (type === 'time') {
+      const inp = document.createElement('input');
+      inp.className = 'embed-input';
+      inp.type = 'time';
+      inp.addEventListener('change', (e) => {
+        answers[q.id] = e.target.value;
+      });
+      targetEl.appendChild(inp);
+      return;
+    }
+
+    // 12. Email
+    if (type === 'email') {
+      const inp = document.createElement('input');
+      inp.className = 'embed-input';
+      inp.type = 'email';
+      inp.placeholder = q.placeholder || 'email@ejemplo.com';
+      inp.maxLength = 120;
+      inp.addEventListener('input', (e) => {
+        answers[q.id] = e.target.value;
+      });
+      targetEl.appendChild(inp);
+      return;
+    }
+
+    // 13. Number
+    if (type === 'number') {
+      const inp = document.createElement('input');
+      inp.className = 'embed-input';
+      inp.type = 'number';
+      inp.placeholder = q.placeholder || 'Ingresa un número';
+      inp.addEventListener('input', (e) => {
+        answers[q.id] = e.target.value !== '' ? Number(e.target.value) : '';
+      });
+      targetEl.appendChild(inp);
+      return;
+    }
+
+    // 14. Default: Text
     const inp = document.createElement('input');
     inp.className = 'embed-input';
-    inp.type = type === 'number' ? 'number' : (type === 'email' ? 'email' : 'text');
+    inp.type = 'text';
+    inp.maxLength = 250;
     inp.placeholder = q.placeholder || 'Tu respuesta...';
     inp.addEventListener('input', (e) => {
       answers[q.id] = e.target.value;
@@ -749,16 +1009,44 @@
   }
 
   window.submitEmbedSurvey = async function() {
-    const qList = surveyData.questions || [];
+    const qList = (surveyData.questions || []).slice(0, maxAllowedQuestions);
     for (const q of qList) {
+      const val = answers[q.id];
+      const card = document.getElementById(`q-card-${q.id}`);
+
       if (q.required) {
-        const val = answers[q.id];
-        if (val === undefined || val === null || val === '' || (Array.isArray(val) && !val.length)) {
-          const card = document.getElementById(`q-card-${q.id}`);
+        const isEmpty = val === undefined || val === null || val === '' || (Array.isArray(val) && !val.length);
+        if (isEmpty) {
           if (card) {
             card.style.borderColor = '#ef4444';
             card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => card.style.borderColor = '', 2000);
+            setTimeout(() => card.style.borderColor = '', 2500);
+          }
+          return;
+        }
+      }
+
+      // Check email format
+      if (q.type === 'email' && val) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(val)) {
+          if (card) {
+            card.style.borderColor = '#ef4444';
+            let errEl = card.querySelector('.embed-field-err');
+            if (!errEl) {
+              errEl = document.createElement('div');
+              errEl.className = 'embed-field-err';
+              errEl.style.color = '#ef4444';
+              errEl.style.fontSize = '0.78rem';
+              errEl.style.marginTop = '6px';
+              card.appendChild(errEl);
+            }
+            errEl.textContent = 'Por favor ingresa un correo electrónico válido.';
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => {
+              card.style.borderColor = '';
+              if (errEl) errEl.remove();
+            }, 3000);
           }
           return;
         }
@@ -774,6 +1062,13 @@
     const duration = Math.max(1, Math.round((Date.now() - startTime) / 1000));
     const responseId = 'emb_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
 
+    const filteredAnswers = {};
+    for (const q of qList) {
+      if (answers[q.id] !== undefined) {
+        filteredAnswers[q.id] = answers[q.id];
+      }
+    }
+
     const responsePayload = {
       id: responseId,
       surveyId: surveyData.id,
@@ -783,9 +1078,9 @@
       userEmail: extEmail || '',
       userId: extId || null,
       surveyTitle: surveyData.title || '',
-      answers: answers,
-      origin: 'embed',
-      source: 'embed'
+      answers: filteredAnswers,
+      origin: isPopup ? 'popup' : 'embed',
+      source: isPopup ? 'popup' : 'embed'
     };
 
     try {

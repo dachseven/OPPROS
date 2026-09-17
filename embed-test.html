@@ -170,12 +170,9 @@
     /* Test columns */
     .tests-container {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      align-items: flex-start;
-    }
-    @media (max-width: 800px) {
-      .tests-container { grid-template-columns: 1fr; }
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      align-items: stretch;
     }
 
     .test-box {
@@ -298,7 +295,12 @@
           </div>
           <div class="guide-step-box">
             <strong>3. ¿Adónde van las respuestas?</strong>
-            ¡A tu mismo panel de OPPROS! Se guardan automáticamente y las puedes ver en vivo en estadísticas, tablas y descargarlas en Excel.
+            ¡A tu mismo panel de OPPROS! Se guardan automáticamente y las puedes ver en estadísticas, tablas y exportarlas a Excel.
+          </div>
+          <div class="guide-step-box">
+            <strong>4. Límites automáticos:</strong>
+            • <strong>Embebido iFrame:</strong> Máximo <strong>2 preguntas</strong>.<br>
+            • <strong>Pop-up Modal y Widget:</strong> Máximo <strong>1 pregunta</strong> para respuesta instantánea.
           </div>
         </div>
       </div>
@@ -329,36 +331,84 @@
         </div>
       </div>
 
-      <!-- Pruebas de los dos formatos -->
+      <!-- Pruebas de los tres formatos -->
       <div class="tests-container">
-        <!-- TEST 1: iFRAME INCRUSTADO -->
+        <!-- TEST 1: iFRAME INCRUSTADO (MÁX 2 PREGUNTAS) -->
         <div class="test-box">
-          <h3 style="color:#2563eb"><i class="ti ti-layout-bottombar"></i> 1. Prueba en iFrame (Incrustado)</h3>
-          <p>Simula cómo queda la encuesta metida dentro del contenido de un artículo, panel o checkout:</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <h3 style="color:#2563eb;margin:0"><i class="ti ti-layout-bottombar"></i> 1. iFrame (Incrustado)</h3>
+            <span style="font-size:11px;background:#eff6ff;color:#1d4ed8;padding:2px 8px;border-radius:6px;font-weight:700">Máx 2 Preguntas</span>
+          </div>
+          <p>Simula cómo queda la encuesta metida dentro del contenido de un artículo o panel:</p>
           <div class="iframe-wrapper">
             <iframe id="test-iframe-view" src="about:blank" width="100%" height="280" frameborder="0" style="border-radius:10px;overflow:hidden;border:none;display:block" allowtransparency="true"></iframe>
           </div>
           <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:11px;color:var(--text-muted)">Auto-altura con postMessage activa</span>
+            <span style="font-size:11px;color:var(--text-muted)">Auto-altura con postMessage</span>
             <a id="link-direct-embed" href="#" target="_blank" style="font-size:12px;color:var(--primary);text-decoration:none;font-weight:600">
               Abrir URL limpia <i class="ti ti-external-link"></i>
             </a>
           </div>
         </div>
 
-        <!-- TEST 2: WIDGET FLOTANTE -->
+        <!-- TEST 2: POP-UP MODAL EN PANTALLA (MÁX 1 PREGUNTA) -->
         <div class="test-box">
-          <h3 style="color:#059669"><i class="ti ti-message-dots"></i> 2. Prueba de Widget Flotante</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <h3 style="color:#7c3aed;margin:0"><i class="ti ti-app-window"></i> 2. Pop-up (Modal)</h3>
+            <span style="font-size:11px;background:#ede9fe;color:#6d28d9;padding:2px 8px;border-radius:6px;font-weight:700">Máx 1 Pregunta</span>
+          </div>
+          <p>Ventana emergente centrada con fondo oscuro desenfocado. Ideal para feedback rápido o al salir:</p>
+          <div style="background:#faf5ff;border:1.5px solid #e9d5ff;border-radius:10px;padding:20px;text-align:center">
+            <i class="ti ti-layout-popups" style="font-size:2.2rem;color:#7c3aed;margin-bottom:8px;display:block"></i>
+            <strong style="color:#581c87;display:block;font-size:0.95rem;margin-bottom:6px">Simulador de Pop-up Modal</strong>
+            <p style="font-size:0.82rem;color:#6b21a8;margin-bottom:14px;line-height:1.4">Abre el pop-up emergente, responde en 1 clic y comprueba cómo se envía y se cierra solo.</p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button type="button" class="btn-action" onclick="openTestModal()" style="background:#7c3aed">
+                <i class="ti ti-window-maximize"></i> Abrir Pop-up Ahora
+              </button>
+              <button type="button" class="btn-action" onclick="triggerTimedModal(3)" style="background:#6d28d9;opacity:0.9">
+                <i class="ti ti-clock"></i> Abrir en 3s
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEST 3: WIDGET FLOTANTE (MÁX 1 PREGUNTA) -->
+        <div class="test-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <h3 style="color:#059669;margin:0"><i class="ti ti-message-dots"></i> 3. Widget Flotante</h3>
+            <span style="font-size:11px;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:6px;font-weight:700">Máx 1 Pregunta</span>
+          </div>
           <p>Inyecta el script <code>widget.js</code> en esta página. Mira la <strong>esquina inferior derecha</strong> de tu pantalla:</p>
-          <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:16px;text-align:center">
-            <i class="ti ti-arrow-down-right" style="font-size:2rem;color:#16a34a;margin-bottom:8px;display:block"></i>
-            <strong style="color:#166534;display:block;font-size:0.95rem;margin-bottom:6px">¡El botón flotante está activo!</strong>
-            <p style="font-size:0.8rem;color:#15803d;margin-bottom:12px">Púlsalo en la esquina inferior derecha para abrir el popover, responder en 1 clic y ver cómo se cierra solo.</p>
-            <button type="button" class="btn-action" onclick="toggleWidgetManually()" style="background:#10b981;font-size:12px;padding:8px 14px">
-              <i class="ti ti-cursor-text"></i> Abrir Widget desde aquí
+          <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:20px;text-align:center">
+            <i class="ti ti-arrow-down-right" style="font-size:2.2rem;color:#16a34a;margin-bottom:8px;display:block"></i>
+            <strong style="color:#166534;display:block;font-size:0.95rem;margin-bottom:6px">¡Pastilla Flotante Activa!</strong>
+            <p style="font-size:0.82rem;color:#15803d;margin-bottom:14px;line-height:1.4">Haz clic en la pastilla flotante en la esquina inferior derecha o ábrelo directamente desde aquí:</p>
+            <button type="button" class="btn-action" onclick="toggleWidgetManually()" style="background:#10b981;font-size:13px;padding:8px 14px">
+              <i class="ti ti-cursor-text"></i> Abrir Widget
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP MODAL OVERLAY TEST -->
+  <div id="test-popup-overlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div id="test-popup-dialog" style="background:#ffffff;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);width:100%;max-width:480px;overflow:hidden;border:1px solid #e2e8f0;display:flex;flex-direction:column">
+      <!-- Modal Header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9;background:#f8fafc">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:11px;background:#ede9fe;color:#6d28d9;padding:2px 7px;border-radius:4px;font-weight:700">POP-UP (MÁX 1 PREG)</span>
+          <span style="font-size:13px;font-weight:600;color:#0f172a" id="test-popup-title">Encuesta Pop-up</span>
+        </div>
+        <button type="button" onclick="closeTestModal()" style="background:none;border:none;color:#64748b;font-size:1.3rem;cursor:pointer;line-height:1;padding:4px;border-radius:6px;display:inline-flex" title="Cerrar">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+      <!-- Modal Iframe Body -->
+      <div style="padding:10px;min-height:220px;background:#ffffff">
+        <iframe id="test-popup-iframe" src="about:blank" width="100%" height="240" frameborder="0" style="border:none;display:block;transition:height 0.2s ease" allowtransparency="true"></iframe>
       </div>
     </div>
   </div>
@@ -384,6 +434,7 @@
 
     const SUPER_ADMIN_EMAIL = 'oviedoagustin46337@gmail.com';
     let availableSurveys = [];
+    let currentPopupUrl = '';
 
     // Verificación estricta de seguridad Superadmin
     onAuthStateChanged(auth, async (user) => {
@@ -456,7 +507,7 @@
       const ownerId = selectedOpt ? selectedOpt.getAttribute('data-owner') : '';
       const color = document.getElementById('survey-color').value.replace('#', '');
 
-      // 1. Cargar iFrame
+      // 1. Cargar iFrame (Embebido normal: máx 2 preguntas)
       const embedUrl = `${window.location.origin}/embed.html?id=${surveyId}&owner=${ownerId}&color=${color}&transparent=true`;
       const iframe = document.getElementById('test-iframe-view');
       if (iframe) iframe.src = embedUrl;
@@ -464,7 +515,12 @@
       const directLink = document.getElementById('link-direct-embed');
       if (directLink) directLink.href = embedUrl;
 
-      // 2. Cargar Widget Flotante
+      // 2. Preparar Pop-up Modal (con popup=true: máx 1 pregunta)
+      currentPopupUrl = `${window.location.origin}/embed.html?id=${surveyId}&owner=${ownerId}&color=${color}&popup=true&transparent=true`;
+      const popupTitle = document.getElementById('test-popup-title');
+      if (popupTitle) popupTitle.textContent = selectedOpt ? selectedOpt.textContent.split('(')[0].trim() : 'Encuesta Pop-up';
+
+      // 3. Cargar Widget Flotante (con popup=true: máx 1 pregunta)
       const oldBtn = document.getElementById('oppros-widget-btn');
       if (oldBtn) oldBtn.remove();
       const oldCard = document.getElementById('oppros-widget-card');
@@ -484,6 +540,29 @@
       document.body.appendChild(script);
     };
 
+    window.openTestModal = function() {
+      const overlay = document.getElementById('test-popup-overlay');
+      const iframe = document.getElementById('test-popup-iframe');
+      if (overlay && iframe && currentPopupUrl) {
+        iframe.src = currentPopupUrl;
+        overlay.style.display = 'flex';
+      }
+    };
+
+    window.closeTestModal = function() {
+      const overlay = document.getElementById('test-popup-overlay');
+      const iframe = document.getElementById('test-popup-iframe');
+      if (overlay) overlay.style.display = 'none';
+      if (iframe) iframe.src = 'about:blank';
+    };
+
+    window.triggerTimedModal = function(seconds) {
+      alert(`⏳ El pop-up modal se abrirá automáticamente en ${seconds} segundos.`);
+      setTimeout(() => {
+        window.openTestModal();
+      }, seconds * 1000);
+    };
+
     window.toggleWidgetManually = function() {
       if (window.OpprosWidget && window.OpprosWidget.toggle) {
         window.OpprosWidget.toggle();
@@ -493,12 +572,27 @@
       }
     };
 
-    // Auto-resize listener
+    // Close modal on click outside
+    document.getElementById('test-popup-overlay')?.addEventListener('click', (e) => {
+      if (e.target.id === 'test-popup-overlay') {
+        window.closeTestModal();
+      }
+    });
+
+    // Auto-resize & submit listeners
     window.addEventListener('message', (e) => {
       if (!e.data || typeof e.data !== 'object') return;
       if (e.data.type === 'oppros:resize' && e.data.height) {
         const iframe = document.getElementById('test-iframe-view');
         if (iframe) iframe.style.height = (e.data.height + 4) + 'px';
+        const popupIframe = document.getElementById('test-popup-iframe');
+        if (popupIframe) popupIframe.style.height = (e.data.height + 4) + 'px';
+      }
+      if (e.data.type === 'oppros:survey_submitted') {
+        // Auto-close popup modal after 2.5s
+        setTimeout(() => {
+          window.closeTestModal();
+        }, 2500);
       }
     });
   </script>

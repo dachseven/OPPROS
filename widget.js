@@ -50,6 +50,8 @@
   if (theme) embedParams.set('theme', theme);
   embedParams.set('transparent', 'true');
   embedParams.set('hide_title', 'false');
+  embedParams.set('popup', 'true');
+  embedParams.set('auto_submit', 'true');
   if (extUser) embedParams.set('ext_user', extUser);
   if (extEmail) embedParams.set('ext_email', extEmail);
   if (extId) embedParams.set('ext_id', extId);
