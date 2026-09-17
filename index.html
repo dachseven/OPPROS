@@ -460,6 +460,9 @@
       <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em;color:var(--text)">OPPROS Admin</span>
     </div>
     <div class="nav-spacer"></div>
+    <a href="/embed-test.html" target="_blank" class="nav-btn" style="border:1.5px solid var(--primary);background:var(--primary);color:white;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none" title="Abrir página HTML independiente para probar el embebido">
+      <i class="ti ti-external-link"></i> Test Embebido (HTML Aparte) ↗
+    </a>
     <button class="nav-btn" onclick="newSurvey()"><i class="ti ti-plus"></i> Nueva encuesta</button>
     <button class="nav-btn" onclick="doLogout()"><i class="ti ti-logout"></i> Salir</button>
   </nav>
@@ -470,6 +473,10 @@
       <div class="sidebar-menu">
         <button class="sidebar-item active" onclick="adminNav('overview', this)"><i class="ti ti-layout-dashboard"></i>Resumen</button>
         <button class="sidebar-item" onclick="adminNav('surveys', this)"><i class="ti ti-clipboard-list"></i>Encuestas</button>
+        <button class="sidebar-item" data-admin-sec="embed-test" onclick="adminNav('embed-test', this)"><i class="ti ti-code"></i>Simulador Embebido</button>
+        <a href="/embed-test.html" target="_blank" class="sidebar-item" style="text-decoration:none;display:flex;align-items:center;gap:8px;color:var(--primary);font-weight:600">
+          <i class="ti ti-external-link"></i> Abrir HTML de Test ↗
+        </a>
       </div>
     </div>
 
@@ -493,6 +500,9 @@
           </span>
         </div>
         <div id="admin-surveys-list"></div>
+      </div>
+      <div class="admin-section" id="admin-embed-test">
+        <!-- Renderizado dinámicamente por admin.js solo para Superadmin -->
       </div>
     </div>
   </div>
@@ -1282,7 +1292,7 @@ function acceptCookieBanner() {
 <script type="module" src="data.js?v=6"></script>
 <script type="module" src="builder.js"></script>
 <script type="module" src="survey.js?v=5"></script>
-<script type="module" src="admin.js"></script>
+<script type="module" src="admin.js?v=6"></script>
 <script type="module" src="app.js?v=5"></script>
 <script type="module" src="profile.js?v=5"></script>
 <script type="module" src="feed.js"></script>

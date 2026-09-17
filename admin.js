@@ -68,6 +68,7 @@ export function adminNav(section, btn) {
   if (el) el.classList.add('active');
   if (section === 'overview') renderOverview();
   if (section === 'surveys') renderAdminSurveys();
+  if (section === 'embed-test') renderAdminEmbedTest();
 }
 
 export async function renderAdmin() {
@@ -349,11 +350,273 @@ export async function checkAdminNotifications() {
   }
 }
 
+// ============================================================
+// SIMULADOR Y TEST DE EMBEBIDO (EXCLUSIVO SUPERADMIN)
+// ============================================================
+export async function renderAdminEmbedTest() {
+  if (!isAdmin()) {
+    alert('Acceso restringido: Solo el Superadmin puede acceder a esta sección.');
+    showScreen('home-screen');
+    return;
+  }
+
+  const container = document.getElementById('admin-embed-test');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text3)">
+      <i class="ti ti-loader" style="font-size:24px;animation:spin 1s linear infinite;margin-right:10px"></i> Cargando simulador...
+    </div>
+  `;
+
+  const surveys = await getAllSurveysAdmin();
+  if (!surveys || !surveys.length) {
+    container.innerHTML = `
+      <div class="page-title"><i class="ti ti-code"></i> Test de Embebido</div>
+      <p class="text-muted" style="margin-top:1rem">No hay encuestas disponibles en la base de datos para probar.</p>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="page-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <i class="ti ti-code" style="color:var(--primary)"></i> Laboratorio de Pruebas: Embebido & Widget
+      <span style="background:rgba(99,102,241,0.12);color:var(--primary);font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px">EXCLUSIVO SUPERADMIN</span>
+    </div>
+    <div class="page-subtitle" style="margin-bottom:1.25rem">
+      Entorno seguro de simulación para probar cómo se comportan los iframes y el widget flotante con cualquier encuesta en sitios externos.
+    </div>
+
+    <!-- PANEL DE CONTROL DEL TEST -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:1.5rem">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;align-items:flex-end">
+        <div>
+          <label class="form-label" style="font-size:12px;font-weight:600"><i class="ti ti-clipboard-list"></i> Encuesta para probar:</label>
+          <select id="admin-test-survey-select" class="form-input" style="font-size:13px;padding:8px 10px">
+            ${surveys.map(s => `
+              <option value="${s.id}" data-owner="${s._ownerId||s.ownerId||''}">
+                ${s.title || 'Sin título'} (${s.questions?.length || 0} preg) — ${s.status}
+              </option>
+            `).join('')}
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label" style="font-size:12px;font-weight:600"><i class="ti ti-palette"></i> Color primario:</label>
+          <div style="display:flex;align-items:center;gap:6px">
+            <input type="color" id="admin-test-color" value="#6366f1" style="width:36px;height:36px;border:none;background:none;cursor:pointer;border-radius:6px">
+            <span id="admin-test-color-val" style="font-size:12px;font-family:monospace;font-weight:600">#6366f1</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label" style="font-size:12px;font-weight:600"><i class="ti ti-sun-moon"></i> Tema visual:</label>
+          <select id="admin-test-theme" class="form-input" style="font-size:13px;padding:8px 10px">
+            <option value="light">Claro (Light)</option>
+            <option value="dark">Oscuro (Dark)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label" style="font-size:12px;font-weight:600"><i class="ti ti-device-desktop"></i> Ancho del contenedor:</label>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn-sm active" id="btn-w-mobile" onclick="setAdminTestWidth('360px', this)" title="Móvil (360px)"><i class="ti ti-device-mobile"></i> 360px</button>
+            <button type="button" class="btn-sm" id="btn-w-tablet" onclick="setAdminTestWidth('540px', this)" title="Tablet (540px)"><i class="ti ti-device-tablet"></i> 540px</button>
+            <button type="button" class="btn-sm" id="btn-w-full" onclick="setAdminTestWidth('100%', this)" title="100% Ancho"><i class="ti ti-arrows-maximize"></i> 100%</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;align-items:center">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="admin-test-transparent" checked>
+          <span>Fondo transparente</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="admin-test-hidetitle">
+          <span>Ocultar título</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="admin-test-oneshot" checked>
+          <span>Envío en 1 clic (1 preg)</span>
+        </label>
+        <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-primary-sm" onclick="reloadAdminTestIframe()">
+            <i class="ti ti-refresh"></i> Recargar iFrame
+          </button>
+          <button type="button" class="btn-sm" onclick="launchAdminWidgetLive()" style="background:#10b981;color:white;border:none">
+            <i class="ti ti-message-dots"></i> Probar Widget Flotante Aquí
+          </button>
+          <a id="admin-test-open-link" href="#" target="_blank" class="btn-sm" style="display:inline-flex;align-items:center;gap:4px">
+            <i class="ti ti-external-link"></i> Abrir directo
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENEDOR DE LA SIMULACIÓN VISUAL -->
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:flex-start">
+      <!-- ÁREA DE SIMULACIÓN DE SITIO EXTERNO -->
+      <div style="background:var(--surface2);border:2px dashed var(--border);border-radius:16px;padding:24px;min-height:380px;display:flex;flex-direction:column;align-items:center;position:relative">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:6px">
+          <i class="ti ti-browser"></i> Simulación de página web externa
+        </div>
+
+        <div id="admin-test-viewport" style="width:360px;max-width:100%;transition:width 0.25s ease;box-shadow:0 8px 30px rgba(0,0,0,0.08);border-radius:12px;overflow:hidden;background:var(--bg)">
+          <iframe id="admin-test-iframe" src="" style="width:100%;min-height:220px;border:none;display:block" allowtransparency="true"></iframe>
+        </div>
+      </div>
+
+      <!-- CONSOLA DE EVENTOS EN TIEMPO REAL -->
+      <div style="background:#0f172a;border-radius:14px;color:#f8fafc;padding:14px;font-family:Consolas, monospace;font-size:11.5px;min-height:380px;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,0.15)">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #334155;padding-bottom:8px;margin-bottom:10px">
+          <span style="color:#38bdf8;font-weight:700;display:flex;align-items:center;gap:6px">
+            <i class="ti ti-terminal-2"></i> Log de Eventos (Live)
+          </span>
+          <button type="button" onclick="clearAdminTestLogs()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:11px" title="Limpiar log">
+            <i class="ti ti-trash"></i>
+          </button>
+        </div>
+        <div id="admin-test-logs" style="flex:1;overflow-y:auto;max-height:300px;display:flex;flex-direction:column;gap:6px;line-height:1.4">
+          <div style="color:#64748b">> Esperando eventos del iframe o widget...</div>
+        </div>
+        <div style="border-top:1px solid #1e293b;padding-top:8px;margin-top:8px;font-size:10.5px;color:#64748b">
+          Captura eventos 'oppros:resize' y 'oppros:survey_submitted' vía postMessage.
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Attach change listeners
+  const select = document.getElementById('admin-test-survey-select');
+  const colorInput = document.getElementById('admin-test-color');
+  const themeSelect = document.getElementById('admin-test-theme');
+  const transparentCb = document.getElementById('admin-test-transparent');
+  const hideTitleCb = document.getElementById('admin-test-hidetitle');
+  const autoSubmitCb = document.getElementById('admin-test-oneshot');
+
+  if (colorInput) {
+    colorInput.addEventListener('input', () => {
+      const valEl = document.getElementById('admin-test-color-val');
+      if (valEl) valEl.textContent = colorInput.value;
+      window.reloadAdminTestIframe();
+    });
+  }
+  if (select) select.addEventListener('change', window.reloadAdminTestIframe);
+  if (themeSelect) themeSelect.addEventListener('change', window.reloadAdminTestIframe);
+  if (transparentCb) transparentCb.addEventListener('change', window.reloadAdminTestIframe);
+  if (hideTitleCb) hideTitleCb.addEventListener('change', window.reloadAdminTestIframe);
+  if (autoSubmitCb) autoSubmitCb.addEventListener('change', window.reloadAdminTestIframe);
+
+  window.reloadAdminTestIframe();
+}
+
+window.setAdminTestWidth = function(width, btn) {
+  document.querySelectorAll('#btn-w-mobile, #btn-w-tablet, #btn-w-full').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const vp = document.getElementById('admin-test-viewport');
+  if (vp) vp.style.width = width;
+};
+
+window.reloadAdminTestIframe = function() {
+  const select = document.getElementById('admin-test-survey-select');
+  if (!select) return;
+  const surveyId = select.value;
+  const selectedOpt = select.options[select.selectedIndex];
+  const ownerUid = selectedOpt ? selectedOpt.getAttribute('data-owner') : '';
+  const color = document.getElementById('admin-test-color')?.value?.replace('#', '') || '6366f1';
+  const theme = document.getElementById('admin-test-theme')?.value || 'light';
+  const isTransparent = document.getElementById('admin-test-transparent')?.checked !== false;
+  const isHideTitle = document.getElementById('admin-test-hidetitle')?.checked === true;
+  const isAutoSubmit = document.getElementById('admin-test-oneshot')?.checked !== false;
+
+  let url = `${window.location.origin}/embed.html?id=${surveyId}`;
+  if (ownerUid) url += `&owner=${ownerUid}`;
+  if (color) url += `&color=${color}`;
+  if (theme !== 'light') url += `&theme=${theme}`;
+  if (isTransparent) url += `&transparent=true`;
+  if (isHideTitle) url += `&hide_title=true`;
+  if (!isAutoSubmit) url += `&auto_submit=false`;
+
+  const iframe = document.getElementById('admin-test-iframe');
+  if (iframe) iframe.src = url;
+
+  const openLink = document.getElementById('admin-test-open-link');
+  if (openLink) openLink.href = url;
+
+  if (window.addAdminTestLog) window.addAdminTestLog(`> iFrame cargado: ${url}`);
+};
+
+window.launchAdminWidgetLive = function() {
+  const select = document.getElementById('admin-test-survey-select');
+  if (!select) return;
+  const surveyId = select.value;
+  const selectedOpt = select.options[select.selectedIndex];
+  const ownerUid = selectedOpt ? selectedOpt.getAttribute('data-owner') : '';
+  const color = document.getElementById('admin-test-color')?.value || '#6366f1';
+
+  // Remover widget anterior si existe
+  const oldBtn = document.getElementById('oppros-widget-btn');
+  if (oldBtn) oldBtn.remove();
+  const oldCard = document.getElementById('oppros-widget-card');
+  if (oldCard) oldCard.remove();
+  const oldScript = document.getElementById('injected-oppros-widget-script');
+  if (oldScript) oldScript.remove();
+  window._opprosWidgetLoaded = false;
+
+  const script = document.createElement('script');
+  script.id = 'injected-oppros-widget-script';
+  script.src = `${window.location.origin}/widget.js`;
+  script.setAttribute('data-survey', surveyId);
+  if (ownerUid) script.setAttribute('data-owner', ownerUid);
+  script.setAttribute('data-color', color);
+  script.setAttribute('data-position', 'bottom-right');
+  script.setAttribute('data-title', '💬 Probar Widget');
+
+  document.body.appendChild(script);
+  if (window.addAdminTestLog) window.addAdminTestLog(`> Widget flotante inyectado en pantalla (esquina inferior derecha) con encuesta: ${surveyId}`);
+};
+
+window.addAdminTestLog = function(msg) {
+  const logs = document.getElementById('admin-test-logs');
+  if (!logs) return;
+  const time = new Date().toLocaleTimeString('es');
+  const row = document.createElement('div');
+  row.style.wordBreak = 'break-all';
+  row.innerHTML = `<span style="color:#64748b">[${time}]</span> ${msg}`;
+  logs.appendChild(row);
+  logs.scrollTop = logs.scrollHeight;
+};
+
+window.clearAdminTestLogs = function() {
+  const logs = document.getElementById('admin-test-logs');
+  if (logs) logs.innerHTML = '<div style="color:#64748b">> Log limpiado.</div>';
+};
+
+// Escuchar eventos postMessage desde embed.html
+window.addEventListener('message', function(e) {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'oppros:resize') {
+    const iframe = document.getElementById('admin-test-iframe');
+    if (iframe && e.data.height) {
+      iframe.style.height = e.data.height + 'px';
+    }
+    if (window.addAdminTestLog) {
+      window.addAdminTestLog(`<span style="color:#38bdf8">oppros:resize</span> -> Altura auto-ajustada a <strong style="color:#10b981">${e.data.height}px</strong>`);
+    }
+  } else if (e.data.type === 'oppros:survey_submitted') {
+    if (window.addAdminTestLog) {
+      window.addAdminTestLog(`<span style="color:#22c55e">✓ oppros:survey_submitted</span> -> Encuesta: ${e.data.surveyId} | ID respuesta: ${e.data.responseId}`);
+    }
+  }
+});
+
 window.doLogin = doLogin;
 window.doLogout = doLogout;
 window.adminNav = adminNav;
 window.deleteSurveyFromAdmin = deleteSurveyFromAdmin;
 window.checkAdminNotifications = checkAdminNotifications;
+window.renderAdminEmbedTest = renderAdminEmbedTest;
 window._doLogin = doLogin;
 window._doLogout = doLogout;
 window._adminNav = adminNav;

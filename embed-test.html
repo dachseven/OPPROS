@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio de Pruebas — OPPROS Embed & Widget (Superadmin)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top banner */
+    .admin-bar {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      border-bottom: 2px solid var(--primary);
+    }
+    .admin-badge {
+      background: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    .btn-return {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-return:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* Mock website container */
+    .mock-site {
+      max-width: 960px;
+      margin: 24px auto;
+      width: 92%;
+      flex: 1;
+    }
+
+    /* Explanation card */
+    .guide-card {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+    .guide-card h2 {
+      font-size: 1.15rem;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .guide-card p {
+      font-size: 0.9rem;
+      color: #1e40af;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      font-size: 0.85rem;
+      color: #1e3a8a;
+    }
+    .guide-step-box {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .guide-step-box strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Control panel */
+    .control-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 24px;
+    }
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      align-items: flex-end;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .form-control {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+    .btn-action {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-action:hover { background: var(--primary-hover); }
+
+    /* Test columns */
+    .tests-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    @media (max-width: 800px) {
+      .tests-container { grid-template-columns: 1fr; }
+    }
+
+    .test-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .test-box h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .test-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    /* Simulation viewports */
+    .iframe-wrapper {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafafa;
+      min-height: 260px;
+    }
+
+    /* Access Denied */
+    #auth-denied {
+      display: none;
+      max-width: 500px;
+      margin: 100px auto;
+      text-align: center;
+      padding: 36px 24px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+    }
+    #auth-denied i { font-size: 3rem; color: #ef4444; margin-bottom: 16px; }
+    #auth-denied h2 { font-size: 1.3rem; margin-bottom: 8px; }
+    #auth-denied p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+
+    /* Spinner */
+    #loading-auth {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 20px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Loading State -->
+  <div id="loading-auth">
+    <div class="spinner"></div>
+    <div>Verificando credenciales de Superadmin...</div>
+  </div>
+
+  <!-- Denied State -->
+  <div id="auth-denied">
+    <i class="ti ti-shield-lock"></i>
+    <h2>Acceso Restringido</h2>
+    <p>Esta página de prueba contiene herramientas exclusivas para el Superadmin de OPPROS. Tu cuenta actual no tiene los permisos requeridos.</p>
+    <a href="/index.html#home" class="btn-action" style="justify-content:center">
+      <i class="ti ti-arrow-left"></i> Volver al Inicio de OPPROS
+    </a>
+  </div>
+
+  <!-- Authorized Content -->
+  <div id="auth-granted" style="display:none;flex-direction:column;flex:1">
+    <!-- Superadmin Topbar -->
+    <div class="admin-bar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="admin-badge"><i class="ti ti-lock"></i> SUPERADMIN</span>
+        <strong style="color:#ffffff">OPPROS — Test de Integración Embebida</strong>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span id="admin-user-email" style="color:#94a3b8;font-size:12px"></span>
+        <a href="/index.html#admin" class="btn-return"><i class="ti ti-layout-dashboard"></i> Panel Admin</a>
+      </div>
+    </div>
+
+    <!-- Main Mock Body -->
+    <div class="mock-site">
+      <!-- Explicación de cómo funciona y de dónde se sacan los datos -->
+      <div class="guide-card">
+        <h2><i class="ti ti-info-circle"></i> ¿Cómo funciona el sistema y de dónde se sacan los datos?</h2>
+        <p>
+          Para que cualquier persona o tú mismo puedan meter una encuesta de OPPROS dentro de otra página web, <strong>solo se necesita el identificador (ID) de la encuesta</strong>. No hace falta configurar bases de datos ni instalar nada complejo.
+        </p>
+        <div class="guide-steps">
+          <div class="guide-step-box">
+            <strong>1. ¿De dónde se saca el ID?</strong>
+            Entras a OPPROS y abres tu encuesta. El ID es el código que aparece al final de la dirección (ej: <code>#survey/ABC123XYZ</code>) o al pulsar el botón <strong>"Compartir"</strong>.
+          </div>
+          <div class="guide-step-box">
+            <strong>2. ¿Cómo se saca el código listo?</strong>
+            En OPPROS, abres la encuesta, pulsas <strong>Compartir → "Embeber en tu Web"</strong> y copias el código de 1 sola línea (sea el iFrame o el botón flotante).
+          </div>
+          <div class="guide-step-box">
+            <strong>3. ¿Adónde van las respuestas?</strong>
+            ¡A tu mismo panel de OPPROS! Se guardan automáticamente y las puedes ver en vivo en estadísticas, tablas y descargarlas en Excel.
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector interactivo para probar en esta página -->
+      <div class="control-panel">
+        <h3 style="font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+          <i class="ti ti-settings" style="color:var(--primary)"></i> Configura la encuesta que quieres probar aquí:
+        </h3>
+        <div class="control-grid">
+          <div class="form-group" style="grid-column: span 2">
+            <label><i class="ti ti-clipboard-list"></i> Elige una encuesta de la lista:</label>
+            <select id="survey-selector" class="form-control">
+              <option value="">Cargando encuestas disponibles...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label><i class="ti ti-palette"></i> Color de acento:</label>
+            <input type="color" id="survey-color" value="#6366f1" style="height:38px;padding:2px;cursor:pointer;border-radius:8px;border:1px solid var(--border);width:100%;background:white">
+          </div>
+
+          <div class="form-group">
+            <button type="button" class="btn-action" onclick="applyTestSurvey()" style="width:100%;justify-content:center">
+              <i class="ti ti-player-play"></i> Probar en Vivo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pruebas de los dos formatos -->
+      <div class="tests-container">
+        <!-- TEST 1: iFRAME INCRUSTADO -->
+        <div class="test-box">
+          <h3 style="color:#2563eb"><i class="ti ti-layout-bottombar"></i> 1. Prueba en iFrame (Incrustado)</h3>
+          <p>Simula cómo queda la encuesta metida dentro del contenido de un artículo, panel o checkout:</p>
+          <div class="iframe-wrapper">
+            <iframe id="test-iframe-view" src="about:blank" width="100%" height="280" frameborder="0" style="border-radius:10px;overflow:hidden;border:none;display:block" allowtransparency="true"></iframe>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;color:var(--text-muted)">Auto-altura con postMessage activa</span>
+            <a id="link-direct-embed" href="#" target="_blank" style="font-size:12px;color:var(--primary);text-decoration:none;font-weight:600">
+              Abrir URL limpia <i class="ti ti-external-link"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- TEST 2: WIDGET FLOTANTE -->
+        <div class="test-box">
+          <h3 style="color:#059669"><i class="ti ti-message-dots"></i> 2. Prueba de Widget Flotante</h3>
+          <p>Inyecta el script <code>widget.js</code> en esta página. Mira la <strong>esquina inferior derecha</strong> de tu pantalla:</p>
+          <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:16px;text-align:center">
+            <i class="ti ti-arrow-down-right" style="font-size:2rem;color:#16a34a;margin-bottom:8px;display:block"></i>
+            <strong style="color:#166534;display:block;font-size:0.95rem;margin-bottom:6px">¡El botón flotante está activo!</strong>
+            <p style="font-size:0.8rem;color:#15803d;margin-bottom:12px">Púlsalo en la esquina inferior derecha para abrir el popover, responder en 1 clic y ver cómo se cierra solo.</p>
+            <button type="button" class="btn-action" onclick="toggleWidgetManually()" style="background:#10b981;font-size:12px;padding:8px 14px">
+              <i class="ti ti-cursor-text"></i> Abrir Widget desde aquí
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { initializeFirestore, collectionGroup, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhS1iuJy5M09kfGePZ0Pvw7nQFklDJX_A",
+      authDomain: "oppros.firebaseapp.com",
+      projectId: "oppros",
+      storageBucket: "oppros.firebasestorage.app",
+      messagingSenderId: "385359351986",
+      appId: "1:385359351986:web:6b78ff21eda8d3f31839ab",
+      measurementId: "G-STG4NFP8GX"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+    const SUPER_ADMIN_EMAIL = 'oviedoagustin46337@gmail.com';
+    let availableSurveys = [];
+
+    // Verificación estricta de seguridad Superadmin
+    onAuthStateChanged(auth, async (user) => {
+      document.getElementById('loading-auth').style.display = 'none';
+
+      if (!user) {
+        document.getElementById('auth-denied').style.display = 'block';
+        return;
+      }
+
+      let isAdmin = false;
+      if (user.email && user.email.toLowerCase().trim() === SUPER_ADMIN_EMAIL) {
+        isAdmin = true;
+      } else {
+        try {
+          const tokenResult = await user.getIdTokenResult(true);
+          isAdmin = !!tokenResult.claims.admin;
+        } catch(e) {}
+      }
+
+      if (!isAdmin) {
+        document.getElementById('auth-denied').style.display = 'block';
+        return;
+      }
+
+      // Usuario autorizado: mostrar interfaz
+      document.getElementById('auth-granted').style.display = 'flex';
+      document.getElementById('admin-user-email').textContent = user.email;
+
+      await loadSurveysList();
+    });
+
+    async function loadSurveysList() {
+      const select = document.getElementById('survey-selector');
+      try {
+        const qSnap = await getDocs(query(collectionGroup(db, "surveys")));
+        availableSurveys = [];
+        qSnap.forEach(d => {
+          const s = d.data();
+          const pathParts = d.ref.path.split('/');
+          const ownerId = pathParts[1] || '';
+          availableSurveys.push({ id: d.id, ownerId, ...s });
+        });
+
+        if (!availableSurveys.length) {
+          select.innerHTML = '<option value="">No se encontraron encuestas registradas.</option>';
+          return;
+        }
+
+        select.innerHTML = availableSurveys.map(s => `
+          <option value="${s.id}" data-owner="${s.ownerId||''}">
+            ${s.title || 'Sin título'} (${s.questions?.length || 0} preg) — ${s.status}
+          </option>
+        `).join('');
+
+        window.applyTestSurvey();
+
+      } catch(err) {
+        console.error('Error cargando encuestas:', err);
+        select.innerHTML = '<option value="">Error al cargar encuestas.</option>';
+      }
+    }
+
+    window.applyTestSurvey = function() {
+      const select = document.getElementById('survey-selector');
+      if (!select || !select.value) return;
+
+      const surveyId = select.value;
+      const selectedOpt = select.options[select.selectedIndex];
+      const ownerId = selectedOpt ? selectedOpt.getAttribute('data-owner') : '';
+      const color = document.getElementById('survey-color').value.replace('#', '');
+
+      // 1. Cargar iFrame
+      const embedUrl = `${window.location.origin}/embed.html?id=${surveyId}&owner=${ownerId}&color=${color}&transparent=true`;
+      const iframe = document.getElementById('test-iframe-view');
+      if (iframe) iframe.src = embedUrl;
+
+      const directLink = document.getElementById('link-direct-embed');
+      if (directLink) directLink.href = embedUrl;
+
+      // 2. Cargar Widget Flotante
+      const oldBtn = document.getElementById('oppros-widget-btn');
+      if (oldBtn) oldBtn.remove();
+      const oldCard = document.getElementById('oppros-widget-card');
+      if (oldCard) oldCard.remove();
+      const oldScript = document.getElementById('test-widget-script');
+      if (oldScript) oldScript.remove();
+      window._opprosWidgetLoaded = false;
+
+      const script = document.createElement('script');
+      script.id = 'test-widget-script';
+      script.src = `${window.location.origin}/widget.js`;
+      script.setAttribute('data-survey', surveyId);
+      if (ownerId) script.setAttribute('data-owner', ownerId);
+      script.setAttribute('data-color', '#' + color);
+      script.setAttribute('data-position', 'bottom-right');
+      script.setAttribute('data-title', '💬 Danos tu opinión');
+      document.body.appendChild(script);
+    };
+
+    window.toggleWidgetManually = function() {
+      if (window.OpprosWidget && window.OpprosWidget.toggle) {
+        window.OpprosWidget.toggle();
+      } else {
+        const btn = document.getElementById('oppros-widget-btn');
+        if (btn) btn.click();
+      }
+    };
+
+    // Auto-resize listener
+    window.addEventListener('message', (e) => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'oppros:resize' && e.data.height) {
+        const iframe = document.getElementById('test-iframe-view');
+        if (iframe) iframe.style.height = (e.data.height + 4) + 'px';
+      }
+    });
+  </script>
+</body>
+</html>
