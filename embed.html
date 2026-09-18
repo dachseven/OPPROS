@@ -529,7 +529,7 @@
   const transparentParam = urlParams.get('transparent') === 'true';
   const hideTitleParam = urlParams.get('hide_title') === 'true';
   const autoSubmitParam = urlParams.get('auto_submit') !== 'false';
-  const isPopup = urlParams.get('popup') === 'true' || urlParams.get('mode') === 'popup';
+  const isPopup = urlParams.get('popup') === 'true' || urlParams.get('mode') === 'popup' || urlParams.get('type') === 'popup';
   // Límite: 2 preguntas para encuestas embebidas normales, 1 pregunta para pop-ups
   const maxAllowedQuestions = isPopup ? 1 : 2;
 

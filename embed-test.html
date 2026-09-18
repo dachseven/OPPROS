@@ -3,21 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laboratorio de Pruebas — OPPROS Embed & Widget (Superadmin)</title>
+  <title>Tutorial de Integración & Sandbox — OPPROS Embed, Pop-up & Widget</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
   <style>
     :root {
       --primary: #6366f1;
       --primary-hover: #4f46e5;
+      --primary-light: rgba(99, 102, 241, 0.1);
       --bg: #f8fafc;
       --surface: #ffffff;
       --border: #e2e8f0;
+      --border-dark: #cbd5e1;
       --text: #0f172a;
       --text-muted: #64748b;
       --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --code-bg: #1e293b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
@@ -28,20 +34,30 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      line-height: 1.5;
     }
 
-    /* Top banner */
-    .admin-bar {
-      background: #1e293b;
+    /* Top Nav */
+    .top-nav {
+      background: #0f172a;
       color: #f8fafc;
-      padding: 10px 24px;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
-      border-bottom: 2px solid var(--primary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     }
-    .admin-badge {
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: white;
+    }
+    .brand-badge {
       background: rgba(99, 102, 241, 0.25);
       color: #a5b4fc;
       border: 1px solid rgba(99, 102, 241, 0.4);
@@ -51,372 +67,728 @@
       font-size: 11px;
       letter-spacing: 0.5px;
     }
-    .btn-return {
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-nav {
       background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
       text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: background 0.15s;
+      border: none;
+      cursor: pointer;
     }
-    .btn-return:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn-nav:hover { background: rgba(255, 255, 255, 0.2); }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
 
-    /* Mock website container */
-    .mock-site {
-      max-width: 960px;
-      margin: 24px auto;
+    /* Main Container */
+    .doc-container {
+      max-width: 1060px;
+      margin: 32px auto 60px;
       width: 92%;
       flex: 1;
     }
 
-    /* Explanation card */
-    .guide-card {
-      background: #eff6ff;
-      border: 1.5px solid #bfdbfe;
+    /* Hero Section */
+    .doc-hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
       border-radius: var(--radius);
-      padding: 20px 24px;
-      margin-bottom: 24px;
+      padding: 36px 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 36px rgba(79, 70, 229, 0.25);
+      position: relative;
+      overflow: hidden;
     }
-    .guide-card h2 {
-      font-size: 1.15rem;
-      color: #1e3a8a;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .doc-hero h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
       margin-bottom: 8px;
+      line-height: 1.25;
     }
-    .guide-card p {
-      font-size: 0.9rem;
-      color: #1e40af;
-      line-height: 1.5;
-      margin-bottom: 12px;
+    .doc-hero p {
+      font-size: 0.98rem;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 720px;
+      line-height: 1.55;
     }
-    .guide-steps {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      font-size: 0.85rem;
-      color: #1e3a8a;
+    .hero-tags {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
     }
-    .guide-step-box {
-      background: #ffffff;
-      border: 1px solid #dbeafe;
-      border-radius: 8px;
-      padding: 10px 14px;
-    }
-    .guide-step-box strong {
-      color: var(--primary);
-      display: block;
-      margin-bottom: 3px;
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    /* Control panel */
-    .control-panel {
+    /* Section Card */
+    .doc-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-      margin-bottom: 24px;
+      padding: 26px 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .doc-card-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .doc-card-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Steps Grid */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .step-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      transition: all 0.2s;
+    }
+    .step-item:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .step-item h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .step-item p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Rules Alert Banner */
+    .rules-banner {
+      background: #fefce8;
+      border: 1.5px solid #fef08a;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .rules-banner i {
+      font-size: 1.6rem;
+      color: #ca8a04;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .rules-content h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #854d0e;
+      margin-bottom: 6px;
+    }
+    .rules-content ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .rules-content li {
+      font-size: 0.86rem;
+      color: #713f12;
+      line-height: 1.45;
+      position: relative;
+      padding-left: 18px;
+    }
+    .rules-content li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      font-weight: 800;
+      color: #ca8a04;
+    }
+
+    /* Code Snippet Box */
+    .snippet-box {
+      background: var(--code-bg);
+      border-radius: 10px;
+      padding: 16px;
+      position: relative;
+      margin: 14px 0 20px;
+      overflow: hidden;
+    }
+    .snippet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .snippet-title {
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .btn-copy:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    pre code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      color: #f1f5f9;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      display: block;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Playground / Sandbox */
+    .sandbox-section {
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      background: var(--surface);
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-md);
     }
     .control-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
+      gap: 14px;
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
       align-items: flex-end;
     }
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .form-group label {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
     }
     .form-control {
-      padding: 9px 12px;
+      width: 100%;
+      padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--bg);
-      font-size: 13.5px;
+      background: white;
       color: var(--text);
+      font-size: 13.5px;
       outline: none;
+      transition: border-color 0.2s;
     }
-    .form-control:focus {
-      border-color: var(--primary);
-    }
-    .btn-action {
+    .form-control:focus { border-color: var(--primary); }
+
+    .btn-primary {
       background: var(--primary);
       color: white;
       border: none;
       border-radius: 8px;
-      padding: 10px 16px;
-      font-weight: 600;
+      padding: 9px 16px;
       font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: background 0.15s;
     }
-    .btn-action:hover { background: var(--primary-hover); }
+    .btn-primary:hover { background: var(--primary-hover); }
 
-    /* Test columns */
-    .tests-container {
+    /* 3 Test Columns */
+    .tests-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
+      gap: 18px;
       align-items: stretch;
     }
-
-    .test-box {
-      background: var(--surface);
+    .test-card {
+      background: white;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
     }
-    .test-box h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 6px;
+    .test-card-header {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      margin-bottom: 6px;
     }
-    .test-box p {
-      font-size: 0.85rem;
+    .test-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-limit {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .badge-blue { background: #eff6ff; color: #1d4ed8; }
+    .badge-purple { background: #faf5ff; color: #7c3aed; }
+    .badge-green { background: #f0fdf4; color: #15803d; }
+
+    .test-desc {
+      font-size: 0.82rem;
       color: var(--text-muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       line-height: 1.4;
     }
 
-    /* Simulation viewports */
-    .iframe-wrapper {
-      border: 2px dashed var(--border);
+    .iframe-box {
+      border: 1.5px dashed var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 8px;
       background: #fafafa;
-      min-height: 260px;
+      min-height: 240px;
+      flex: 1;
     }
 
-    /* Access Denied */
-    #auth-denied {
+    /* Modal Pop-up */
+    #test-popup-overlay {
       display: none;
-      max-width: 500px;
-      margin: 100px auto;
-      text-align: center;
-      padding: 36px 24px;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-      border: 1px solid var(--border);
-    }
-    #auth-denied i { font-size: 3rem; color: #ef4444; margin-bottom: 16px; }
-    #auth-denied h2 { font-size: 1.3rem; margin-bottom: 8px; }
-    #auth-denied p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
-
-    /* Spinner */
-    #loading-auth {
-      display: flex;
-      flex-direction: column;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 99999;
       align-items: center;
       justify-content: center;
-      padding: 120px 20px;
-      color: var(--text-muted);
-      font-weight: 500;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
     }
-    .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid var(--border);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      margin-bottom: 12px;
+    #test-popup-dialog {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Console Panel */
+    .console-panel {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 11.5px;
+      margin-top: 18px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .console-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .console-item {
+      margin-bottom: 3px;
+      line-height: 1.4;
+    }
+
+    /* Toast Notification */
+    #copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.25s ease;
+      z-index: 100000;
+    }
+    #copy-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
 
-  <!-- Loading State -->
-  <div id="loading-auth">
-    <div class="spinner"></div>
-    <div>Verificando credenciales de Superadmin...</div>
-  </div>
-
-  <!-- Denied State -->
-  <div id="auth-denied">
-    <i class="ti ti-shield-lock"></i>
-    <h2>Acceso Restringido</h2>
-    <p>Esta página de prueba contiene herramientas exclusivas para el Superadmin de OPPROS. Tu cuenta actual no tiene los permisos requeridos.</p>
-    <a href="/index.html#home" class="btn-action" style="justify-content:center">
-      <i class="ti ti-arrow-left"></i> Volver al Inicio de OPPROS
+  <!-- TOP BAR -->
+  <header class="top-nav">
+    <a href="/#home" class="brand-wrap">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="#6366f1" fill-opacity="0.2" stroke="#6366f1" stroke-width="2"/>
+        <path d="M7.5 12L10.5 15L16.5 8.5" stroke="#6366f1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span style="font-weight:800;font-size:16px;letter-spacing:-0.02em">OPPROS</span>
+      <span class="brand-badge" id="txt-badge">TUTORIAL & SANDBOX</span>
     </a>
-  </div>
+    <div class="nav-actions">
+      <button class="lang-btn" onclick="toggleLang()" id="btn-lang-toggle">
+        <i class="ti ti-world"></i> <span id="txt-lang-btn">English</span>
+      </button>
+      <a href="/#home" class="btn-nav">
+        <i class="ti ti-arrow-left"></i> <span id="txt-back-home">Volver a OPPROS</span>
+      </a>
+    </div>
+  </header>
 
-  <!-- Authorized Content -->
-  <div id="auth-granted" style="display:none;flex-direction:column;flex:1">
-    <!-- Superadmin Topbar -->
-    <div class="admin-bar">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="admin-badge"><i class="ti ti-lock"></i> SUPERADMIN</span>
-        <strong style="color:#ffffff">OPPROS — Test de Integración Embebida</strong>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px">
-        <span id="admin-user-email" style="color:#94a3b8;font-size:12px"></span>
-        <a href="/index.html#admin" class="btn-return"><i class="ti ti-layout-dashboard"></i> Panel Admin</a>
+  <div class="doc-container">
+
+    <!-- HERO INTRO -->
+    <div class="doc-hero">
+      <h1 id="hero-title">Tutorial de Integración: Encuestas Embebidas, Pop-ups y Widgets</h1>
+      <p id="hero-desc">
+        Aprende a integrar encuestas rápidas de 1 o 2 preguntas en cualquier página o aplicación web (React, Next.js, WordPress, Webflow o HTML puro). Recopila opiniones con respuesta en 1 clic y visualízalas en tiempo real en tu panel de OPPROS.
+      </p>
+      <div class="hero-tags">
+        <span class="hero-tag"><i class="ti ti-bolt"></i> One-Click Submit</span>
+        <span class="hero-tag"><i class="ti ti-arrows-vertical"></i> Auto-resize responsive</span>
+        <span class="hero-tag"><i class="ti ti-brand-javascript"></i> 1 línea de código</span>
+        <span class="hero-tag"><i class="ti ti-shield-check"></i> Cohesión con Firestore & Excel</span>
       </div>
     </div>
 
-    <!-- Main Mock Body -->
-    <div class="mock-site">
-      <!-- Explicación de cómo funciona y de dónde se sacan los datos -->
-      <div class="guide-card">
-        <h2><i class="ti ti-info-circle"></i> ¿Cómo funciona el sistema y de dónde se sacan los datos?</h2>
-        <p>
-          Para que cualquier persona o tú mismo puedan meter una encuesta de OPPROS dentro de otra página web, <strong>solo se necesita el identificador (ID) de la encuesta</strong>. No hace falta configurar bases de datos ni instalar nada complejo.
-        </p>
-        <div class="guide-steps">
-          <div class="guide-step-box">
-            <strong>1. ¿De dónde se saca el ID?</strong>
-            Entras a OPPROS y abres tu encuesta. El ID es el código que aparece al final de la dirección (ej: <code>#survey/ABC123XYZ</code>) o al pulsar el botón <strong>"Compartir"</strong>.
-          </div>
-          <div class="guide-step-box">
-            <strong>2. ¿Cómo se saca el código listo?</strong>
-            En OPPROS, abres la encuesta, pulsas <strong>Compartir → "Embeber en tu Web"</strong> y copias el código de 1 sola línea (sea el iFrame o el botón flotante).
-          </div>
-          <div class="guide-step-box">
-            <strong>3. ¿Adónde van las respuestas?</strong>
-            ¡A tu mismo panel de OPPROS! Se guardan automáticamente y las puedes ver en estadísticas, tablas y exportarlas a Excel.
-          </div>
-          <div class="guide-step-box">
-            <strong>4. Límites automáticos:</strong>
-            • <strong>Embebido iFrame:</strong> Máximo <strong>2 preguntas</strong>.<br>
-            • <strong>Pop-up Modal y Widget:</strong> Máximo <strong>1 pregunta</strong> para respuesta instantánea.
-          </div>
+    <!-- RULES & LIMITS ALERT -->
+    <div class="rules-banner">
+      <i class="ti ti-alert-circle"></i>
+      <div class="rules-content">
+        <h3 id="rules-title">Reglas y Límites del Sistema Embebido</h3>
+        <p id="rules-intro" style="font-size:0.88rem;color:#713f12">Para garantizar la máxima tasa de respuesta y no invadir la experiencia del usuario en páginas externas, se aplican estas condiciones:</p>
+        <ul>
+          <li id="rule-1"><strong>Bloque iFrame (Incrustado):</strong> Muestra un máximo de <strong>2 preguntas</strong>. Si tu encuesta tiene más, toma las dos primeras.</li>
+          <li id="rule-2"><strong>Pop-up Modal y Widget Flotante:</strong> Muestra un máximo de <strong>1 pregunta</strong> para resolución instantánea.</li>
+          <li id="rule-3"><strong>One-Click Submit:</strong> En preguntas de 1 sola opción (estrellas, NPS, opción única, Sí/No), al tocar se envía inmediatamente.</li>
+          <li id="rule-4"><strong>Fidelidad de Tipos:</strong> Las preguntas respetan sus selectores nativos (estrellas, botones, select, email validado, checkboxes).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PASO A PASO EN OPPROS -->
+    <div class="doc-card">
+      <div class="doc-card-title"><i class="ti ti-map-pin" style="color:var(--primary)"></i> <span id="guide-title">¿Dónde y cómo sacar el código en OPPROS?</span></div>
+      <div class="doc-card-subtitle" id="guide-subtitle">Sigue estos tres sencillos pasos desde tu cuenta para obtener el código listo para pegar:</div>
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <h4 id="step1-t">Abrir tu Encuesta</h4>
+          <p id="step1-d">En tu panel o perfil de OPPROS, busca la encuesta que deseas insertar y haz clic en el botón <strong>"Compartir"</strong> (<i class="ti ti-share"></i>).</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <h4 id="step2-t">Pestaña "Embeber"</h4>
+          <p id="step2-d">En el modal que se abre, selecciona la pestaña superior <strong>"Embeber en tu Web / App"</strong> (<i class="ti ti-code"></i>).</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <h4 id="step3-t">Elegir y Copiar</h4>
+          <p id="step3-d">Selecciona el formato deseado (iFrame, Pop-up o Widget), elige el color de tu marca y haz clic en <strong>"Copiar Código"</strong>.</p>
         </div>
       </div>
+    </div>
 
-      <!-- Selector interactivo para probar en esta página -->
-      <div class="control-panel">
-        <h3 style="font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:8px">
-          <i class="ti ti-settings" style="color:var(--primary)"></i> Configura la encuesta que quieres probar aquí:
-        </h3>
-        <div class="control-grid">
-          <div class="form-group" style="grid-column: span 2">
-            <label><i class="ti ti-clipboard-list"></i> Elige una encuesta de la lista:</label>
-            <select id="survey-selector" class="form-control">
-              <option value="">Cargando encuestas disponibles...</option>
+    <!-- LOS 3 FORMATOS CON CÓDIGOS COPY-PASTE -->
+    <div class="doc-card">
+      <div class="doc-card-title"><i class="ti ti-code" style="color:#2563eb"></i> <span id="methods-title">Los 3 Métodos de Integración (Ejemplos Copy & Paste)</span></div>
+      <div class="doc-card-subtitle" id="methods-subtitle">Elige el método que mejor se adapte a tu diseño y pega el código en tu web:</div>
+
+      <!-- MÉTODO 1 -->
+      <h3 style="font-size:1.05rem;color:#1e40af;margin-top:16px;display:flex;align-items:center;gap:8px">
+        <i class="ti ti-layout-bottombar"></i> <span id="m1-title">Método 1: Bloque iFrame Incrustado (Máx 2 preguntas)</span>
+      </h3>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin:4px 0 10px" id="m1-desc">
+        Ideal para colocar la encuesta dentro del contenido de un artículo, al finalizar una compra o en el panel de tu app.
+      </p>
+      <div class="snippet-box">
+        <div class="snippet-header">
+          <span class="snippet-title"><i class="ti ti-brand-html5"></i> HTML + Auto-resize Script</span>
+          <button class="btn-copy" onclick="copySnippet('code-iframe')"><i class="ti ti-copy"></i> <span class="copy-txt">Copiar</span></button>
+        </div>
+        <pre><code id="code-iframe">&lt;!-- 1. iFrame de la Encuesta OPPROS --&gt;
+&lt;iframe
+  src="https://oppros.web.app/embed.html?id=ID_DE_TU_ENCUESTA&transparent=true&color=6366f1"
+  width="100%"
+  height="260"
+  frameborder="0"
+  style="border-radius:12px;overflow:hidden;border:none;transition:height 0.2s ease;"
+  allowtransparency="true"
+  id="oppros-embed-frame"&gt;
+&lt;/iframe&gt;
+
+&lt;!-- 2. Script para auto-ajustar la altura sin barras de scroll --&gt;
+&lt;script&gt;
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'oppros:resize') {
+      var frame = document.getElementById('oppros-embed-frame');
+      if (frame) frame.style.height = event.data.height + 'px';
+    }
+  });
+&lt;/script&gt;</code></pre>
+      </div>
+
+      <!-- MÉTODO 2 -->
+      <h3 style="font-size:1.05rem;color:#7c3aed;margin-top:24px;display:flex;align-items:center;gap:8px">
+        <i class="ti ti-app-window"></i> <span id="m2-title">Método 2: Pop-up Modal Centrado (Máx 1 pregunta)</span>
+      </h3>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin:4px 0 10px" id="m2-desc">
+        Ventana emergente que aparece al pulsar un botón o evento. Limita automáticamente a 1 pregunta para respuesta instantánea.
+      </p>
+      <div class="snippet-box">
+        <div class="snippet-header">
+          <span class="snippet-title"><i class="ti ti-brand-html5"></i> HTML + Modal Overlay</span>
+          <button class="btn-copy" onclick="copySnippet('code-popup')"><i class="ti ti-copy"></i> <span class="copy-txt">Copiar</span></button>
+        </div>
+        <pre><code id="code-popup">&lt;!-- Botón para abrir el Pop-up --&gt;
+&lt;button type="button" onclick="document.getElementById('oppros-popup-modal').style.display='flex'"
+  style="background:#6366f1;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer;"&gt;
+  💬 Danos tu opinión
+&lt;/button&gt;
+
+&lt;!-- Ventana Emergente con fondo desenfocado --&gt;
+&lt;div id="oppros-popup-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:99999;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'"&gt;
+  &lt;div style="background:#ffffff;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);width:100%;max-width:460px;position:relative;overflow:hidden"&gt;
+    &lt;button onclick="document.getElementById('oppros-popup-modal').style.display='none'" style="position:absolute;top:10px;right:12px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:#64748b;z-index:10"&gt;&amp;times;&lt;/button&gt;
+    &lt;iframe src="https://oppros.web.app/embed.html?id=ID_DE_TU_ENCUESTA&popup=true&transparent=true" width="100%" height="240" frameborder="0" style="border:none;display:block" allowtransparency="true"&gt;&lt;/iframe&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+
+      <!-- MÉTODO 3 -->
+      <h3 style="font-size:1.05rem;color:#059669;margin-top:24px;display:flex;align-items:center;gap:8px">
+        <i class="ti ti-message-dots"></i> <span id="m3-title">Método 3: Widget Flotante en 1 línea (Máx 1 pregunta)</span>
+      </h3>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin:4px 0 10px" id="m3-desc">
+        La opción más rápida: solo pega este script antes de cerrar tu &lt;/body&gt; y aparecerá una pastilla flotante en la esquina inferior.
+      </p>
+      <div class="snippet-box">
+        <div class="snippet-header">
+          <span class="snippet-title"><i class="ti ti-code"></i> Script Tag</span>
+          <button class="btn-copy" onclick="copySnippet('code-widget')"><i class="ti ti-copy"></i> <span class="copy-txt">Copiar</span></button>
+        </div>
+        <pre><code id="code-widget">&lt;script
+  src="https://oppros.web.app/widget.js"
+  data-survey="ID_DE_TU_ENCUESTA"
+  data-color="#6366f1"
+  data-position="bottom-right"&gt;
+&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- SANDBOX PLAYGROUND -->
+    <div class="sandbox-section">
+      <div class="doc-card-title">
+        <i class="ti ti-flask" style="color:var(--primary)"></i>
+        <span id="sand-title">Laboratorio Interactivo de Pruebas (Playground en Vivo)</span>
+      </div>
+      <div class="doc-card-subtitle" id="sand-subtitle">
+        Selecciona cualquier encuesta existente o escribe un ID para probar cómo reacciona en los 3 formatos en vivo:
+      </div>
+
+      <div class="control-grid">
+        <div class="form-group" style="grid-column: span 2">
+          <label><i class="ti ti-clipboard-list"></i> <span id="sand-lbl-survey">Elige o escribe una encuesta:</span></label>
+          <div style="display:flex;gap:8px">
+            <select id="survey-selector" class="form-control" style="flex:1">
+              <option value="mtp84zul1gyv" data-owner="eAtIp01TGTSA41NmVzCVMWdK1z52">Encuesta Demo OPPROS (mtp84zul1gyv)</option>
             </select>
+            <input type="text" id="manual-survey-id" class="form-control" placeholder="O pega un ID manual..." style="max-width:200px">
           </div>
+        </div>
 
-          <div class="form-group">
-            <label><i class="ti ti-palette"></i> Color de acento:</label>
-            <input type="color" id="survey-color" value="#6366f1" style="height:38px;padding:2px;cursor:pointer;border-radius:8px;border:1px solid var(--border);width:100%;background:white">
-          </div>
+        <div class="form-group">
+          <label><i class="ti ti-palette"></i> <span id="sand-lbl-color">Color de marca:</span></label>
+          <input type="color" id="survey-color" value="#6366f1" style="height:38px;padding:2px;cursor:pointer;border-radius:8px;border:1px solid var(--border);width:100%;background:white">
+        </div>
 
-          <div class="form-group">
-            <button type="button" class="btn-action" onclick="applyTestSurvey()" style="width:100%;justify-content:center">
-              <i class="ti ti-player-play"></i> Probar en Vivo
-            </button>
-          </div>
+        <div class="form-group">
+          <button type="button" class="btn-primary" onclick="applyTestSurvey()" style="width:100%;justify-content:center">
+            <i class="ti ti-player-play"></i> <span id="sand-btn-run">Aplicar Pruebas</span>
+          </button>
         </div>
       </div>
 
-      <!-- Pruebas de los tres formatos -->
-      <div class="tests-container">
-        <!-- TEST 1: iFRAME INCRUSTADO (MÁX 2 PREGUNTAS) -->
-        <div class="test-box">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-            <h3 style="color:#2563eb;margin:0"><i class="ti ti-layout-bottombar"></i> 1. iFrame (Incrustado)</h3>
-            <span style="font-size:11px;background:#eff6ff;color:#1d4ed8;padding:2px 8px;border-radius:6px;font-weight:700">Máx 2 Preguntas</span>
+      <!-- 3 FORMATS PREVIEWS -->
+      <div class="tests-grid">
+        <!-- TEST 1: iFRAME -->
+        <div class="test-card">
+          <div class="test-card-header">
+            <div class="test-card-title"><i class="ti ti-layout-bottombar" style="color:#2563eb"></i> 1. iFrame</div>
+            <span class="badge-limit badge-blue" id="badge-t1">Máx 2 preg</span>
           </div>
-          <p>Simula cómo queda la encuesta metida dentro del contenido de un artículo o panel:</p>
-          <div class="iframe-wrapper">
-            <iframe id="test-iframe-view" src="about:blank" width="100%" height="280" frameborder="0" style="border-radius:10px;overflow:hidden;border:none;display:block" allowtransparency="true"></iframe>
-          </div>
-          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:11px;color:var(--text-muted)">Auto-altura con postMessage</span>
-            <a id="link-direct-embed" href="#" target="_blank" style="font-size:12px;color:var(--primary);text-decoration:none;font-weight:600">
-              Abrir URL limpia <i class="ti ti-external-link"></i>
-            </a>
+          <p class="test-desc" id="desc-t1">Incrustado directamente en el flujo del contenido.</p>
+          <div class="iframe-box">
+            <iframe id="test-iframe-view" src="about:blank" width="100%" height="240" frameborder="0" style="border-radius:8px;overflow:hidden;border:none;display:block" allowtransparency="true"></iframe>
           </div>
         </div>
 
-        <!-- TEST 2: POP-UP MODAL EN PANTALLA (MÁX 1 PREGUNTA) -->
-        <div class="test-box">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-            <h3 style="color:#7c3aed;margin:0"><i class="ti ti-app-window"></i> 2. Pop-up (Modal)</h3>
-            <span style="font-size:11px;background:#ede9fe;color:#6d28d9;padding:2px 8px;border-radius:6px;font-weight:700">Máx 1 Pregunta</span>
+        <!-- TEST 2: POP-UP MODAL -->
+        <div class="test-card">
+          <div class="test-card-header">
+            <div class="test-card-title"><i class="ti ti-app-window" style="color:#7c3aed"></i> 2. Pop-up Modal</div>
+            <span class="badge-limit badge-purple" id="badge-t2">Máx 1 preg</span>
           </div>
-          <p>Ventana emergente centrada con fondo oscuro desenfocado. Ideal para feedback rápido o al salir:</p>
-          <div style="background:#faf5ff;border:1.5px solid #e9d5ff;border-radius:10px;padding:20px;text-align:center">
-            <i class="ti ti-layout-popups" style="font-size:2.2rem;color:#7c3aed;margin-bottom:8px;display:block"></i>
-            <strong style="color:#581c87;display:block;font-size:0.95rem;margin-bottom:6px">Simulador de Pop-up Modal</strong>
-            <p style="font-size:0.82rem;color:#6b21a8;margin-bottom:14px;line-height:1.4">Abre el pop-up emergente, responde en 1 clic y comprueba cómo se envía y se cierra solo.</p>
-            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-              <button type="button" class="btn-action" onclick="openTestModal()" style="background:#7c3aed">
-                <i class="ti ti-window-maximize"></i> Abrir Pop-up Ahora
+          <p class="test-desc" id="desc-t2">Ventana emergente centrada con fondo oscuro difuminado.</p>
+          <div style="background:#faf5ff;border:1.5px solid #e9d5ff;border-radius:10px;padding:22px 14px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center">
+            <i class="ti ti-layout-popups" style="font-size:2.2rem;color:#7c3aed;margin-bottom:8px"></i>
+            <p style="font-size:0.8rem;color:#6b21a8;margin-bottom:14px" id="pop-prompt">Presiona para ver el modal en esta pantalla:</p>
+            <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+              <button type="button" class="btn-primary" onclick="openTestModal()" style="background:#7c3aed;font-size:12px;padding:8px 12px">
+                <i class="ti ti-window-maximize"></i> <span id="btn-pop-open">Abrir Pop-up</span>
               </button>
-              <button type="button" class="btn-action" onclick="triggerTimedModal(3)" style="background:#6d28d9;opacity:0.9">
-                <i class="ti ti-clock"></i> Abrir en 3s
+              <button type="button" class="btn-primary" onclick="triggerTimedModal(3)" style="background:#6d28d9;font-size:12px;padding:8px 12px">
+                <i class="ti ti-clock"></i> <span id="btn-pop-timed">Abrir en 3s</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- TEST 3: WIDGET FLOTANTE (MÁX 1 PREGUNTA) -->
-        <div class="test-box">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-            <h3 style="color:#059669;margin:0"><i class="ti ti-message-dots"></i> 3. Widget Flotante</h3>
-            <span style="font-size:11px;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:6px;font-weight:700">Máx 1 Pregunta</span>
+        <!-- TEST 3: WIDGET FLOTANTE -->
+        <div class="test-card">
+          <div class="test-card-header">
+            <div class="test-card-title"><i class="ti ti-message-dots" style="color:#059669"></i> 3. Widget Flotante</div>
+            <span class="badge-limit badge-green" id="badge-t3">Máx 1 preg</span>
           </div>
-          <p>Inyecta el script <code>widget.js</code> en esta página. Mira la <strong>esquina inferior derecha</strong> de tu pantalla:</p>
-          <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:20px;text-align:center">
-            <i class="ti ti-arrow-down-right" style="font-size:2.2rem;color:#16a34a;margin-bottom:8px;display:block"></i>
-            <strong style="color:#166534;display:block;font-size:0.95rem;margin-bottom:6px">¡Pastilla Flotante Activa!</strong>
-            <p style="font-size:0.82rem;color:#15803d;margin-bottom:14px;line-height:1.4">Haz clic en la pastilla flotante en la esquina inferior derecha o ábrelo directamente desde aquí:</p>
-            <button type="button" class="btn-action" onclick="toggleWidgetManually()" style="background:#10b981;font-size:13px;padding:8px 14px">
-              <i class="ti ti-cursor-text"></i> Abrir Widget
+          <p class="test-desc" id="desc-t3">Pastilla flotante en la esquina inferior derecha.</p>
+          <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:22px 14px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center">
+            <i class="ti ti-arrow-down-right" style="font-size:2.2rem;color:#16a34a;margin-bottom:8px"></i>
+            <p style="font-size:0.8rem;color:#15803d;margin-bottom:14px" id="wid-prompt">Botón flotante activo en la esquina inferior derecha:</p>
+            <button type="button" class="btn-primary" onclick="toggleWidgetManually()" style="background:#10b981;font-size:12px;padding:8px 14px;margin:0 auto">
+              <i class="ti ti-cursor-text"></i> <span id="btn-wid-toggle">Abrir Widget Ahora</span>
             </button>
           </div>
         </div>
       </div>
+
+      <!-- EVENT CONSOLE -->
+      <div class="console-panel">
+        <div class="console-title"><i class="ti ti-terminal"></i> Consola de Eventos en Tiempo Real (postMessage listener):</div>
+        <div id="console-logs">
+          <div class="console-item" style="color:#64748b">Esperando eventos de las encuestas...</div>
+        </div>
+      </div>
     </div>
+
   </div>
 
-  <!-- POPUP MODAL OVERLAY TEST -->
-  <div id="test-popup-overlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-    <div id="test-popup-dialog" style="background:#ffffff;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);width:100%;max-width:480px;overflow:hidden;border:1px solid #e2e8f0;display:flex;flex-direction:column">
-      <!-- Modal Header -->
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #f1f5f9;background:#f8fafc">
+  <!-- POPUP MODAL OVERLAY -->
+  <div id="test-popup-overlay">
+    <div id="test-popup-dialog">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #f1f5f9;background:#f8fafc">
         <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:11px;background:#ede9fe;color:#6d28d9;padding:2px 7px;border-radius:4px;font-weight:700">POP-UP (MÁX 1 PREG)</span>
-          <span style="font-size:13px;font-weight:600;color:#0f172a" id="test-popup-title">Encuesta Pop-up</span>
+          <span style="font-size:11px;background:#ede9fe;color:#6d28d9;padding:2px 7px;border-radius:4px;font-weight:700">POP-UP (1 PREG)</span>
+          <span style="font-size:13px;font-weight:600;color:#0f172a" id="test-popup-title">Encuesta OPPROS</span>
         </div>
         <button type="button" onclick="closeTestModal()" style="background:none;border:none;color:#64748b;font-size:1.3rem;cursor:pointer;line-height:1;padding:4px;border-radius:6px;display:inline-flex" title="Cerrar">
           <i class="ti ti-x"></i>
         </button>
       </div>
-      <!-- Modal Iframe Body -->
-      <div style="padding:10px;min-height:220px;background:#ffffff">
+      <div style="padding:8px;min-height:220px;background:#ffffff">
         <iframe id="test-popup-iframe" src="about:blank" width="100%" height="240" frameborder="0" style="border:none;display:block;transition:height 0.2s ease" allowtransparency="true"></iframe>
       </div>
     </div>
   </div>
 
+  <!-- COPY TOAST -->
+  <div id="copy-toast"><i class="ti ti-check" style="color:#10b981"></i> <span id="toast-text">¡Código copiado al portapapeles!</span></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { initializeFirestore, collectionGroup, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { initializeFirestore, collectionGroup, getDocs, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAhS1iuJy5M09kfGePZ0Pvw7nQFklDJX_A",
@@ -432,95 +804,250 @@
     const auth = getAuth(app);
     const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
-    const SUPER_ADMIN_EMAIL = 'oviedoagustin46337@gmail.com';
-    let availableSurveys = [];
     let currentPopupUrl = '';
+    let currentLang = 'es';
 
-    // Verificación estricta de seguridad Superadmin
+    // BILINGUAL STRINGS FOR THE TUTORIAL
+    const i18nDoc = {
+      es: {
+        badge: "TUTORIAL & SANDBOX",
+        langBtn: "English",
+        backHome: "Volver a OPPROS",
+        heroTitle: "Tutorial de Integración: Encuestas Embebidas, Pop-ups y Widgets",
+        heroDesc: "Aprende a integrar encuestas rápidas de 1 o 2 preguntas en cualquier página o aplicación web (React, Next.js, WordPress, Webflow o HTML puro). Recopila opiniones con respuesta en 1 clic y visualízalas en tiempo real en tu panel de OPPROS.",
+        rulesTitle: "Reglas y Límites del Sistema Embebido",
+        rulesIntro: "Para garantizar la máxima tasa de respuesta y no invadir la experiencia del usuario en páginas externas, se aplican estas condiciones:",
+        rule1: "<strong>Bloque iFrame (Incrustado):</strong> Muestra un máximo de <strong>2 preguntas</strong>. Si tu encuesta tiene más, toma las dos primeras.",
+        rule2: "<strong>Pop-up Modal y Widget Flotante:</strong> Muestra un máximo de <strong>1 pregunta</strong> para resolución instantánea.",
+        rule3: "<strong>One-Click Submit:</strong> En preguntas de 1 sola opción (estrellas, NPS, opción única, Sí/No), al tocar se envía inmediatamente.",
+        rule4: "<strong>Fidelidad de Tipos:</strong> Las preguntas respetan sus selectores nativos (estrellas, botones, select, email validado, checkboxes).",
+        guideTitle: "¿Dónde y cómo sacar el código en OPPROS?",
+        guideSubtitle: "Sigue estos tres sencillos pasos desde tu cuenta para obtener el código listo para pegar:",
+        step1T: "Abrir tu Encuesta",
+        step1D: "En tu panel o perfil de OPPROS, busca la encuesta que deseas insertar y haz clic en el botón <strong>\"Compartir\"</strong> (<i class=\"ti ti-share\"></i>).",
+        step2T: "Pestaña \"Embeber\"",
+        step2D: "En el modal que se abre, selecciona la pestaña superior <strong>\"Embeber en tu Web / App\"</strong> (<i class=\"ti ti-code\"></i>).",
+        step3T: "Elegir y Copiar",
+        step3D: "Selecciona el formato deseado (iFrame, Pop-up o Widget), elige el color de tu marca y haz clic en <strong>\"Copiar Código\"</strong>.",
+        methodsTitle: "Los 3 Métodos de Integración (Ejemplos Copy & Paste)",
+        methodsSubtitle: "Elige el método que mejor se adapte a tu diseño y pega el código en tu web:",
+        m1Title: "Método 1: Bloque iFrame Incrustado (Máx 2 preguntas)",
+        m1Desc: "Ideal para colocar la encuesta dentro del contenido de un artículo, al finalizar una compra o en el panel de tu app.",
+        m2Title: "Método 2: Pop-up Modal Centrado (Máx 1 pregunta)",
+        m2Desc: "Ventana emergente que aparece al pulsar un botón o evento. Limita automáticamente a 1 pregunta para respuesta instantánea.",
+        m3Title: "Método 3: Widget Flotante en 1 línea (Máx 1 pregunta)",
+        m3Desc: "La opción más rápida: solo pega este script antes de cerrar tu </body> y aparecerá una pastilla flotante en la esquina inferior.",
+        sandTitle: "Laboratorio Interactivo de Pruebas (Playground en Vivo)",
+        sandSubtitle: "Selecciona cualquier encuesta existente o escribe un ID para probar cómo reacciona en los 3 formatos en vivo:",
+        sandLblSurvey: "Elige o escribe una encuesta:",
+        sandLblColor: "Color de marca:",
+        sandBtnRun: "Aplicar Pruebas",
+        badgeT1: "Máx 2 preg",
+        descT1: "Incrustado directamente en el flujo del contenido.",
+        badgeT2: "Máx 1 preg",
+        descT2: "Ventana emergente centrada con fondo oscuro difuminado.",
+        popPrompt: "Presiona para ver el modal en esta pantalla:",
+        btnPopOpen: "Abrir Pop-up",
+        btnPopTimed: "Abrir en 3s",
+        badgeT3: "Máx 1 preg",
+        descT3: "Pastilla flotante en la esquina inferior derecha.",
+        widPrompt: "Botón flotante activo en la esquina inferior derecha:",
+        btnWidToggle: "Abrir Widget Ahora",
+        toastCopied: "¡Código copiado al portapapeles!"
+      },
+      en: {
+        badge: "TUTORIAL & SANDBOX",
+        langBtn: "Español",
+        backHome: "Back to OPPROS",
+        heroTitle: "Integration Tutorial: Embedded Surveys, Pop-ups & Widgets",
+        heroDesc: "Learn how to embed fast 1 or 2-question surveys into any website or web app (React, Next.js, WordPress, Webflow, or pure HTML). Gather 1-click feedback and visualize responses live on your OPPROS dashboard.",
+        rulesTitle: "System Rules & Automatic Limits",
+        rulesIntro: "To guarantee peak response rates and zero user friction on external websites, the following conditions apply:",
+        rule1: "<strong>iFrame Block (Embedded):</strong> Shows up to <strong>2 questions</strong> max. If your survey is longer, only the first two are displayed.",
+        rule2: "<strong>Modal Pop-up & Floating Widget:</strong> Strictly limited to <strong>1 question</strong> for instant resolution.",
+        rule3: "<strong>One-Click Submit:</strong> On single-choice questions (stars, NPS, single choice, Yes/No), clicking immediately submits.",
+        rule4: "<strong>Type Fidelity:</strong> Respects native question inputs (star ratings, radio buttons, dropdowns, validated email, checkboxes).",
+        guideTitle: "Where and how to get the embed code in OPPROS?",
+        guideSubtitle: "Follow these three easy steps from your OPPROS account to get the copy-paste code:",
+        step1T: "Open your Survey",
+        step1D: "In your OPPROS dashboard or profile, find the survey you want to embed and click <strong>\"Share\"</strong> (<i class=\"ti ti-share\"></i>).",
+        step2T: "\"Embed\" Tab",
+        step2D: "In the modal that opens, select the top tab <strong>\"Embed in your Web / App\"</strong> (<i class=\"ti ti-code\"></i>).",
+        step3T: "Choose & Copy",
+        step3D: "Select your format (iFrame, Pop-up, or Widget), pick your brand accent color, and click <strong>\"Copy Code\"</strong>.",
+        methodsTitle: "The 3 Integration Methods (Copy & Paste Examples)",
+        methodsSubtitle: "Choose the format that best fits your design and paste the snippet into your codebase:",
+        m1Title: "Method 1: Embedded iFrame Block (Max 2 questions)",
+        m1Desc: "Ideal for embedding inside blog articles, post-checkout order confirmations, or user account screens.",
+        m2Title: "Method 2: Centered Modal Pop-up (Max 1 question)",
+        m2Desc: "Overlay dialog that appears on a button click or timer. Automatically limits to 1 question for instant feedback.",
+        m3Title: "Method 3: Floating Widget in 1 line (Max 1 question)",
+        m3Desc: "The fastest option: simply paste this script before your closing </body> tag and a floating badge appears.",
+        sandTitle: "Interactive Testing Laboratory (Live Sandbox)",
+        sandSubtitle: "Select any existing survey or enter an ID to test how it reacts across all 3 formats live:",
+        sandLblSurvey: "Choose or enter a survey:",
+        sandLblColor: "Brand color:",
+        sandBtnRun: "Run Live Tests",
+        badgeT1: "Max 2 q's",
+        descT1: "Embedded directly within the page content flow.",
+        badgeT2: "Max 1 q",
+        descT2: "Centered modal overlay with dark backdrop blur.",
+        popPrompt: "Click to open the pop-up modal on this screen:",
+        btnPopOpen: "Open Pop-up",
+        btnPopTimed: "Open in 3s",
+        badgeT3: "Max 1 q",
+        descT3: "Floating pill badge in the bottom-right corner.",
+        widPrompt: "Floating badge active in the bottom-right corner:",
+        btnWidToggle: "Open Widget Now",
+        toastCopied: "Code copied to clipboard!"
+      }
+    };
+
+    window.toggleLang = function() {
+      currentLang = currentLang === 'es' ? 'en' : 'es';
+      applyLang();
+    };
+
+    function applyLang() {
+      const d = i18nDoc[currentLang];
+      document.getElementById('txt-badge').textContent = d.badge;
+      document.getElementById('txt-lang-btn').textContent = d.langBtn;
+      document.getElementById('txt-back-home').textContent = d.backHome;
+      document.getElementById('hero-title').textContent = d.heroTitle;
+      document.getElementById('hero-desc').textContent = d.heroDesc;
+      document.getElementById('rules-title').textContent = d.rulesTitle;
+      document.getElementById('rules-intro').textContent = d.rulesIntro;
+      document.getElementById('rule-1').innerHTML = d.rule1;
+      document.getElementById('rule-2').innerHTML = d.rule2;
+      document.getElementById('rule-3').innerHTML = d.rule3;
+      document.getElementById('rule-4').innerHTML = d.rule4;
+      document.getElementById('guide-title').textContent = d.guideTitle;
+      document.getElementById('guide-subtitle').textContent = d.guideSubtitle;
+      document.getElementById('step1-t').textContent = d.step1T;
+      document.getElementById('step1-d').innerHTML = d.step1D;
+      document.getElementById('step2-t').textContent = d.step2T;
+      document.getElementById('step2-d').innerHTML = d.step2D;
+      document.getElementById('step3-t').textContent = d.step3T;
+      document.getElementById('step3-d').innerHTML = d.step3D;
+      document.getElementById('methods-title').textContent = d.methodsTitle;
+      document.getElementById('methods-subtitle').textContent = d.methodsSubtitle;
+      document.getElementById('m1-title').textContent = d.m1Title;
+      document.getElementById('m1-desc').textContent = d.m1Desc;
+      document.getElementById('m2-title').textContent = d.m2Title;
+      document.getElementById('m2-desc').textContent = d.m2Desc;
+      document.getElementById('m3-title').textContent = d.m3Title;
+      document.getElementById('m3-desc').textContent = d.m3Desc;
+      document.getElementById('sand-title').textContent = d.sandTitle;
+      document.getElementById('sand-subtitle').textContent = d.sandSubtitle;
+      document.getElementById('sand-lbl-survey').textContent = d.sandLblSurvey;
+      document.getElementById('sand-lbl-color').textContent = d.sandLblColor;
+      document.getElementById('sand-btn-run').textContent = d.sandBtnRun;
+      document.getElementById('badge-t1').textContent = d.badgeT1;
+      document.getElementById('desc-t1').textContent = d.descT1;
+      document.getElementById('badge-t2').textContent = d.badgeT2;
+      document.getElementById('desc-t2').textContent = d.descT2;
+      document.getElementById('pop-prompt').textContent = d.popPrompt;
+      document.getElementById('btn-pop-open').textContent = d.btnPopOpen;
+      document.getElementById('btn-pop-timed').textContent = d.btnPopTimed;
+      document.getElementById('badge-t3').textContent = d.badgeT3;
+      document.getElementById('desc-t3').textContent = d.descT3;
+      document.getElementById('wid-prompt').textContent = d.widPrompt;
+      document.getElementById('btn-wid-toggle').textContent = d.btnWidToggle;
+      document.getElementById('toast-text').textContent = d.toastCopied;
+    }
+
+    // COPY SNIPPET HELPER
+    window.copySnippet = function(elemId) {
+      const codeEl = document.getElementById(elemId);
+      if (!codeEl) return;
+      const text = codeEl.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('copy-toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+      });
+    };
+
+    // LOGS CONSOLE
+    function logEvent(msg) {
+      const c = document.getElementById('console-logs');
+      if (!c) return;
+      const time = new Date().toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = 'console-item';
+      div.innerHTML = `<span style="color:#64748b">[${time}]</span> ${msg}`;
+      c.prepend(div);
+    }
+
+    // LOAD SURVEYS FROM FIRESTORE (IF LOGGED IN)
     onAuthStateChanged(auth, async (user) => {
-      document.getElementById('loading-auth').style.display = 'none';
-
-      if (!user) {
-        document.getElementById('auth-denied').style.display = 'block';
-        return;
-      }
-
-      let isAdmin = false;
-      if (user.email && user.email.toLowerCase().trim() === SUPER_ADMIN_EMAIL) {
-        isAdmin = true;
+      if (user) {
+        logEvent(`Sesión detectada: <strong>${user.email}</strong>`);
+        loadUserSurveys(user);
       } else {
-        try {
-          const tokenResult = await user.getIdTokenResult(true);
-          isAdmin = !!tokenResult.claims.admin;
-        } catch(e) {}
+        logEvent(`Modo público / invitado activo.`);
+        loadPublicSurveysDemo();
       }
-
-      if (!isAdmin) {
-        document.getElementById('auth-denied').style.display = 'block';
-        return;
-      }
-
-      // Usuario autorizado: mostrar interfaz
-      document.getElementById('auth-granted').style.display = 'flex';
-      document.getElementById('admin-user-email').textContent = user.email;
-
-      await loadSurveysList();
     });
 
-    async function loadSurveysList() {
-      const select = document.getElementById('survey-selector');
+    async function loadUserSurveys(user) {
       try {
         const qSnap = await getDocs(query(collectionGroup(db, "surveys")));
-        availableSurveys = [];
+        const select = document.getElementById('survey-selector');
+        const list = [];
         qSnap.forEach(d => {
           const s = d.data();
           const pathParts = d.ref.path.split('/');
           const ownerId = pathParts[1] || '';
-          availableSurveys.push({ id: d.id, ownerId, ...s });
+          list.push({ id: d.id, ownerId, ...s });
         });
-
-        if (!availableSurveys.length) {
-          select.innerHTML = '<option value="">No se encontraron encuestas registradas.</option>';
-          return;
+        if (list.length) {
+          select.innerHTML = list.map(s => `
+            <option value="${s.id}" data-owner="${s.ownerId||''}">
+              ${s.title || 'Sin título'} (${s.questions?.length || 0} preg)
+            </option>
+          `).join('');
+          applyTestSurvey();
         }
+      } catch(e) {
+        loadPublicSurveysDemo();
+      }
+    }
 
-        select.innerHTML = availableSurveys.map(s => `
-          <option value="${s.id}" data-owner="${s.ownerId||''}">
-            ${s.title || 'Sin título'} (${s.questions?.length || 0} preg) — ${s.status}
-          </option>
-        `).join('');
-
-        window.applyTestSurvey();
-
-      } catch(err) {
-        console.error('Error cargando encuestas:', err);
-        select.innerHTML = '<option value="">Error al cargar encuestas.</option>';
+    function loadPublicSurveysDemo() {
+      const select = document.getElementById('survey-selector');
+      if (select && select.options.length <= 1) {
+        select.innerHTML = `
+          <option value="mtp84zul1gyv" data-owner="eAtIp01TGTSA41NmVzCVMWdK1z52">Encuesta Demo OPPROS (mtp84zul1gyv)</option>
+        `;
+        applyTestSurvey();
       }
     }
 
     window.applyTestSurvey = function() {
       const select = document.getElementById('survey-selector');
-      if (!select || !select.value) return;
-
-      const surveyId = select.value;
-      const selectedOpt = select.options[select.selectedIndex];
-      const ownerId = selectedOpt ? selectedOpt.getAttribute('data-owner') : '';
+      const manualId = document.getElementById('manual-survey-id').value.trim();
       const color = document.getElementById('survey-color').value.replace('#', '');
 
-      // 1. Cargar iFrame (Embebido normal: máx 2 preguntas)
+      let surveyId = manualId || (select ? select.value : 'mtp84zul1gyv');
+      let ownerId = '';
+      if (!manualId && select && select.selectedIndex >= 0) {
+        ownerId = select.options[select.selectedIndex].getAttribute('data-owner') || '';
+      }
+
+      logEvent(`Cargando pruebas para encuesta: <strong>${surveyId}</strong>`);
+
+      // 1. iFrame (Embebido normal: máx 2 preguntas)
       const embedUrl = `${window.location.origin}/embed.html?id=${surveyId}&owner=${ownerId}&color=${color}&transparent=true`;
       const iframe = document.getElementById('test-iframe-view');
       if (iframe) iframe.src = embedUrl;
 
-      const directLink = document.getElementById('link-direct-embed');
-      if (directLink) directLink.href = embedUrl;
-
-      // 2. Preparar Pop-up Modal (con popup=true: máx 1 pregunta)
+      // 2. Pop-up Modal (con popup=true: máx 1 pregunta)
       currentPopupUrl = `${window.location.origin}/embed.html?id=${surveyId}&owner=${ownerId}&color=${color}&popup=true&transparent=true`;
       const popupTitle = document.getElementById('test-popup-title');
-      if (popupTitle) popupTitle.textContent = selectedOpt ? selectedOpt.textContent.split('(')[0].trim() : 'Encuesta Pop-up';
+      if (popupTitle) popupTitle.textContent = 'Encuesta Pop-up (OPPROS)';
 
-      // 3. Cargar Widget Flotante (con popup=true: máx 1 pregunta)
+      // 3. Widget Flotante
       const oldBtn = document.getElementById('oppros-widget-btn');
       if (oldBtn) oldBtn.remove();
       const oldCard = document.getElementById('oppros-widget-card');
@@ -536,7 +1063,6 @@
       if (ownerId) script.setAttribute('data-owner', ownerId);
       script.setAttribute('data-color', '#' + color);
       script.setAttribute('data-position', 'bottom-right');
-      script.setAttribute('data-title', '💬 Danos tu opinión');
       document.body.appendChild(script);
     };
 
@@ -546,6 +1072,7 @@
       if (overlay && iframe && currentPopupUrl) {
         iframe.src = currentPopupUrl;
         overlay.style.display = 'flex';
+        logEvent(`Pop-up Modal abierto.`);
       }
     };
 
@@ -554,13 +1081,12 @@
       const iframe = document.getElementById('test-popup-iframe');
       if (overlay) overlay.style.display = 'none';
       if (iframe) iframe.src = 'about:blank';
+      logEvent(`Pop-up Modal cerrado.`);
     };
 
-    window.triggerTimedModal = function(seconds) {
-      alert(`⏳ El pop-up modal se abrirá automáticamente en ${seconds} segundos.`);
-      setTimeout(() => {
-        window.openTestModal();
-      }, seconds * 1000);
+    window.triggerTimedModal = function(sec) {
+      logEvent(`Modal programado para abrir en ${sec} segundos...`);
+      setTimeout(() => window.openTestModal(), sec * 1000);
     };
 
     window.toggleWidgetManually = function() {
@@ -572,14 +1098,10 @@
       }
     };
 
-    // Close modal on click outside
     document.getElementById('test-popup-overlay')?.addEventListener('click', (e) => {
-      if (e.target.id === 'test-popup-overlay') {
-        window.closeTestModal();
-      }
+      if (e.target.id === 'test-popup-overlay') window.closeTestModal();
     });
 
-    // Auto-resize & submit listeners
     window.addEventListener('message', (e) => {
       if (!e.data || typeof e.data !== 'object') return;
       if (e.data.type === 'oppros:resize' && e.data.height) {
@@ -589,12 +1111,13 @@
         if (popupIframe) popupIframe.style.height = (e.data.height + 4) + 'px';
       }
       if (e.data.type === 'oppros:survey_submitted') {
-        // Auto-close popup modal after 2.5s
-        setTimeout(() => {
-          window.closeTestModal();
-        }, 2500);
+        logEvent(`<span style="color:#10b981;font-weight:700">✓ ¡Respuesta enviada!</span> Encuesta: ${e.data.surveyId} · Respuesta: ${e.data.responseId}`);
+        setTimeout(() => window.closeTestModal(), 2500);
       }
     });
+
+    // Start with default demo survey
+    applyTestSurvey();
   </script>
 </body>
 </html>

@@ -72,7 +72,7 @@ export function closeAnyOpenModal() {
 
   // 1. Modal de exportación
   const exportModal = document.getElementById('export-modal-overlay');
-  if (exportModal) {
+  if (exportModal && exportModal.style.display !== 'none') {
     exportModal.remove();
     closed = true;
   }
@@ -94,24 +94,24 @@ export function closeAnyOpenModal() {
   }
 
   // 4. Modal de guía ESDL
-  const guideModal = document.getElementById('guide-modal');
+  const guideModal = document.getElementById('guide-modal') || document.getElementById('esdl-guide-modal');
   if (guideModal && (guideModal.classList.contains('open') || guideModal.style.display === 'flex' || guideModal.style.display === 'block')) {
     if (window.closeGuideModal) window.closeGuideModal();
     else { guideModal.classList.remove('open'); guideModal.style.display = 'none'; }
     closed = true;
   }
 
-  // 5. Modal de importación
-  const importModal = document.getElementById('import-modal-overlay') || document.querySelector('.import-modal-overlay');
-  if (importModal) {
+  // 5. Modal de importación (solo si está realmente abierto con clase .open)
+  const importModal = document.getElementById('import-modal');
+  if (importModal && (importModal.classList.contains('open') || importModal.style.display === 'flex' || importModal.style.display === 'block')) {
     if (window.closeImportModal) window.closeImportModal();
-    else importModal.remove();
+    else { importModal.classList.remove('open'); importModal.style.display = 'none'; }
     closed = true;
   }
 
   // 6. Modal de análisis de perfil
   const profileModal = document.getElementById('profile-analysis-modal');
-  if (profileModal) {
+  if (profileModal && profileModal.style.display !== 'none') {
     profileModal.remove();
     closed = true;
   }
@@ -125,8 +125,15 @@ export function closeAnyOpenModal() {
 
   // 8. Overlay de paneles mobile en builder
   const panelOverlay = document.getElementById('panel-overlay');
-  if (panelOverlay && panelOverlay.style.display !== 'none') {
+  if (panelOverlay && panelOverlay.style.display !== 'none' && panelOverlay.style.display !== '') {
     panelOverlay.click();
+    closed = true;
+  }
+
+  // 9. Cualquier otro overlay abierto
+  const anyOpenOverlay = document.querySelector('.import-modal-overlay.open');
+  if (anyOpenOverlay) {
+    anyOpenOverlay.classList.remove('open');
     closed = true;
   }
 
@@ -143,16 +150,35 @@ export function pushModalHistory(modalName = 'modal') {
 }
 window.pushModalHistory = pushModalHistory;
 
+export function navigateToHash(hash) {
+  const target = hash.startsWith('#') ? hash : `#${hash}`;
+  if (location.hash === target) {
+    handleHash();
+  } else {
+    location.hash = target;
+  }
+}
+window.navigateToHash = navigateToHash;
+
 export function appBack(fallbackHash = '#home') {
   // Si hay un modal abierto, cerrarlo primero
   if (closeAnyOpenModal()) return;
 
+  const currentHash = location.hash;
+
   // Si hay historial en la sesión del navegador, volver atrás
   if (window.history.length > 1) {
     window.history.back();
+
+    // Fallback de seguridad: si tras 140ms el hash no cambió (ej: entrada duplicada o primera página de pestaña), forzar navegación
+    setTimeout(() => {
+      if (location.hash === currentHash) {
+        navigateToHash(fallbackHash);
+      }
+    }, 140);
   } else {
-    // Si no hay historial previo, ir de forma segura a la pantalla fallback dentro de la app
-    location.hash = fallbackHash;
+    // Si no hay historial previo, ir de forma segura al fallback
+    navigateToHash(fallbackHash);
   }
 }
 window.appBack = appBack;
@@ -254,6 +280,24 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('hashchange', () => {
     handleHash();
   });
+
+  // Scroll listener optimizado (60/120fps) para elevar nav glassmorphic al scrollear
+  let _lastScrollY = 0;
+  let _scrollTicking = false;
+  window.addEventListener('scroll', () => {
+    _lastScrollY = window.scrollY;
+    if (!_scrollTicking) {
+      window.requestAnimationFrame(() => {
+        const isScrolled = _lastScrollY > 12;
+        document.querySelectorAll('nav').forEach(n => {
+          if (isScrolled) n.classList.add('scrolled');
+          else n.classList.remove('scrolled');
+        });
+        _scrollTicking = false;
+      });
+      _scrollTicking = true;
+    }
+  }, { passive: true });
 
   // Renderizar la ruta inicial
   handleHash();

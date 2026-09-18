@@ -16,21 +16,43 @@ export const dictionaries = {
       login: "Iniciar sesión",
       logout: "Cerrar sesión",
       adminPanel: "Panel Admin",
-      importGuide: "Guía de importación"
+      importGuide: "Guía de importación",
+      embedTutorial: "Tutorial Embebidos"
     },
     hero: {
       badge: "Plataforma de encuestas profesional",
       title: "Creá encuestas que realmente<br>generan respuestas",
-      subtitle: "Más de 15 tipos de preguntas, lógica condicional, modo quiz y análisis en tiempo real.<br>Todo lo que necesitás para recopilar opiniones con facilidad.",
+      subtitle: "Más de 15 tipos de preguntas, lógica condicional, modo quiz, análisis en tiempo real y embebidos en webs externas.<br>Todo lo que necesitás para recopilar opiniones con facilidad.",
       createBtn: "Crear encuesta gratis",
       exploreBtn: "Explorar encuestas públicas",
       guestStart: "Empezar gratis con Google",
       loggedCreate: "Crear encuesta",
       loggedProfile: "Mi perfil",
+      embedGuideBtn: "Integrar en tu web o app ↗",
       statTypes: "15+ tipos de preguntas",
       statQuiz: "Quiz con puntaje",
       statRealtime: "Análisis en tiempo real",
-      statPrivacy: "Control de privacidad"
+      statPrivacy: "Control de privacidad",
+      statEmbeds: "Embebidos & Widgets",
+      statExport: "Exportar a Excel (.xlsx)"
+    },
+    embedBanner: {
+      helpTitle: "¿Cómo integrar encuestas en tu web o app?",
+      helpDesc: "Aprende a incrustar bloques iFrame, Pop-up Modals y Widgets flotantes en 1 línea de código con ejemplos en vivo.",
+      viewTutorial: "Ver Tutorial y Ejemplos ↗"
+    },
+    features: {
+      sectionTitle: "Todo lo que podés hacer con OPPROS",
+      sectionSubtitle: "Una plataforma completa para crear, recopilar y analizar opiniones en segundos.",
+      f1Title: "15+ Tipos de Preguntas & Quizzes",
+      f1Desc: "Estrellas, escalas NPS, deslizadores, opciones con imágenes, lógica condicional y tests con puntaje automático.",
+      f2Title: "Embebidos, Pop-ups & Widgets",
+      f2Desc: "Inserta encuestas de 1 o 2 preguntas en tu web externa con respuesta en 1 clic y auto-redimensionamiento sin barras de scroll.",
+      f3Title: "Análisis en Tiempo Real & Excel",
+      f3Desc: "Métricas instantáneas, cálculo de lealtad NPS, gráficos de horas pico y exportación limpia a Excel (.xlsx) y CSV.",
+      f4Title: "Privacidad Total & Anti-duplicados",
+      f4Desc: "Encuestas públicas en feed, privadas con link o restringidas por email, con control de respuesta única por cuenta.",
+      seeEmbedTutorial: "Aprender a embeber encuestas en tu web ↗"
     },
     feed: {
       searchPlaceholder: "Buscar encuestas públicas...",
@@ -357,21 +379,43 @@ export const dictionaries = {
       login: "Log in",
       logout: "Log out",
       adminPanel: "Admin Panel",
-      importGuide: "Import guide"
+      importGuide: "Import guide",
+      embedTutorial: "Embed Tutorial"
     },
     hero: {
       badge: "Professional Survey Platform",
       title: "Create surveys that truly<br>generate responses",
-      subtitle: "15+ question types, conditional logic, quiz mode, and real-time analytics.<br>Everything you need to collect feedback with ease.",
+      subtitle: "15+ question types, conditional logic, quiz mode, real-time analytics, and web embeds.<br>Everything you need to collect feedback with ease.",
       createBtn: "Create free survey",
       exploreBtn: "Explore public surveys",
       guestStart: "Get started free with Google",
       loggedCreate: "Create survey",
       loggedProfile: "My profile",
+      embedGuideBtn: "Integrate into web or apps ↗",
       statTypes: "15+ question types",
       statQuiz: "Scored quiz",
       statRealtime: "Real-time analytics",
-      statPrivacy: "Privacy control"
+      statPrivacy: "Privacy control",
+      statEmbeds: "Embeds & Widgets",
+      statExport: "Excel (.xlsx) Export"
+    },
+    embedBanner: {
+      helpTitle: "How to embed surveys into your website or app?",
+      helpDesc: "Learn how to embed iFrame blocks, Pop-up Modals, and 1-line floating widgets with live examples.",
+      viewTutorial: "View Tutorial & Examples ↗"
+    },
+    features: {
+      sectionTitle: "Everything you can do with OPPROS",
+      sectionSubtitle: "A complete platform to create, gather, and analyze feedback in seconds.",
+      f1Title: "15+ Question Types & Quizzes",
+      f1Desc: "Star ratings, NPS scales, sliders, image choices, conditional logic, and auto-scored quizzes.",
+      f2Title: "Web Embeds, Pop-ups & Widgets",
+      f2Desc: "Insert 1 or 2-question surveys into any website with 1-click submit and zero-friction responsive auto-resize.",
+      f3Title: "Real-time Analytics & Excel",
+      f3Desc: "Instant metrics, NPS loyalty scoring, peak response charts, and clean exports to Excel (.xlsx) and CSV.",
+      f4Title: "Full Privacy & Anti-duplicate Control",
+      f4Desc: "Public surveys in feed, private link sharing, or email-restricted access with strict anti-duplicate enforcement.",
+      seeEmbedTutorial: "Learn how to embed surveys in your website ↗"
     },
     feed: {
       searchPlaceholder: "Search public surveys...",

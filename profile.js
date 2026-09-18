@@ -73,6 +73,37 @@ export async function renderProfileScreen(targetUid) {
   const profileUid = targetUid || (me ? me.uid : null);
   if (!profileUid) { openUserLogin(); return; }
 
+  const container = document.getElementById('profile-screen');
+  if (container && (!container.innerHTML || container.innerHTML.trim() === '')) {
+    container.innerHTML = `
+      <nav>
+        <div class="nav-logo" onclick="showScreen('home-screen')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+            <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em;color:var(--text)">OPPROS</span>
+        </div>
+        <div class="nav-spacer"></div>
+        <button class="nav-btn primary" onclick="requireLoginThenCreate()"><i class="ti ti-plus"></i> <span class="nav-txt">${t('nav.createSurvey')}</span></button>
+      </nav>
+      <div class="profile-layout" style="padding: 2rem 1rem; max-width: 960px; margin: 0 auto;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;display:flex;gap:1.5rem;align-items:center;margin-bottom:1.5rem">
+          <div style="width:72px;height:72px;border-radius:50%;flex-shrink:0" class="skeleton-shimmer"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+            <div style="width:200px;height:22px" class="skeleton-shimmer"></div>
+            <div style="width:130px;height:14px" class="skeleton-shimmer"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:1.25rem">
+          <div class="skeleton-feed-card"><div class="skeleton-feed-card-header"><div class="skeleton-icon skeleton-shimmer"></div><div class="skeleton-badge skeleton-shimmer"></div></div><div class="skeleton-feed-card-body"><div class="skeleton-title skeleton-shimmer"></div><div class="skeleton-desc skeleton-shimmer"></div><div class="skeleton-meta skeleton-shimmer"></div></div></div>
+          <div class="skeleton-feed-card"><div class="skeleton-feed-card-header"><div class="skeleton-icon skeleton-shimmer"></div><div class="skeleton-badge skeleton-shimmer"></div></div><div class="skeleton-feed-card-body"><div class="skeleton-title skeleton-shimmer"></div><div class="skeleton-desc skeleton-shimmer"></div><div class="skeleton-meta skeleton-shimmer"></div></div></div>
+        </div>
+      </div>
+    `;
+  }
+  if (window.showScreen) window.showScreen('profile-screen');
+
   const isOwn = me ? (me.uid === profileUid) : false;
   const isSA = isAdmin();
 
@@ -99,7 +130,6 @@ export async function renderProfileScreen(targetUid) {
   const notifications = profile.adminNotifications || [];
   const unreadCount = notifications.filter(n => n && !n.read).length;
 
-  const container = document.getElementById('profile-screen');
   if (!container) return;  // Pre-render HTML components to avoid deeply nested template strings and syntax ambiguities
   const emptySurveysBtn = isOwn ? `<button class="btn-primary-sm" onclick="requireLoginThenCreate()" style="margin-top:1rem"><i class="ti ti-plus"></i> ${t('profile.createFirst')}</button>` : '';
   const surveysContentHtml = showSurveys.length === 0 ? `
@@ -1231,7 +1261,7 @@ export function renderNavUser(user) {
   if (!navRight) return;
   if (user) {
     navRight.innerHTML = `
-      <button class="nav-btn" onclick="requireLoginThenCreate()" title="Nueva encuesta"><i class="ti ti-plus"></i><span class="nav-txt"> Nueva encuesta</span></button>
+      <button class="nav-btn primary" onclick="requireLoginThenCreate()" title="Nueva encuesta"><i class="ti ti-plus"></i><span class="nav-txt" data-i18n="nav.createSurvey"> ${t('nav.createSurvey')}</span></button>
       <img src="${user.photoURL||''}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
         style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--border);cursor:pointer;flex-shrink:0"
         onclick="renderProfileScreen('${user.uid}')" title="${user.displayName||user.email}">
@@ -1240,8 +1270,8 @@ export function renderNavUser(user) {
     `;
   } else {
     navRight.innerHTML = `
-      <button class="nav-btn" onclick="openUserLogin()" title="Iniciar sesión"><i class="ti ti-login"></i><span class="nav-txt"> Iniciar sesión</span></button>
-      <button class="nav-btn primary" onclick="openUserLogin()" title="Crear encuesta"><i class="ti ti-plus"></i><span class="nav-txt"> Crear encuesta</span></button>
+      <button class="nav-btn" onclick="openUserLogin()" title="Iniciar sesión"><i class="ti ti-login"></i><span class="nav-txt" data-i18n="nav.login"> ${t('nav.login')}</span></button>
+      <button class="nav-btn primary" onclick="openUserLogin()" title="Crear encuesta"><i class="ti ti-plus"></i><span class="nav-txt" data-i18n="nav.createSurvey"> ${t('nav.createSurvey')}</span></button>
     `;
   }
 }

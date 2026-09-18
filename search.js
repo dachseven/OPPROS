@@ -165,7 +165,9 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
           <div id="search-active-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem"></div>
 
           <!-- RESULTS GRID -->
-          <div id="search-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:1.25rem"></div>
+          <div id="search-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:1.25rem">
+            ${_searchSurveysCache.length > 0 ? '' : renderSearchSkeletons(6)}
+          </div>
 
         </main>
       </div>
@@ -174,7 +176,28 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
   `;
 
   if (window.showScreen) window.showScreen('search-screen');
+  
+  if (_searchSurveysCache.length > 0) {
+    applySearchFiltersAndRender();
+  }
   loadSearchData();
+}
+
+function renderSearchSkeletons(count = 6) {
+  return Array.from({ length: count }).map(() => `
+    <div class="skeleton-feed-card">
+      <div class="skeleton-feed-card-header">
+        <div class="skeleton-icon skeleton-shimmer"></div>
+        <div class="skeleton-badge skeleton-shimmer"></div>
+      </div>
+      <div class="skeleton-feed-card-body">
+        <div class="skeleton-title skeleton-shimmer"></div>
+        <div class="skeleton-desc skeleton-shimmer"></div>
+        <div class="skeleton-desc-sub skeleton-shimmer"></div>
+        <div class="skeleton-meta skeleton-shimmer"></div>
+      </div>
+    </div>
+  `).join('');
 }
 
 async function loadSearchData() {

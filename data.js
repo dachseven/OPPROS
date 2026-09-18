@@ -1439,11 +1439,22 @@ export async function exportSurveyCSV(surveyId, ownerUid = null) {
 // ============================================================
 // SCREEN MANAGEMENT & SPA ROUTING SYNC
 // ============================================================
+export function updateNavActiveState(screenId) {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('active');
+    const onclickStr = btn.getAttribute('onclick') || '';
+    if (screenId === 'search-screen' && onclickStr.includes('renderSearchScreen')) {
+      btn.classList.add('active');
+    }
+  });
+}
+
 export function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const el = document.getElementById(id);
   if (el) el.classList.add('active');
   window.scrollTo({ top: 0, behavior: 'instant' });
+  updateNavActiveState(id);
 
   // Sincronizar hash de la URL para que el historial del navegador (atrás/adelante) funcione siempre
   if (!window._navigatingFromHash) {
@@ -1466,4 +1477,5 @@ export function showScreen(id) {
 }
 window.showScreen = showScreen;
 window._showScreen = showScreen;
+window.updateNavActiveState = updateNavActiveState;
 
