@@ -77,13 +77,14 @@ export async function renderProfileScreen(targetUid) {
   if (container && (!container.innerHTML || container.innerHTML.trim() === '')) {
     container.innerHTML = `
       <nav>
-        <div class="nav-logo" onclick="showScreen('home-screen')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+        <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
             <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
             <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em;color:var(--text)">OPPROS</span>
         </div>
+        <button class="nav-btn" onclick="appBack('#home')" title="Volver"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
         <div class="nav-spacer"></div>
         <button class="nav-btn primary" onclick="requireLoginThenCreate()"><i class="ti ti-plus"></i> <span class="nav-txt">${t('nav.createSurvey')}</span></button>
       </nav>
@@ -493,16 +494,17 @@ export async function renderProfileScreen(targetUid) {
 
   container.innerHTML = `
     <nav>
-      <div class="nav-logo" onclick="showScreen('home-screen'); if(!document.getElementById('public-feed-grid')) renderHomeScreen();" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+      <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
           <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
           <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em;color:var(--text)">OPPROS</span>
       </div>
+      <button class="nav-btn" onclick="appBack('#home')" title="Volver"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
       <div class="nav-spacer"></div>
-      ${me ? `<button class="nav-btn" onclick="renderProfileScreen('${me.uid}')" title="Mi perfil"><i class="ti ti-user"></i><span class="nav-txt"> Mi perfil</span></button>` : `<button class="nav-btn" onclick="openUserLogin()" title="Iniciar sesión"><i class="ti ti-login"></i><span class="nav-txt"> Iniciar sesión</span></button>`}
-      <button class="nav-btn" onclick="requireLoginThenCreate()" title="Nueva encuesta"><i class="ti ti-plus"></i><span class="nav-txt"> Nueva encuesta</span></button>
+      ${!me ? `<button class="nav-btn" onclick="openUserLogin()" title="Iniciar sesión"><i class="ti ti-login"></i><span class="nav-txt"> Iniciar sesión</span></button>` : ''}
+      <button class="nav-btn primary" onclick="requireLoginThenCreate()" title="Nueva encuesta"><i class="ti ti-plus"></i><span class="nav-txt"> Nueva encuesta</span></button>
       ${me ? `
       <img src="${me.photoURL||''}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
         style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--border);cursor:pointer;flex-shrink:0"
@@ -566,8 +568,9 @@ export async function renderProfileScreen(targetUid) {
         <div style="padding:1.5rem">
           <p class="text-muted" style="margin-bottom:1rem;font-size:13px">Pegá el texto ESDL o seleccioná un archivo <code>.survey</code>. <button onclick="downloadGuide()" style="border:none;background:none;color:var(--primary);cursor:pointer;font-size:13px;padding:0;text-decoration:underline">Descargar guía para IA</button></p>
           <input type="file" accept=".survey,.txt" id="import-file-profile" style="margin-bottom:10px;font-size:13px" onchange="handleImportFileProfile(this)">
-          <textarea id="import-textarea-profile" rows="8" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px;font-size:13px;font-family:monospace;resize:vertical;background:var(--bg);color:var(--text)" placeholder="Pegá el contenido ESDL aquí..." oninput="previewImportProfile()"></textarea>
-          <div id="import-feedback-profile" style="margin:8px 0;font-size:13px;min-height:20px"></div>
+          <textarea id="import-textarea-profile" rows="8" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px;font-size:13px;font-family:monospace;resize:vertical;background:var(--bg);color:var(--text)" placeholder="Pegá el contenido ESDL aquí..." oninput="previewImportProfile()" onpaste="setTimeout(previewImportProfile, 50)" onchange="previewImportProfile()"></textarea>
+          <div id="import-feedback-profile" class="import-feedback" style="margin:8px 0;min-height:20px"></div>
+
           <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
             <button onclick="closeImportModalProfile()" class="nav-btn">Cancelar</button>
             <button id="import-confirm-btn-profile" class="btn-primary-sm" disabled onclick="confirmImportProfile()"><i class="ti ti-check"></i> Importar</button>
@@ -984,7 +987,7 @@ window.closeImportModalProfile = function() {
   const btn = document.getElementById('import-confirm-btn-profile');
   const fi = document.getElementById('import-file-profile');
   if (ta) ta.value = '';
-  if (fb) { fb.textContent = ''; fb.style.color = ''; }
+  if (fb) { fb.innerHTML = ''; fb.className = 'import-feedback'; }
   if (btn) btn.disabled = true;
   if (fi) fi.value = '';
   window._pendingImportSurveyProfile = null;
@@ -1011,19 +1014,27 @@ window.previewImportProfile = function() {
   const btn = document.getElementById('import-confirm-btn-profile');
   const text = ta ? ta.value.trim() : '';
   if (!text) {
-    if (fb) fb.textContent = '';
+    if (fb) { fb.innerHTML = ''; fb.className = 'import-feedback'; }
     if (btn) btn.disabled = true;
     window._pendingImportSurveyProfile = null;
     return;
   }
   const { survey, errors } = parseSurveyText(text);
   if (!survey || !survey.questions.length) {
-    if (fb) { fb.innerHTML = `<span style="color:var(--danger)"><i class="ti ti-alert-circle"></i> No se pudo leer la encuesta. Verificá el formato ESDL.<br>${errors.map(e=>`• ${e}`).join('<br>')}</span>`; }
+    if (fb) {
+      fb.innerHTML = `<i class="ti ti-alert-circle"></i> No se pudo leer la encuesta. Verificá el formato ESDL.<br>${errors.map(e=>`• ${e}`).join('<br>')}`;
+      fb.className = 'import-feedback error';
+    }
     if (btn) btn.disabled = true;
     window._pendingImportSurveyProfile = null;
     return;
   }
-  if (fb) fb.innerHTML = `<span style="color:var(--success)"><i class="ti ti-check"></i> <strong>${survey.title}</strong> — ${survey.questions.length} pregunta(s) detectada(s).</span>`;
+  let msg = `<i class="ti ti-check"></i> <strong>${survey.title}</strong> — ${survey.questions.length} pregunta(s) detectada(s).`;
+  if (errors.length) {
+    msg += `<br><small style="color:var(--warning)">Advertencias: ${errors.map(e=>`• ${e}`).join('; ')}</small>`;
+  }
+  msg += `<br><small style="color:var(--text3)"><i class="ti ti-lock"></i> Se importará como borrador privado. Podés publicarla desde tu perfil cuando esté lista.</small>`;
+  if (fb) { fb.innerHTML = msg; fb.className = 'import-feedback ok'; }
   if (btn) btn.disabled = false;
   window._pendingImportSurveyProfile = survey;
 };
@@ -1031,17 +1042,39 @@ window.confirmImportProfile = async function() {
   const survey = window._pendingImportSurveyProfile;
   if (!survey) return;
   const me = currentUser();
-  if (me) { survey.ownerId = me.uid; survey.ownerName = me.displayName || me.email; }
-  const existing = await getSurveys();
-  const dup = existing.find(s => s.title.trim().toLowerCase() === survey.title.trim().toLowerCase());
-  if (dup) {
-    const ok = confirm(`Ya existe una encuesta llamada "${survey.title}". ¿Importar de todas formas?`);
-    if (!ok) return;
+  if (!me) {
+    alert('Iniciá sesión para importar una encuesta a tu cuenta.');
+    if (window.openUserLogin) window.openUserLogin();
+    return;
   }
-  await saveSurveyItem(survey);
-  closeImportModalProfile();
-  const u = currentUser();
-  if (u) renderProfileScreen(u.uid);
+  survey.ownerId = me.uid;
+  survey._ownerId = me.uid;
+  survey.ownerName = me.displayName || me.email;
+
+  const btn = document.getElementById('import-confirm-btn-profile');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite"></i> Importando...';
+  }
+
+  try {
+    const existing = await getSurveys();
+    const dup = (existing || []).find(s => s && s.title && s.title.trim().toLowerCase() === survey.title.trim().toLowerCase());
+    if (dup) {
+      const ok = confirm(`Ya existe una encuesta llamada "${survey.title}". ¿Importar de todas formas?`);
+      if (!ok) {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-check"></i> Importar'; }
+        return;
+      }
+    }
+    await saveSurveyItem(survey);
+    closeImportModalProfile();
+    renderProfileScreen(me.uid);
+  } catch(err) {
+    console.error('[confirmImportProfile]', err);
+    alert('Error al guardar la encuesta: ' + (err.message || err));
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-check"></i> Importar'; }
+  }
 };
 
 // ============================================================

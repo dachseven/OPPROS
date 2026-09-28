@@ -261,26 +261,32 @@ OPPROS — EASY SURVEY DESCRIPTION LANGUAGE (v2.0)
 
 INSTRUCCIONES PARA LA IA (ChatGPT, Gemini, Claude):
 Generá siempre la encuesta siguiendo estrictamente esta estructura.
-Respondé UNICAMENTE con el bloque de código ESDL, sin comentarios ni explicaciones adicionales fuera de las secciones ESDL.
+Respondé ÚNICAMENTE con el bloque de código ESDL, sin comentarios ni explicaciones adicionales fuera de las secciones ESDL.
+
+VALORES PERMITIDOS:
+- categoria: educacion | tecnologia | negocios | entretenimiento | salud | opinion | ciencia | otros
+- estado: active | draft | closed
+- visibilidad: public | private_link | private_access
+- progreso / editable / login / quiz / obligatoria: si | no
 
 --------------------------------------------------------------
   SECCIÓN 1: METADATOS Y CONFIGURACIÓN GLOBAL
 --------------------------------------------------------------
 
 [ENCUESTA]
-titulo: Título de la encuesta (máximo 120 caracteres)
-descripcion: Breve descripción del objetivo (máximo 500 caracteres)
-categoria: educacion | tecnologia | negocios | entretenimiento | salud | opinion | ciencia | otros
-estado: active              # draft | active | closed
-visibilidad: public         # public | private_link | private_access
-gracias: ¡Gracias por tu respuesta!
-progreso: si               # si | no (muestra barra de progreso)
-editable: si               # si | no (permite modificar respuesta)
-login: no                  # si | no (requiere inicio de sesión con Google)
-limite: 0                  # 0 = sin límite, o entero positivo (ej: 500)
-cierre:                    # YYYY-MM-DD o vacío
-quiz: no                   # si | no (activa puntuaciones y resultados)
-emails_restringidos:       # correos autorizados separados por coma o pipe (solo si visibilidad: private_access)
+titulo: Encuesta de Experiencia y Satisfacción
+descripcion: Tus respuestas nos ayudan a entender tu experiencia y seguir mejorando.
+categoria: tecnologia
+estado: active
+visibilidad: public
+gracias: ¡Muchas gracias por ayudarnos a mejorar!
+progreso: si
+editable: no
+login: no
+limite: 0
+cierre:
+quiz: no
+emails_restringidos:
 
 --------------------------------------------------------------
   SECCIÓN 2: DEFINICIÓN DE PREGUNTAS
@@ -289,10 +295,10 @@ emails_restringidos:       # correos autorizados separados por coma o pipe (solo
 [PREGUNTAS]
 
 # 1. TEXTO CORTO
-Q: ¿Cuál es tu nombre completo?
+Q: ¿Cuál es tu nombre o apodo?
 tipo: texto
-obligatoria: si
-descripcion: Ingresá tu nombre y apellido.
+obligatoria: no
+descripcion: Ingresá tu nombre opcionalmente.
 
 # 2. TEXTO LARGO (ÁREA DE TEXTO)
 Q: ¿Tenés algún comentario adicional o sugerencia?
@@ -461,22 +467,34 @@ export async function executeImportAction(action) {
   }
 
   const user = currentUser ? currentUser() : null;
-  if (!user) {
-    alert('Iniciá sesión para guardar la encuesta importada en tu cuenta.');
+
+  // Si elige publicar directamente, requiere sesión activa
+  if (action === 'publish' && !user) {
+    alert('Iniciá sesión para publicar la encuesta en tu cuenta.');
     if (window.openUserLogin) window.openUserLogin();
     return;
   }
 
   closeImportActionModal();
 
-  survey.ownerId = user.uid;
-  survey._ownerId = user.uid;
-  survey.ownerName = user.displayName || user.email;
+  if (user) {
+    survey.ownerId = user.uid;
+    survey._ownerId = user.uid;
+    survey.ownerName = user.displayName || user.email;
+  }
 
   try {
     if (action === 'edit') {
       survey.status = 'draft';
-      await saveSurveyItem(survey);
+      // Si el usuario está autenticado, guardar borrador en su cuenta
+      if (user) {
+        try {
+          await saveSurveyItem(survey);
+        } catch(e) {
+          console.warn('[AutoSaveImportDraft]', e);
+        }
+      }
+      // Cargar al constructor/editor
       if (window.loadSurveyObjectToBuilder) {
         window.loadSurveyObjectToBuilder(survey);
       } else if (window.showScreen) {
@@ -499,7 +517,7 @@ export async function executeImportAction(action) {
     resetImportModal();
   } catch(err) {
     console.error('[ImportError]', err);
-    alert('Ocurrió un error al guardar la encuesta: ' + (err.message || err));
+    alert('Ocurrió un error al procesar la encuesta: ' + (err.message || err));
   }
 }
 

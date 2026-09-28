@@ -112,7 +112,18 @@ export function parseSurveyText(raw) {
   const kv        = (line) => {
     const idx = line.indexOf(':');
     if (idx < 0) return [line.trim().toLowerCase(), ''];
-    return [line.slice(0, idx).trim().toLowerCase(), line.slice(idx + 1).trim()];
+    const k = line.slice(0, idx).trim().toLowerCase();
+    let v = line.slice(idx + 1).trim();
+    // Remover comentarios inline con ' #' (ej: 'active # borrador')
+    const hashIdx = v.indexOf(' #');
+    if (hashIdx >= 0) {
+      v = v.slice(0, hashIdx).trim();
+    }
+    // Si no es un campo de color y el valor empieza con '#' (ej: cierre: # vacio)
+    if (k !== 'color' && k !== 'color_tema' && k !== 'theme' && v.startsWith('#')) {
+      v = '';
+    }
+    return [k, v];
   };
 
   while (i < lines.length) {
@@ -213,7 +224,7 @@ export function parseSurveyText(raw) {
 
       if (/^(Q|PREGUNTA)\s*:/i.test(line) || /^---+$/.test(line)) {
         push();
-        currentQ = { id: uid(), type: 'text', text: '', required: false, condition: null };
+        currentQ = { id: uid(), type: 'text', text: '', required: false, condition: null, options: [] };
         const text = line.replace(/^(Q|PREGUNTA)\s*:/i, '').trim();
         if (text) currentQ.text = sanitizeStr(text);
         continue;
@@ -429,12 +440,25 @@ function mapType(raw, errors, lineNum) {
     'lista desplegable': 'dropdown',
     'menu':        'dropdown',
     'menú':        'dropdown',
-    'si_no':       'yes_no',
-    'sí/no':       'yes_no',
+    'opcion':      'single',
+    'opción':      'single',
+    'opciones':    'single',
+    'seleccion unica': 'single',
+    'selección única': 'single',
+    'seleccion simple': 'single',
+    'selección simple': 'single',
+    'una sola opcion': 'single',
+    'una sola opción': 'single',
+    'opcion multiple': 'multi',
+    'opción múltiple': 'multi',
+    'multiple choice': 'multi',
+    'varias opciones': 'multi',
+    'si o no':     'yes_no',
+    'sí o no':     'yes_no',
     'si/no':       'yes_no',
-    'booleano':    'yes_no',
-    'quiz':        'quiz',
-    'test':        'quiz',
+    'sí/no':       'yes_no',
+    'verdadero/falso': 'yes_no',
+    'v/f':         'yes_no',
     // English fallback
     'text':          'text',
     'textarea':      'textarea',
@@ -507,6 +531,7 @@ export function serializeSurvey(survey) {
   lines.push(`titulo: ${survey.title || 'Sin título'}`);
   if (survey.description) lines.push(`descripcion: ${survey.description}`);
   lines.push(`estado: ${survey.status || 'draft'}`);
+  lines.push(`visibilidad: ${survey.visibility || 'public'}`);
   lines.push(`gracias: ${survey.thanks || '¡Gracias!'}`);
   lines.push(`progreso: ${bool(survey.showProgress)}`);
   lines.push(`editable: ${bool(survey.allowEdit)}`);

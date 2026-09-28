@@ -43,23 +43,19 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
   if (initialCategory) _activeCategoryFilter = initialCategory;
 
   container.innerHTML = `
-    <nav style="background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0.75rem 1.5rem">
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <div class="nav-logo" onclick="showScreen('home-screen')" style="cursor:pointer">
-          <i class="ti ti-clipboard-list"></i> OPPROS
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;margin-left:8px">
-          <i class="ti ti-search" style="color:var(--primary);font-size:1.3rem"></i>
-          <span style="font-weight:700;font-size:1.1rem;color:var(--text)">${t('search.title')}</span>
-        </div>
-        <div class="nav-spacer"></div>
-        <button class="nav-btn" onclick="appBack('#home')">
-          <i class="ti ti-home"></i> <span class="nav-txt">${t('nav.home')}</span>
-        </button>
-        <button class="nav-btn primary" onclick="requireLoginThenCreate()">
-          <i class="ti ti-plus"></i> <span class="nav-txt">${t('nav.createSurvey')}</span>
-        </button>
+    <nav>
+      <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+          <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em;color:var(--text)">OPPROS</span>
       </div>
+      <button class="nav-btn" onclick="appBack('#home')" title="Volver"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
+      <div class="nav-spacer"></div>
+      <button class="nav-btn primary" onclick="requireLoginThenCreate()">
+        <i class="ti ti-plus"></i><span class="nav-txt"> ${t('nav.createSurvey')}</span>
+      </button>
     </nav>
 
     <div style="max-width:1200px;margin:0 auto;padding:1.5rem 1rem 4rem">

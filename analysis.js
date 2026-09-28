@@ -150,23 +150,22 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
     const safeDesc = escapeHtml(s.description || '');
 
     container.innerHTML = `
-    <nav style="background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0.75rem 1.5rem">
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <button class="nav-btn" onclick="appBack('#profile')" title="${t('actions.back')}">
-          <i class="ti ti-arrow-left"></i> <span class="nav-txt">${t('actions.back')}</span>
-        </button>
-        <div style="display:flex;align-items:center;gap:8px">
-          <i class="ti ti-chart-bar" style="color:var(--primary);font-size:1.4rem"></i>
-          <span style="font-weight:700;font-size:1.1rem;color:var(--text)">${t('analysis.title')}</span>
-        </div>
-        <div class="nav-spacer"></div>
-        <button class="nav-btn" onclick="openShareModal('${s.id}', '${s._ownerId||''}', '${safeTitle.replace(/'/g, "\\'")}')" title="${t('actions.share')}">
-          <i class="ti ti-share"></i><span class="nav-txt"> ${t('actions.share')}</span>
-        </button>
-        <button class="nav-btn primary" onclick="openExportModal()" title="${t('analysis.exportData') || 'Exportar Datos'}">
-          <i class="ti ti-download"></i><span class="nav-txt"> ${t('analysis.exportData') || 'Exportar Datos'}</span>
-        </button>
+    <nav>
+      <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+          <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em;color:var(--text)">OPPROS</span>
       </div>
+      <button class="nav-btn" onclick="appBack('#profile')" title="${t('actions.back')}"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
+      <div class="nav-spacer"></div>
+      <button class="nav-btn nav-mobile-hide" onclick="openShareModal('${s.id}', '${s._ownerId||''}', '${safeTitle.replace(/'/g, "\\'")}')" title="${t('actions.share')}">
+        <i class="ti ti-share"></i><span class="nav-txt"> ${t('actions.share')}</span>
+      </button>
+      <button class="nav-btn primary" onclick="openExportModal()" title="${t('analysis.exportData') || 'Exportar'}">
+        <i class="ti ti-download"></i><span class="nav-txt"> ${t('analysis.exportData') || 'Exportar'}</span>
+      </button>
     </nav>
 
     <div style="max-width:1100px;margin:0 auto;padding:1.5rem 1rem 4rem">

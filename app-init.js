@@ -72,14 +72,14 @@ export function closeAnyOpenModal() {
 
   // 1. Modal de exportación
   const exportModal = document.getElementById('export-modal-overlay');
-  if (exportModal && exportModal.style.display !== 'none') {
+  if (exportModal && exportModal.offsetParent !== null) {
     exportModal.remove();
     closed = true;
   }
 
   // 2. Modal de compartir
   const shareModal = document.getElementById('share-survey-modal');
-  if (shareModal && (shareModal.classList.contains('open') || shareModal.style.display === 'flex' || shareModal.style.display === 'block')) {
+  if (shareModal && (shareModal.classList.contains('open') || shareModal.offsetParent !== null)) {
     if (window.closeShareModal) window.closeShareModal();
     else { shareModal.classList.remove('open'); shareModal.style.display = 'none'; }
     closed = true;
@@ -87,7 +87,7 @@ export function closeAnyOpenModal() {
 
   // 3. Modal de login de usuario
   const loginModal = document.getElementById('user-login-modal');
-  if (loginModal && (loginModal.classList.contains('open') || loginModal.style.display === 'flex' || loginModal.style.display === 'block')) {
+  if (loginModal && (loginModal.classList.contains('open') || loginModal.offsetParent !== null)) {
     if (window.closeUserLogin) window.closeUserLogin();
     else { loginModal.classList.remove('open'); loginModal.style.display = 'none'; }
     closed = true;
@@ -95,45 +95,47 @@ export function closeAnyOpenModal() {
 
   // 4. Modal de guía ESDL
   const guideModal = document.getElementById('guide-modal') || document.getElementById('esdl-guide-modal');
-  if (guideModal && (guideModal.classList.contains('open') || guideModal.style.display === 'flex' || guideModal.style.display === 'block')) {
+  if (guideModal && (guideModal.classList.contains('open') || guideModal.offsetParent !== null)) {
     if (window.closeGuideModal) window.closeGuideModal();
     else { guideModal.classList.remove('open'); guideModal.style.display = 'none'; }
     closed = true;
   }
 
-  // 5. Modal de importación (solo si está realmente abierto con clase .open)
+  // 5. Modal de importación
   const importModal = document.getElementById('import-modal');
-  if (importModal && (importModal.classList.contains('open') || importModal.style.display === 'flex' || importModal.style.display === 'block')) {
+  if (importModal && (importModal.classList.contains('open') || importModal.offsetParent !== null)) {
     if (window.closeImportModal) window.closeImportModal();
     else { importModal.classList.remove('open'); importModal.style.display = 'none'; }
     closed = true;
   }
 
-  // 6. Modal de análisis de perfil
+  // 6. Modal de importación en perfil
+  const importModalProfile = document.getElementById('import-modal-profile');
+  if (importModalProfile && importModalProfile.offsetParent !== null) {
+    if (window.closeImportModalProfile) window.closeImportModalProfile();
+    else { importModalProfile.style.display = 'none'; }
+    closed = true;
+  }
+
+  // 7. Modal de análisis de perfil
   const profileModal = document.getElementById('profile-analysis-modal');
-  if (profileModal && profileModal.style.display !== 'none') {
+  if (profileModal && profileModal.offsetParent !== null) {
     profileModal.remove();
     closed = true;
   }
 
-  // 7. Modal de acciones de importación
+  // 8. Modal de acciones de importación
   const actionModal = document.getElementById('import-action-modal');
-  if (actionModal && actionModal.classList.contains('open')) {
+  if (actionModal && (actionModal.classList.contains('open') || actionModal.offsetParent !== null)) {
     actionModal.classList.remove('open');
+    actionModal.style.display = 'none';
     closed = true;
   }
 
-  // 8. Overlay de paneles mobile en builder
+  // 9. Overlay de paneles mobile en builder
   const panelOverlay = document.getElementById('panel-overlay');
-  if (panelOverlay && panelOverlay.style.display !== 'none' && panelOverlay.style.display !== '') {
+  if (panelOverlay && panelOverlay.offsetParent !== null) {
     panelOverlay.click();
-    closed = true;
-  }
-
-  // 9. Cualquier otro overlay abierto
-  const anyOpenOverlay = document.querySelector('.import-modal-overlay.open');
-  if (anyOpenOverlay) {
-    anyOpenOverlay.classList.remove('open');
     closed = true;
   }
 
@@ -150,6 +152,10 @@ export function pushModalHistory(modalName = 'modal') {
 }
 window.pushModalHistory = pushModalHistory;
 
+// Pila de navegación interna de la aplicación (evita salir de la web al presionar "Volver")
+window._appHistory = [];
+let _lastTrackedHash = location.hash || '#home';
+
 export function navigateToHash(hash) {
   const target = hash.startsWith('#') ? hash : `#${hash}`;
   if (location.hash === target) {
@@ -161,25 +167,33 @@ export function navigateToHash(hash) {
 window.navigateToHash = navigateToHash;
 
 export function appBack(fallbackHash = '#home') {
-  // Si hay un modal abierto, cerrarlo primero
+  // 1. Si hay un modal abierto, cerrarlo primero y permanecer en la pantalla actual
   if (closeAnyOpenModal()) return;
 
-  const currentHash = location.hash;
+  const currentHash = location.hash || '#home';
+  const isAtHome = !currentHash || currentHash === '#' || currentHash === '#home' || currentHash === '#/';
 
-  // Si hay historial en la sesión del navegador, volver atrás
-  if (window.history.length > 1) {
-    window.history.back();
-
-    // Fallback de seguridad: si tras 140ms el hash no cambió (ej: entrada duplicada o primera página de pestaña), forzar navegación
-    setTimeout(() => {
-      if (location.hash === currentHash) {
-        navigateToHash(fallbackHash);
-      }
-    }, 140);
-  } else {
-    // Si no hay historial previo, ir de forma segura al fallback
-    navigateToHash(fallbackHash);
+  // Si ya estamos en el home y el destino es home, asegurar que home esté activo
+  if (isAtHome && (fallbackHash === '#home' || fallbackHash === '#')) {
+    const home = document.getElementById('home-screen');
+    if (home && !home.classList.contains('active')) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      home.classList.add('active');
+    }
+    return;
   }
+
+  // 2. Si tenemos historial interno registrado dentro de la SPA
+  while (window._appHistory.length > 0) {
+    const prev = window._appHistory.pop();
+    if (prev && prev !== currentHash) {
+      navigateToHash(prev);
+      return;
+    }
+  }
+
+  // 3. Si no hay historial interno previo (ej: entró por deep-link directo o recargó), ir al fallback seguro
+  navigateToHash(fallbackHash);
 }
 window.appBack = appBack;
 window._appBack = appBack;
@@ -192,6 +206,16 @@ function handleHash() {
 
   const rawHash = location.hash || '';
   const hash = rawHash.replace(/^#\/?/, ''); // quitar # o #/ inicial
+
+  // Registrar en el historial interno si navegamos a una pantalla diferente
+  const currentNormalized = location.hash || '#home';
+  if (_lastTrackedHash && _lastTrackedHash !== currentNormalized) {
+    if (window._appHistory.length === 0 || window._appHistory[window._appHistory.length - 1] !== _lastTrackedHash) {
+      window._appHistory.push(_lastTrackedHash);
+      if (window._appHistory.length > 25) window._appHistory.shift();
+    }
+  }
+  _lastTrackedHash = currentNormalized;
 
   try {
     if (!hash || hash === 'home') {

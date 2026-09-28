@@ -875,6 +875,9 @@ nav {
 .nav-btn .nav-txt { display: inline; }
 /* Los toggles de panel builder solo se ven en mobile */
 .builder-panel-toggle { display: none; }
+/* Clase para ocultar botones no críticos en mobile */
+.nav-mobile-hide { display: flex; }
+
 
 @media (max-width: 768px) {
   nav {
@@ -885,8 +888,12 @@ nav {
     padding-top: 6px;
     padding-bottom: 6px;
     flex-wrap: nowrap;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE */
   }
+  nav::-webkit-scrollbar { display: none; }
   .nav-logo { font-size: 14px; flex-shrink: 0; }
   .nav-logo i { font-size: 17px; }
   .nav-spacer { flex: 1; min-width: 0; }
@@ -912,14 +919,37 @@ nav {
   /* Toggles de paneles: visibles en mobile */
   .builder-panel-toggle { display: flex; }
   .builder-panel-toggle.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+  /* Botones opcionales: ocultos en mobile */
+  .nav-mobile-hide { display: none !important; }
 }
 
-@media (max-width: 400px) {
-  nav { gap: 2px; padding: 5px 0.5rem; }
-  .nav-btn { padding: 6px 6px; min-width: 30px; }
-  .nav-btn i { font-size: 15px !important; }
-  .nav-logo { font-size: 13px; }
+@media (max-width: 480px) {
+  nav {
+    padding: 0 0.5rem;
+    gap: 3px;
+    min-height: 50px;
+  }
+  .nav-btn {
+    padding: 6px 7px;
+    min-width: 32px;
+  }
+  .nav-btn i { font-size: 16px !important; }
+  .nav-logo { font-size: 13px; gap: 5px; }
+  .nav-logo svg { width: 22px !important; height: 22px !important; }
+  #lang-selector {
+    padding: 2px 4px !important;
+    font-size: 11px !important;
+    height: 30px !important;
+  }
 }
+
+@media (max-width: 360px) {
+  nav { gap: 2px; padding: 4px 0.35rem; }
+  .nav-btn { padding: 5px 5px; min-width: 28px; }
+  .nav-btn i { font-size: 14px !important; }
+  .nav-logo span { display: none; } /* En pantallas ultra pequeñas (<360px) solo mostrar isotipo para que entren los botones */
+}
+
 
 /* ── BUILDER LAYOUT ── */
 
