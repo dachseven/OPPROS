@@ -537,6 +537,8 @@
   const extUser = urlParams.get('ext_user') || urlParams.get('user') || '';
   const extEmail = urlParams.get('ext_email') || urlParams.get('email') || '';
   const extId = urlParams.get('ext_id') || urlParams.get('id_user') || null;
+  const srcParam = urlParams.get('src') || urlParams.get('utm_source') || '';
+  const parentUrlParam = urlParams.get('parent_url') || '';
 
   // Apply visual settings
   if (customColor) {
@@ -1069,18 +1071,41 @@
       }
     }
 
+    const platform = isPopup ? 'popup' : 'embed';
+    let channel = srcParam;
+    if (!channel) {
+      if (parentUrlParam) {
+        try {
+          channel = new URL(parentUrlParam).hostname.replace(/^www\./, '');
+        } catch(e) {
+          channel = platform;
+        }
+      } else if (document.referrer) {
+        try {
+          channel = new URL(document.referrer).hostname.replace(/^www\./, '');
+        } catch(e) {
+          channel = platform;
+        }
+      } else {
+        channel = platform;
+      }
+    }
+
     const responsePayload = {
       id: responseId,
       surveyId: surveyData.id,
       timestamp: Date.now(),
       durationSeconds: duration,
-      userName: extUser || 'Anónimo (Embed)',
+      userName: extUser || (isPopup ? 'Anónimo (Pop-up)' : 'Anónimo (Embed)'),
       userEmail: extEmail || '',
       userId: extId || null,
       surveyTitle: surveyData.title || '',
       answers: filteredAnswers,
-      origin: isPopup ? 'popup' : 'embed',
-      source: isPopup ? 'popup' : 'embed'
+      platform: platform,
+      channel: channel,
+      origin: platform,
+      source: channel,
+      referrer: parentUrlParam || document.referrer || null
     };
 
     try {

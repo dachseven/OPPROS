@@ -1,220 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Página no encontrada | OPPROS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'><rect x='2.5' y='2.5' width='19' height='19' rx='6.5' fill='%23C86A08' fill-opacity='0.18' stroke='%23C86A08' stroke-width='2'/><path d='M7.5 12L10.5 15L16.5 8.5' stroke='%23C86A08' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  
+  <style>
+    :root {
+      --primary: #C86A08;
+      --primary-hover: #A05206;
+      --primary-light: rgba(200, 106, 8, 0.08);
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --border: #E7E5E4;
+      --text: #1C1917;
+      --text-muted: #78716C;
+      --radius: 16px;
+    }
 
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Inter', sans-serif; }
-  .wrap {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem 2rem;
-    background: #F8F9FC;
-    text-align: center;
-  }
-  .logo {
-    font-size: 15px;
-    font-weight: 700;
-    color: #4F46E5;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 3rem;
-    letter-spacing: -0.01em;
-  }
-  .big-number {
-    font-size: clamp(6rem, 20vw, 9rem);
-    font-weight: 700;
-    color: #4F46E5;
-    line-height: 1;
-    letter-spacing: -0.05em;
-    position: relative;
-    display: inline-block;
-  }
-  .big-number::after {
-    content: '';
-    display: block;
-    height: 5px;
-    background: #4F46E5;
-    border-radius: 3px;
-    margin-top: 0.5rem;
-    opacity: 0.15;
-  }
-  .survey-card {
-    background: white;
-    border: 1.5px solid #E2E8F0;
-    border-radius: 16px;
-    padding: 1.5rem 2rem;
-    margin: 2rem auto;
-    max-width: 380px;
-    width: 100%;
-    text-align: left;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  }
-  .card-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: #0F172A;
-    margin-bottom: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .question {
-    font-size: 13px;
-    color: #475569;
-    margin-bottom: 0.75rem;
-    font-weight: 500;
-  }
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 1.25rem;
-  }
-  .opt {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border: 1.5px solid #E2E8F0;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 12px;
-    color: #475569;
-    transition: all 0.15s;
-    background: white;
-    width: 100%;
-    text-align: left;
-    font-family: inherit;
-  }
-  .opt:hover { border-color: #4F46E5; background: #EEF2FF; color: #4F46E5; }
-  .opt.selected { border-color: #4F46E5; background: #EEF2FF; color: #4F46E5; }
-  .opt .dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 1.5px solid currentColor;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .opt.selected .dot::after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #4F46E5;
-  }
-  .submit {
-    width: 100%;
-    padding: 10px;
-    background: #4F46E5;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.15s;
-  }
-  .submit:hover { background: #3730A3; }
-  .headline {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #0F172A;
-    margin-bottom: 0.5rem;
-  }
-  .sub {
-    font-size: 13px;
-    color: #94A3B8;
-    max-width: 320px;
-    line-height: 1.6;
-  }
-  .back-btn {
-    margin-top: 1.5rem;
-    padding: 9px 22px;
-    border-radius: 10px;
-    border: 1.5px solid #E2E8F0;
-    background: white;
-    color: #475569;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    font-family: inherit;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.15s;
-  }
-  .back-btn:hover { border-color: #4F46E5; color: #4F46E5; background: #EEF2FF; }
-  .badge-sent {
-    display: none;
-    align-items: center;
-    gap: 6px;
-    background: #D1FAE5;
-    color: #065F46;
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 12px;
-    font-weight: 600;
-    margin-top: 1rem;
-  }
-</style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-<div class="wrap">
-  <div class="logo" style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--text, #1C1917)">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
-      <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="#C86A08" fill-opacity="0.18" stroke="#C86A08" stroke-width="2"/>
-      <path d="M7.5 12L10.5 15L16.5 8.5" stroke="#C86A08" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span>OPPROS</span>
+    body {
+      background: radial-gradient(circle at 50% 10%, rgba(200, 106, 8, 0.06) 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.25rem;
+      text-align: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.75rem;
+      transition: transform 0.15s ease;
+    }
+
+    .logo:hover {
+      transform: scale(1.03);
+    }
+
+    .badge-404 {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      background: var(--primary-light);
+      border: 1px solid rgba(200, 106, 8, 0.2);
+      border-radius: 9999px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    .big-number {
+      font-size: clamp(4.5rem, 15vw, 6.5rem);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+      letter-spacing: -0.06em;
+      margin-bottom: 0.5rem;
+    }
+
+    .headline {
+      font-size: clamp(1.2rem, 4vw, 1.45rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.025em;
+      margin-bottom: 0.6rem;
+      line-height: 1.3;
+    }
+
+    .sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 440px;
+      line-height: 1.55;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Tarjeta moderna del iframe embebido */
+    .embed-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+      padding: 1.25rem 1rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .embed-card:hover {
+      border-color: rgba(200, 106, 8, 0.35);
+      box-shadow: 0 8px 30px -4px rgba(200, 106, 8, 0.08);
+    }
+
+    .embed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 0.5rem 0.85rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .embed-header span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--primary);
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      transition: height 0.2s ease;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: all 0.15s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-hover);
+      color: #FFFFFF;
+      border-color: var(--primary-hover);
+    }
+
+    /* Animación sutil de entrada */
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container fade-in">
+    <!-- LOGO OFICIAL -->
+    <a href="/" class="logo" title="Ir al inicio de OPPROS">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="#C86A08" fill-opacity="0.18" stroke="#C86A08" stroke-width="2"/>
+        <path d="M7.5 12L10.5 15L16.5 8.5" stroke="#C86A08" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>OPPROS</span>
+    </a>
+
+    <!-- NÚMERO Y BADGE -->
+    <div class="badge-404">
+      <i class="ti ti-compass"></i> Error 404
+    </div>
+    <div class="big-number">404</div>
+
+    <h1 class="headline">Nos encontramos con un 404 😅 ¿Nos contás qué pasó?</h1>
+    <p class="sub">Esta página no existe o fue movida. Tus respuestas nos ayudan a entender por qué llegaste acá y a seguir mejorando.</p>
+
+    <!-- TARJETA CON EL EMBEBIDO REAL DE OPPROS -->
+    <div class="embed-card">
+      <div class="embed-header">
+        <span><i class="ti ti-brand-hipchat"></i> Encuesta rápida</span>
+        <span>1 minuto • Anónimo</span>
+      </div>
+
+      <iframe
+        id="oppros-embed-frame"
+        src="https://oppros.web.app/embed.html?id=mult3o8w73mf&owner=eAtIp01TGTSA41NmVzCVMWdK1z52&transparent=true"
+        width="100%"
+        height="260"
+        frameborder="0"
+        style="border-radius:12px;overflow:hidden;border:none;"
+        allowtransparency="true"
+        loading="lazy"
+        title="Encuesta 404 OPPROS">
+      </iframe>
+    </div>
+
+    <!-- BOTONES DE NAVEGACIÓN -->
+    <div class="actions">
+      <a href="/" class="back-btn primary-btn">
+        <i class="ti ti-home" style="font-size:16px"></i> Volver al inicio
+      </a>
+      <button onclick="window.history.back()" class="back-btn" type="button">
+        <i class="ti ti-arrow-left" style="font-size:16px"></i> Página anterior
+      </button>
+    </div>
   </div>
 
-  <div class="big-number">404</div>
+  <script>
+    // Auto-ajuste de altura dinámico mediante postMessage enviado por el embebido de OPPROS
+    window.addEventListener('message', function(event) {
+      if (!event.data) return;
+      var frame = document.getElementById('oppros-embed-frame');
+      if (!frame) return;
 
-  <div class="headline" style="margin-top:1.5rem">Esta página no existe</div>
-  <p class="sub">Pero ya que estás acá, ¿nos ayudás con una encuesta rápida?</p>
+      if (event.data.type === 'oppros:resize' && event.data.height) {
+        frame.style.height = (event.data.height + 10) + 'px';
+      }
+      if (event.data.type === 'oppros:survey_submitted') {
+        frame.style.height = '180px';
+      }
+    });
+  </script>
 
-  <div class="survey-card">
-    <div class="card-title">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
-      Encuesta de 1 pregunta
-    </div>
-    <div class="question">¿Cómo llegaste hasta acá?</div>
-    <div class="options" id="opts">
-      <button class="opt" onclick="pick(this)"><span class="dot"></span>Escribí mal la URL</button>
-      <button class="opt" onclick="pick(this)"><span class="dot"></span>Un link roto me trajo</button>
-      <button class="opt" onclick="pick(this)"><span class="dot"></span>Estaba explorando</button>
-      <button class="opt" onclick="pick(this)"><span class="dot"></span>No tengo idea</button>
-    </div>
-    <button class="submit" id="send-btn" onclick="sendIt()">Enviar respuesta →</button>
-    <div class="badge-sent" id="thanks">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
-      ¡Gracias! Ahora sí, volvé al inicio.
-    </div>
-  </div>
-
-  <a href="/" class="back-btn">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
-    Volver al inicio
-  </a>
-</div>
-
-<script>
-  function pick(el) {
-    document.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
-    el.classList.add('selected');
-  }
-  function sendIt() {
-    const sel = document.querySelector('.opt.selected');
-    if (!sel) { document.querySelector('.opt').style.borderColor = '#EF4444'; setTimeout(() => document.querySelector('.opt').style.borderColor = '', 1000); return; }
-    document.getElementById('send-btn').style.display = 'none';
-    document.getElementById('opts').style.opacity = '0.4';
-    document.getElementById('opts').style.pointerEvents = 'none';
-    const t = document.getElementById('thanks');
-    t.style.display = 'flex';
-  }
-</script>
+</body>
+</html>

@@ -151,7 +151,7 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
 
     container.innerHTML = `
     <nav>
-      <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+      <div class="nav-logo" onclick="goToHome()" style="cursor:pointer;display:flex;align-items:center;gap:8px">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
           <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
           <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -419,6 +419,220 @@ function getNPSWidgetHTML(survey, responses) {
 }
 
 // ============================================================
+// ORIGIN & ACQUISITION CHANNELS HELPERS
+// ============================================================
+function getOriginDetails(r) {
+  const platform = r.platform || (r.origin === 'popup' || r.origin === 'embed' ? r.origin : 'app');
+  let channel = r.channel || r.source || (r.origin === 'popup' ? 'popup' : r.origin === 'embed' ? 'embed' : 'direct');
+
+  if (channel === 'fb') channel = 'facebook';
+  if (channel === 'twitter') channel = 'x';
+  if (channel === 'link' || !channel) channel = 'direct';
+
+  let platformLabel = 'App Web';
+  let platformIcon = 'ti ti-device-laptop';
+  let platformColor = '#6366F1';
+
+  if (platform === 'embed') {
+    platformLabel = 'Embebido (iFrame)';
+    platformIcon = 'ti ti-code';
+    platformColor = '#0284C7';
+  } else if (platform === 'popup') {
+    platformLabel = 'Pop-up / Widget';
+    platformIcon = 'ti ti-app-window';
+    platformColor = '#8B5CF6';
+  }
+
+  let channelLabel = 'Enlace directo';
+  let channelIcon = 'ti ti-link';
+  let channelColor = '#64748B';
+
+  if (channel === 'qr') {
+    channelLabel = 'Código QR';
+    channelIcon = 'ti ti-qrcode';
+    channelColor = '#059669';
+  } else if (channel === 'whatsapp') {
+    channelLabel = 'WhatsApp';
+    channelIcon = 'ti ti-brand-whatsapp';
+    channelColor = '#16A34A';
+  } else if (channel === 'x') {
+    channelLabel = 'X / Twitter';
+    channelIcon = 'ti ti-brand-x';
+    channelColor = '#0F172A';
+  } else if (channel === 'linkedin') {
+    channelLabel = 'LinkedIn';
+    channelIcon = 'ti ti-brand-linkedin';
+    channelColor = '#0284C7';
+  } else if (channel === 'facebook') {
+    channelLabel = 'Facebook';
+    channelIcon = 'ti ti-brand-facebook';
+    channelColor = '#2563EB';
+  } else if (channel === 'instagram') {
+    channelLabel = 'Instagram';
+    channelIcon = 'ti ti-brand-instagram';
+    channelColor = '#D946EF';
+  } else if (channel === 'widget') {
+    channelLabel = 'Widget';
+    channelIcon = 'ti ti-app-window';
+    channelColor = '#7C3AED';
+  } else if (channel === 'embed' || channel === 'popup') {
+    channelLabel = 'Embebido';
+    channelIcon = 'ti ti-code';
+    channelColor = '#0284C7';
+  } else if (channel !== 'direct') {
+    channelLabel = channel;
+    channelIcon = 'ti ti-world';
+    channelColor = '#475569';
+  }
+
+  return {
+    platform,
+    platformLabel,
+    platformIcon,
+    platformColor,
+    channel,
+    channelLabel,
+    channelIcon,
+    channelColor,
+    referrer: r.referrer || null
+  };
+}
+
+function renderOriginBadges(r) {
+  const o = getOriginDetails(r);
+  return `
+    <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:${o.platformColor}15;color:${o.platformColor};border:1px solid ${o.platformColor}30" title="Plataforma: ${o.platformLabel}">
+        <i class="${o.platformIcon}"></i> ${o.platformLabel}
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:${o.channelColor}15;color:${o.channelColor};border:1px solid ${o.channelColor}30" title="Canal: ${o.channelLabel}${o.referrer ? ' (' + escapeHtml(o.referrer) + ')' : ''}">
+        <i class="${o.channelIcon}"></i> ${o.channelLabel}
+      </span>
+    </div>
+  `;
+}
+
+function getOriginsAndPlatformsHTML(responses) {
+  if (!responses || !responses.length) return '';
+
+  const total = responses.length;
+  let appCount = 0, embedCount = 0, popupCount = 0;
+  const channelCounts = {};
+
+  responses.forEach(r => {
+    const o = getOriginDetails(r);
+    if (o.platform === 'embed') embedCount++;
+    else if (o.platform === 'popup') popupCount++;
+    else appCount++;
+
+    const chKey = o.channel;
+    if (!channelCounts[chKey]) {
+      channelCounts[chKey] = {
+        label: o.channelLabel,
+        icon: o.channelIcon,
+        color: o.channelColor,
+        count: 0
+      };
+    }
+    channelCounts[chKey].count++;
+  });
+
+  const pApp = Math.round((appCount / total) * 100);
+  const pEmb = Math.round((embedCount / total) * 100);
+  const pPop = Math.round((popupCount / total) * 100);
+
+  const sortedChannels = Object.values(channelCounts).sort((a, b) => b.count - a.count);
+
+  return `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.03)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
+        <div>
+          <span style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.05em">Adquisición y Canales</span>
+          <h3 style="font-size:1.2rem;font-weight:700;margin:2px 0 0;color:var(--text);display:flex;align-items:center;gap:8px">
+            <i class="ti ti-route" style="color:var(--primary)"></i> Origen de las Respuestas
+          </h3>
+        </div>
+        <span class="badge" style="background:var(--surface2);color:var(--text2);border:1px solid var(--border);font-size:12px">
+          ${total} ${total === 1 ? 'respuesta' : 'respuestas'}
+        </span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1.5rem">
+        <!-- PLATAFORMAS -->
+        <div style="background:var(--surface2);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px">
+            <i class="ti ti-devices" style="color:var(--primary)"></i> Plataforma de Respuesta
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <!-- App Web -->
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--text);font-weight:600;display:flex;align-items:center;gap:6px">
+                  <i class="ti ti-device-laptop" style="color:#6366F1"></i> App Web (Directa)
+                </span>
+                <span style="color:var(--text2);font-weight:700">${appCount} <span style="font-weight:400;color:var(--text3)">(${pApp}%)</span></span>
+              </div>
+              <div style="width:100%;height:6px;background:var(--border);border-radius:99px;overflow:hidden">
+                <div style="width:${pApp}%;height:100%;background:#6366F1;border-radius:99px"></div>
+              </div>
+            </div>
+
+            <!-- Embebido iFrame -->
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--text);font-weight:600;display:flex;align-items:center;gap:6px">
+                  <i class="ti ti-code" style="color:#0284C7"></i> Embebido (iFrame)
+                </span>
+                <span style="color:var(--text2);font-weight:700">${embedCount} <span style="font-weight:400;color:var(--text3)">(${pEmb}%)</span></span>
+              </div>
+              <div style="width:100%;height:6px;background:var(--border);border-radius:99px;overflow:hidden">
+                <div style="width:${pEmb}%;height:100%;background:#0284C7;border-radius:99px"></div>
+              </div>
+            </div>
+
+            <!-- Pop-up Modal / Widget -->
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                <span style="color:var(--text);font-weight:600;display:flex;align-items:center;gap:6px">
+                  <i class="ti ti-app-window" style="color:#8B5CF6"></i> Pop-up / Widget Flotante
+                </span>
+                <span style="color:var(--text2);font-weight:700">${popupCount} <span style="font-weight:400;color:var(--text3)">(${pPop}%)</span></span>
+              </div>
+              <div style="width:100%;height:6px;background:var(--border);border-radius:99px;overflow:hidden">
+                <div style="width:${pPop}%;height:100%;background:#8B5CF6;border-radius:99px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CANALES DE LLEGADA -->
+        <div style="background:var(--surface2);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
+          <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px">
+            <i class="ti ti-click" style="color:var(--primary)"></i> Canal de Llegada (Cómo accedieron)
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;max-height:160px;overflow-y:auto;padding-right:4px">
+            ${sortedChannels.map(ch => {
+              const pct = Math.round((ch.count / total) * 100);
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px">
+                  <span style="font-size:12px;color:var(--text);font-weight:600;display:inline-flex;align-items:center;gap:6px">
+                    <i class="${ch.icon}" style="color:${ch.color};font-size:14px"></i> ${escapeHtml(ch.label)}
+                  </span>
+                  <div style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="font-size:11px;font-weight:700;color:var(--text2)">${ch.count} resp.</span>
+                    <span style="font-size:11px;background:var(--surface2);padding:1px 6px;border-radius:6px;color:var(--text3);font-weight:600">${pct}%</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
 // RENDER CHARTS HTML
 // ============================================================
 function renderQuestionsChartsHTML(survey, responses) {
@@ -433,6 +647,7 @@ function renderQuestionsChartsHTML(survey, responses) {
   }
 
   const questions = survey.questions || [];
+  const originsHTML = getOriginsAndPlatformsHTML(responses);
   const peakHoursHTML = getPeakHoursHTML(responses);
   const npsWidgetHTML = getNPSWidgetHTML(survey, responses);
 
@@ -461,7 +676,7 @@ function renderQuestionsChartsHTML(survey, responses) {
     `;
   }).join('');
 
-  return peakHoursHTML + npsWidgetHTML + questionsHTML;
+  return originsHTML + peakHoursHTML + npsWidgetHTML + questionsHTML;
 }
 
 function getQuestionAnalysisContentHTML(q, i, responses) {

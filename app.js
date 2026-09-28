@@ -486,19 +486,16 @@ export async function executeImportAction(action) {
   try {
     if (action === 'edit') {
       survey.status = 'draft';
-      // Si el usuario está autenticado, guardar borrador en su cuenta
-      if (user) {
-        try {
-          await saveSurveyItem(survey);
-        } catch(e) {
-          console.warn('[AutoSaveImportDraft]', e);
-        }
-      }
-      // Cargar al constructor/editor
-      if (window.loadSurveyObjectToBuilder) {
+      // 1. Cargar INMEDIATAMENTE al constructor/editor borrando cualquier encuesta previa
+      if (typeof window.loadSurveyObjectToBuilder === 'function') {
         window.loadSurveyObjectToBuilder(survey);
-      } else if (window.showScreen) {
-        window.showScreen('builder-screen');
+      } else {
+        const m = await import('./builder.js');
+        m.loadSurveyObjectToBuilder(survey);
+      }
+      // 2. Si el usuario está autenticado, intentar guardar borrador en background
+      if (user) {
+        saveSurveyItem(survey).catch(e => console.warn('[AutoSaveImportDraft]', e));
       }
     } else if (action === 'publish') {
       survey.status = 'active';

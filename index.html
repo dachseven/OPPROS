@@ -70,7 +70,7 @@
 <!-- HOME SCREEN -->
 <div id="home-screen" class="screen active">
   <nav>
-    <div class="nav-logo" onclick="showScreen('home-screen'); if(!document.getElementById('public-feed-grid')) renderHomeScreen();" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+    <div class="nav-logo" onclick="goToHome()" style="cursor:pointer;display:flex;align-items:center;gap:8px">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
         <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
         <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -146,7 +146,7 @@
 <!-- BUILDER SCREEN -->
 <div id="builder-screen" class="screen">
   <nav>
-    <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+    <div class="nav-logo" onclick="goToHome()" style="cursor:pointer;display:flex;align-items:center;gap:8px">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
         <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
         <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -423,7 +423,7 @@
 <!-- TAKE SURVEY SCREEN -->
 <div id="take-screen" class="screen">
   <nav>
-    <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+    <div class="nav-logo" onclick="goToHome()" style="cursor:pointer;display:flex;align-items:center;gap:8px">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
         <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
         <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -463,7 +463,7 @@
 <!-- ADMIN SCREEN -->
 <div id="admin-screen" class="screen">
   <nav>
-    <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+    <div class="nav-logo" onclick="goToHome()" style="cursor:pointer;display:flex;align-items:center;gap:8px">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
         <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
         <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1348,6 +1348,8 @@ function appBack(fallbackHash) {
   }
 }
 window.appBack = appBack;
+function goToHome() { if (typeof window.goToHome === 'function') window.goToHome(); else { location.hash = '#home'; if (window.showScreen) showScreen('home-screen'); } }
+window.goToHome = goToHome;
 
 function newSurvey()              { window._newSurvey             && window._newSurvey(); }
 function doLogin()                { window._doLogin               && window._doLogin(); }
@@ -1476,7 +1478,11 @@ function updateEmbedSnippet() {
   if (theme && theme !== 'light') embedUrl += '&theme=' + theme;
   if (isTransparent) embedUrl += '&transparent=true';
   if (isHideTitle) embedUrl += '&hide_title=true';
-  if (_embedType === 'popup') embedUrl += '&popup=true';
+  if (_embedType === 'popup') {
+    embedUrl += '&popup=true&src=popup';
+  } else {
+    embedUrl += '&src=embed';
+  }
 
   var previewLink = document.getElementById('embed-preview-link');
   if (previewLink) previewLink.href = embedUrl;
@@ -1545,7 +1551,8 @@ function openShareModal(surveyId, ownerUid, title) {
   _shareCurrentTitle = title || '';
 
   var origin = window.location.origin + window.location.pathname;
-  var link = origin + '#survey/' + (ownerUid ? ownerUid + '/' : '') + surveyId;
+  var baseLink = origin + '#survey/' + (ownerUid ? ownerUid + '/' : '') + surveyId;
+  var link = baseLink + '?src=link';
 
   var titleEl = document.getElementById('share-modal-title');
   var inputEl = document.getElementById('share-link-input');
@@ -1555,22 +1562,30 @@ function openShareModal(surveyId, ownerUid, title) {
   if (titleEl) titleEl.textContent = title || 'Encuesta OPPROS';
   if (inputEl) inputEl.value = link;
 
-  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(link);
+  var qrLink = baseLink + '?src=qr';
+  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(qrLink);
   if (qrImg) qrImg.src = qrUrl;
   if (qrDl) qrDl.href = qrUrl;
 
-  var encMsg = encodeURIComponent('Te invito a responder la encuesta "' + (title || 'OPPROS') + '": ' + link);
-  var encLink = encodeURIComponent(link);
+  var waLink = baseLink + '?src=whatsapp';
+  var xLink  = baseLink + '?src=x';
+  var lnLink = baseLink + '?src=linkedin';
+  var fbLink = baseLink + '?src=facebook';
+
+  var encMsgWa = encodeURIComponent('Te invito a responder la encuesta "' + (title || 'OPPROS') + '": ' + waLink);
+  var encMsgX  = encodeURIComponent('Te invito a responder la encuesta "' + (title || 'OPPROS') + '": ' + xLink);
+  var encLinkLn = encodeURIComponent(lnLink);
+  var encLinkFb = encodeURIComponent(fbLink);
 
   var waBtn = document.getElementById('share-btn-wa');
   var xBtn  = document.getElementById('share-btn-x');
   var lnBtn = document.getElementById('share-btn-ln');
   var fbBtn = document.getElementById('share-btn-fb');
 
-  if (waBtn) waBtn.href = 'https://api.whatsapp.com/send?text=' + encMsg;
-  if (xBtn)  xBtn.href  = 'https://twitter.com/intent/tweet?text=' + encMsg;
-  if (lnBtn) lnBtn.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encLink;
-  if (fbBtn) fbBtn.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encLink;
+  if (waBtn) waBtn.href = 'https://api.whatsapp.com/send?text=' + encMsgWa;
+  if (xBtn)  xBtn.href  = 'https://twitter.com/intent/tweet?text=' + encMsgX;
+  if (lnBtn) lnBtn.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encLinkLn;
+  if (fbBtn) fbBtn.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encLinkFb;
 
   switchShareTab('link');
 

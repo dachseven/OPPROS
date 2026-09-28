@@ -44,7 +44,7 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
 
   container.innerHTML = `
     <nav>
-      <div class="nav-logo" onclick="appBack('#home')" style="cursor:pointer;display:flex;align-items:center;gap:8px">
+      <div class="nav-logo" onclick="goToHome()" style="cursor:pointer;display:flex;align-items:center;gap:8px">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
           <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
           <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>

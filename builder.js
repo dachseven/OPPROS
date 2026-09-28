@@ -69,14 +69,34 @@ export async function editSurvey(id) {
 }
 
 export function loadSurveyObjectToBuilder(surveyObj) {
+  if (!surveyObj) return;
+  // Borrar completamente la encuesta anterior y reemplazar con la nueva
   currentSurvey = JSON.parse(JSON.stringify(surveyObj));
+  if (!currentSurvey.id) currentSurvey.id = uid();
+  if (!Array.isArray(currentSurvey.questions)) currentSurvey.questions = [];
+  window.currentSurvey = currentSurvey;
   selectedQIdx = null;
+
+  // Persistir inmediatamente como borrador local
+  autoSaveDraft();
+
+  // Renderizar canvas completo y panel lateral
   renderBuilder();
-  if (!window._navigatingFromHash) {
-    const targetHash = currentSurvey?.id ? `#builder/${currentSurvey.id}` : '#builder';
-    if (location.hash !== targetHash) location.hash = targetHash;
+  if (typeof updateSettingsPanel === 'function') {
+    updateSettingsPanel();
+  }
+
+  // Prevenir que el listener hashchange intente buscar la encuesta por red
+  window._navigatingFromHash = true;
+  const targetHash = currentSurvey.id ? `#builder/${currentSurvey.id}` : '#builder';
+  if (location.hash !== targetHash) {
+    location.hash = targetHash;
   }
   showScreen('builder-screen');
+
+  setTimeout(() => {
+    window._navigatingFromHash = false;
+  }, 120);
 }
 window.loadSurveyObjectToBuilder = loadSurveyObjectToBuilder;
 
@@ -142,6 +162,7 @@ function renderBuilder() {
   if (quizSection) quizSection.style.display = currentSurvey.isQuiz ? 'block' : 'none';
   renderQuizResultsEditor();
   renderQuestions();
+  updateSettingsPanel();
 }
 
 function renderQuestions() {

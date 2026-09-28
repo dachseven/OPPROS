@@ -62,9 +62,76 @@ function escapeHtml(str) {
 }
 
 // ============================================================
+// ORIGIN & PLATFORM TRACKING
+// ============================================================
+let currentSessionOrigin = null;
+
+export function detectResponseOrigin() {
+  if (currentSessionOrigin) return currentSessionOrigin;
+
+  const searchParams = new URLSearchParams(window.location.search);
+  let hashQuery = '';
+  if (window.location.hash.includes('?')) {
+    hashQuery = window.location.hash.split('?')[1];
+  }
+  const hashParams = new URLSearchParams(hashQuery);
+
+  const isIframe = window.self !== window.top;
+  const isPopup = searchParams.get('popup') === 'true' || hashParams.get('popup') === 'true' || searchParams.get('mode') === 'popup';
+
+  let platform = 'app';
+  if (isIframe) {
+    platform = isPopup ? 'popup' : 'embed';
+  }
+
+  let channel = searchParams.get('src') || searchParams.get('utm_source') ||
+                hashParams.get('src') || hashParams.get('utm_source');
+
+  const ref = document.referrer;
+  let referrerHostname = '';
+  if (ref) {
+    try {
+      const refUrl = new URL(ref);
+      if (refUrl.hostname !== window.location.hostname) {
+        referrerHostname = refUrl.hostname.replace(/^www\./, '');
+      }
+    } catch(e) {}
+  }
+
+  if (!channel) {
+    if (referrerHostname) {
+      if (referrerHostname.includes('whatsapp') || referrerHostname.includes('wa.me')) channel = 'whatsapp';
+      else if (referrerHostname.includes('twitter') || referrerHostname.includes('t.co') || referrerHostname.includes('x.com')) channel = 'x';
+      else if (referrerHostname.includes('instagram')) channel = 'instagram';
+      else if (referrerHostname.includes('facebook') || referrerHostname.includes('fb.com')) channel = 'facebook';
+      else if (referrerHostname.includes('linkedin') || referrerHostname.includes('lnkd.in')) channel = 'linkedin';
+      else if (referrerHostname.includes('google')) channel = 'google';
+      else channel = referrerHostname;
+    } else {
+      channel = isIframe ? (isPopup ? 'popup' : 'embed') : 'direct';
+    }
+  }
+
+  // Normalizar nombres
+  if (channel === 'fb') channel = 'facebook';
+  if (channel === 'twitter') channel = 'x';
+
+  currentSessionOrigin = {
+    platform,
+    channel,
+    referrer: ref || null
+  };
+  return currentSessionOrigin;
+}
+window.detectResponseOrigin = detectResponseOrigin;
+
+// ============================================================
 // INICIAR ENCUESTA
 // ============================================================
 export async function takeSurvey(id, ownerUid = null) {
+  // Capturar origen antes de que posibles reescrituras de hash limpien query params
+  detectResponseOrigin();
+
   // getSurveyById busca por owner explícito si viene en el link; si no, usa fallback compatible.
   takeSurveyData = await getSurveyById(id, ownerUid);
   if (!takeSurveyData) {
@@ -769,6 +836,7 @@ window.submitSurvey = async function(isAutoSubmit = false) {
   });
 
   try {
+    const originInfo = detectResponseOrigin();
     const responseData = {
       id: uid(),
       timestamp: Date.now(),
@@ -780,6 +848,11 @@ window.submitSurvey = async function(isAutoSubmit = false) {
       surveyTitle: s.title || '',
       surveyOwnerId: s._ownerId || s.ownerId || '',
       answers: JSON.parse(JSON.stringify(cleanAnswers)),
+      platform: originInfo.platform,
+      channel: originInfo.channel,
+      origin: originInfo.platform,
+      source: originInfo.channel,
+      referrer: originInfo.referrer,
       ...(s.isQuiz ? { quizScore } : {})
     };
 

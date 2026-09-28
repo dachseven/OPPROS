@@ -51,7 +51,13 @@
   embedParams.set('transparent', 'true');
   embedParams.set('hide_title', 'false');
   embedParams.set('popup', 'true');
+  embedParams.set('src', 'widget');
   embedParams.set('auto_submit', 'true');
+  try {
+    if (window.location && window.location.href) {
+      embedParams.set('parent_url', window.location.href);
+    }
+  } catch(e) {}
   if (extUser) embedParams.set('ext_user', extUser);
   if (extEmail) embedParams.set('ext_email', extEmail);
   if (extId) embedParams.set('ext_id', extId);

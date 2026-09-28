@@ -198,6 +198,23 @@ export function appBack(fallbackHash = '#home') {
 window.appBack = appBack;
 window._appBack = appBack;
 
+export function goToHome() {
+  if (window.closeAnyOpenModal) window.closeAnyOpenModal();
+  navigateToHash('#home');
+  const home = document.getElementById('home-screen');
+  if (home && !home.classList.contains('active')) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    home.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  if (window.safeRenderHomeScreen) {
+    window.safeRenderHomeScreen();
+  } else if (window.renderHomeScreen) {
+    window.renderHomeScreen();
+  }
+}
+window.goToHome = goToHome;
+
 // ============================================================
 // ROUTING CENTRALIZADO Y CONTROL DE HISTORIAL
 // ============================================================
@@ -206,6 +223,7 @@ function handleHash() {
 
   const rawHash = location.hash || '';
   const hash = rawHash.replace(/^#\/?/, ''); // quitar # o #/ inicial
+  const hashPath = hash.split('?')[0]; // separar ruta de query params (ej: #survey/id?src=qr)
 
   // Registrar en el historial interno si navegamos a una pantalla diferente
   const currentNormalized = location.hash || '#home';
@@ -218,7 +236,7 @@ function handleHash() {
   _lastTrackedHash = currentNormalized;
 
   try {
-    if (!hash || hash === 'home') {
+    if (!hashPath || hashPath === 'home') {
       const home = document.getElementById('home-screen');
       if (home && !home.classList.contains('active')) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -226,41 +244,46 @@ function handleHash() {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
       safeRenderHomeScreen();
-    } else if (hash.startsWith('survey/')) {
-      const parts = hash.slice(7).split('/').filter(Boolean);
+    } else if (hashPath.startsWith('survey/')) {
+      const parts = hashPath.slice(7).split('/').filter(Boolean);
       const ownerUid = parts.length > 1 ? parts[0] : null;
       const id = parts.length > 1 ? parts[1] : parts[0];
       if (id && window.takeSurvey) window.takeSurvey(id, ownerUid);
-    } else if (hash.startsWith('analysis/')) {
-      const parts = hash.slice(9).split('/').filter(Boolean);
+    } else if (hashPath.startsWith('analysis/')) {
+      const parts = hashPath.slice(9).split('/').filter(Boolean);
       const ownerUid = parts.length > 1 ? parts[0] : null;
       const id = parts.length > 1 ? parts[1] : parts[0];
       if (id && window.renderAnalysisScreen) window.renderAnalysisScreen(id, ownerUid);
-    } else if (hash.startsWith('embed/')) {
-      const parts = hash.slice(6).split('/').filter(Boolean);
+    } else if (hashPath.startsWith('embed/')) {
+      const parts = hashPath.slice(6).split('/').filter(Boolean);
       const ownerUid = parts.length > 1 ? parts[0] : null;
       const id = parts.length > 1 ? parts[1] : parts[0];
       if (id) {
         window.location.href = window.location.origin + '/embed.html?id=' + id + (ownerUid ? '&owner=' + ownerUid : '');
       }
-    } else if (hash.startsWith('search')) {
+    } else if (hashPath.startsWith('search')) {
       if (window.renderSearchScreen) window.renderSearchScreen();
       else if (window.showScreen) window.showScreen('search-screen');
-    } else if (hash.startsWith('profile')) {
-      const parts = hash.slice(7).split('/').filter(Boolean);
+    } else if (hashPath.startsWith('profile')) {
+      const parts = hashPath.slice(7).split('/').filter(Boolean);
       const uid = parts[0] || (currentUser() ? currentUser().uid : null);
       if (window.renderProfileScreen) window.renderProfileScreen(uid);
       else if (window.showScreen) window.showScreen('profile-screen');
-    } else if (hash.startsWith('builder')) {
-      const parts = hash.slice(7).split('/').filter(Boolean);
+    } else if (hashPath.startsWith('builder')) {
+      const parts = hashPath.slice(7).split('/').filter(Boolean);
       const id = parts[0] || null;
+      // Si el builder ya tiene cargada exactamente esta encuesta en memoria (ej: recién importada), no volver a pedirla por red
+      if (id && window.currentSurvey && window.currentSurvey.id === id) {
+        if (window.showScreen) window.showScreen('builder-screen');
+        return;
+      }
       if (id && window.editSurvey) {
         window.editSurvey(id);
       } else {
         if (window.newSurvey) window.newSurvey();
         else if (window.showScreen) window.showScreen('builder-screen');
       }
-    } else if (hash.startsWith('admin')) {
+    } else if (hashPath.startsWith('admin')) {
       if (window.showScreen) window.showScreen('admin-screen');
       if (window.adminNav) window.adminNav('surveys', null);
     }
