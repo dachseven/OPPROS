@@ -539,6 +539,36 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
     madrugada: { count: madrugada, pct: Math.round((madrugada / totalSafe) * 100) }
   };
 
+  // Acquisition Platforms & Channels
+  let appCount = 0, embedCount = 0, popupCount = 0;
+  const channelMap = {};
+  responses.forEach(r => {
+    const platform = r.platform || (r.origin === 'popup' || r.origin === 'embed' ? r.origin : 'app');
+    let channel = r.channel || r.source || (platform === 'embed' ? 'embed' : platform === 'popup' ? 'popup' : 'direct');
+    if (channel === 'fb') channel = 'facebook';
+    if (channel === 'twitter') channel = 'x';
+    if (channel === 'link' || !channel) channel = 'direct';
+
+    if (platform === 'embed') embedCount++;
+    else if (platform === 'popup') popupCount++;
+    else appCount++;
+
+    channelMap[channel] = (channelMap[channel] || 0) + 1;
+  });
+
+  const acquisition = {
+    platforms: {
+      app: { count: appCount, pct: Math.round((appCount / totalSafe) * 100) },
+      embed: { count: embedCount, pct: Math.round((embedCount / totalSafe) * 100) },
+      popup: { count: popupCount, pct: Math.round((popupCount / totalSafe) * 100) }
+    },
+    channels: Object.entries(channelMap).map(([ch, cnt]) => ({
+      channel: ch,
+      count: cnt,
+      pct: Math.round((cnt / totalSafe) * 100)
+    })).sort((a, b) => b.count - a.count)
+  };
+
   // NPS
   let npsData = null;
   const npsQ = qs.find(q => q.type === 'nps');
@@ -738,6 +768,7 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
     feedbackCount: (feedbackList || []).length,
     peakHours,
     npsData,
+    acquisition,
     questions: questionsAnalytics
   };
 }
@@ -746,12 +777,14 @@ export function exportResponsesToCSV(survey, responses) {
   if (!responses || !responses.length) { alert('No hay respuestas para exportar.'); return; }
   const qs = survey.questions || [];
   const hasQuiz = !!survey.isQuiz;
-  const headers = ['#', 'Fecha y Hora', 'Duración (seg)', 'Usuario', 'Email', ...(hasQuiz ? ['Puntaje Quiz'] : []), ...qs.map((q, idx) => `P${idx+1}. ${q.text || q.id}`)];
+  const headers = ['#', 'Fecha y Hora', 'Duración (seg)', 'Usuario', 'Email', 'Plataforma', 'Canal de Origen', 'Referrer', ...(hasQuiz ? ['Puntaje Quiz'] : []), ...qs.map((q, idx) => `P${idx+1}. ${q.text || q.id}`)];
 
   const rows = responses.map((r, i) => {
     const duration = r.durationSeconds ? `${r.durationSeconds}s` : 'N/A';
     const score = hasQuiz ? (r.quizScore !== undefined ? r.quizScore : 0) : null;
     const formattedAnswers = qs.map(q => formatAnswerForExport(q, r.answers?.[q.id]));
+    const platform = r.platform || (r.origin === 'popup' || r.origin === 'embed' ? r.origin : 'app');
+    const channel = r.channel || r.source || (platform === 'embed' ? 'embed' : platform === 'popup' ? 'popup' : 'direct');
 
     const cols = [
       i + 1,
@@ -759,6 +792,9 @@ export function exportResponsesToCSV(survey, responses) {
       duration,
       r.userName || 'Anónimo',
       r.userEmail || '',
+      platform === 'embed' ? 'Embebido (iFrame)' : platform === 'popup' ? 'Pop-up / Widget' : 'App Web',
+      channel,
+      r.referrer || '',
       ...(hasQuiz ? [score] : []),
       ...formattedAnswers
     ];
@@ -820,6 +856,20 @@ export function exportSurveyAnalyticsCSV(survey, responses) {
   addRow('Noche (18 - 24h)', analytics.peakHours.noche.count, `${analytics.peakHours.noche.pct}%`);
   addRow('Madrugada (00 - 06h)', analytics.peakHours.madrugada.count, `${analytics.peakHours.madrugada.pct}%`);
   addRow('');
+
+  if (analytics.acquisition) {
+    addRow('--- PLATAFORMAS Y CANALES DE ADQUISICIÓN ---');
+    addRow('Plataforma', 'Respuestas', 'Porcentaje');
+    addRow('App Web (Directa)', analytics.acquisition.platforms.app.count, `${analytics.acquisition.platforms.app.pct}%`);
+    addRow('Embebido (iFrame)', analytics.acquisition.platforms.embed.count, `${analytics.acquisition.platforms.embed.pct}%`);
+    addRow('Pop-up / Widget Flotante', analytics.acquisition.platforms.popup.count, `${analytics.acquisition.platforms.popup.pct}%`);
+    addRow('');
+    addRow('Canal de Llegada', 'Respuestas', 'Porcentaje');
+    analytics.acquisition.channels.forEach(ch => {
+      addRow(ch.channel, ch.count, `${ch.pct}%`);
+    });
+    addRow('');
+  }
 
   addRow('--- ANÁLISIS DETALLADO POR PREGUNTA ---');
   analytics.questions.forEach((q) => {

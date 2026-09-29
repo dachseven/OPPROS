@@ -1109,6 +1109,7 @@ function renderIndividualResponsesHTML(survey, responses, canDelete) {
             <th style="padding:10px 12px;font-weight:700;color:var(--text)">Fecha</th>
             <th style="padding:10px 12px;font-weight:700;color:var(--text)">Duración</th>
             <th style="padding:10px 12px;font-weight:700;color:var(--text)">Usuario</th>
+            <th style="padding:10px 12px;font-weight:700;color:var(--text);white-space:nowrap">Plataforma / Canal</th>
             ${survey.isQuiz ? `<th style="padding:10px 12px;font-weight:700;color:var(--text)">Puntaje</th>` : ''}
             ${(survey.questions||[]).map((q, idx) => `<th style="padding:10px 12px;font-weight:700;color:var(--text);min-width:140px">P${idx+1}. ${escapeHtml(q.text||'Pregunta')}</th>`).join('')}
           </tr>
@@ -1120,6 +1121,7 @@ function renderIndividualResponsesHTML(survey, responses, canDelete) {
               <td style="padding:10px 12px;color:var(--text2);white-space:nowrap">${new Date(r.timestamp).toLocaleDateString('es')} ${new Date(r.timestamp).toLocaleTimeString('es', {hour:'2-digit',minute:'2-digit'})}</td>
               <td style="padding:10px 12px;color:var(--text3);white-space:nowrap">${r.durationSeconds ? r.durationSeconds + 's' : 'N/A'}</td>
               <td style="padding:10px 12px;font-weight:600;color:var(--text)">${escapeHtml(r.userName || 'Anónimo')}</td>
+              <td style="padding:10px 12px;white-space:nowrap">${renderOriginBadges(r)}</td>
               ${survey.isQuiz ? `<td style="padding:10px 12px;font-weight:700;color:var(--primary)">${r.quizScore !== undefined ? r.quizScore : 0} pts</td>` : ''}
               ${(survey.questions||[]).map(q => `<td style="padding:10px 12px;color:var(--text2)">${formatAnswerValue(q, r.answers?.[q.id])}</td>`).join('')}
             </tr>
@@ -1141,9 +1143,10 @@ function renderIndividualResponsesHTML(survey, responses, canDelete) {
         return `
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:0 2px 6px rgba(0,0,0,0.03)">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);flex-wrap:wrap">
-              <div style="display:flex;align-items:center;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                 <span style="font-weight:700;font-size:14px;color:var(--primary)">#${responses.length - idx}</span>
                 <span style="font-size:13px;font-weight:600;color:var(--text)">${userLabel}</span>
+                ${renderOriginBadges(r)}
                 ${quizBadge}
               </div>
               <div style="display:flex;align-items:center;gap:12px">
