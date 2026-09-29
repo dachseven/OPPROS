@@ -4,7 +4,7 @@
 // ============================================================
 
 import { currentUser, loginWithGoogle, logoutUser, onUserChange, saveUserProfile as saveUserProfileToDb, fetchUserProfile, isAdmin, deleteMyAccountData, reauthenticateWithGoogle } from './firebase-config.js';
-import { getSurveys, saveSurvey, saveSurveyItem, deleteSurvey, getAllResponses, getResponses, getResponsesByUser, uid, exportResponsesToCSV, getSurveysByOwner, getAllSurveysAdmin, getSurveyById } from './data.js';
+import { getSurveys, saveSurvey, saveSurveyItem, deleteSurvey, getResponses, getResponsesByUser, uid, exportResponsesToCSV, getSurveysByOwner, getAllSurveysAdmin, getSurveyById } from './data.js';
 import { showScreen } from './data.js';
 import { parseSurveyText, serializeSurvey } from './parser.js';
 import { t } from './i18n.js';
@@ -1212,6 +1212,7 @@ export async function doUserLogin() {
     const user = await loginWithGoogle();
     closeUserLogin();
     const existing = await loadUserProfile(user.uid);
+    const isNewUser = !existing;
     if (!existing) {
       await saveUserProfile({
         uid: user.uid,
@@ -1223,7 +1224,14 @@ export async function doUserLogin() {
       });
     }
     renderNavUser(user);
-    renderProfileScreen(user.uid);
+    // Show welcome tutorial popup on first login (new user) or if not dismissed yet
+    if (isNewUser || !localStorage.getItem('oppros_welcome_tutorial_dismissed')) {
+      setTimeout(() => {
+        if (window.showWelcomeTutorialIfNeeded) window.showWelcomeTutorialIfNeeded();
+      }, 600);
+    } else {
+      renderProfileScreen(user.uid);
+    }
   } catch(e) {
     const err = document.getElementById('user-login-error');
     if (err) { err.textContent = 'Error al iniciar sesión. Intentá de nuevo.'; err.style.display = 'block'; }

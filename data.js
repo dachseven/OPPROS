@@ -5,11 +5,11 @@
 
 import {
   fetchSurveys, fetchSurvey, saveSurveyToDb, deleteSurveyFromDb,
-  fetchResponses, fetchAllResponses, saveResponse, updateResponseInDb,
+  fetchResponses, saveResponse, updateResponseInDb,
   deleteResponseFromDb, hasUserResponded, fetchPublicSurveys,
   fetchSurveysByOwner, fetchAllSurveysAdmin, fetchResponsesByUser,
   addFeedbackToDb, getFeedbackFromDb, deleteFeedbackFromDb,
-  isAdmin, currentUser
+  currentUser
 } from './firebase-config.js';
 
 // ============================================================
@@ -303,16 +303,26 @@ function checkRuleMatch(rawAnswer, operator, targetValue, sourceQ) {
           });
         }
       }
-      // Matrix choice
+      // Matrix choice (single row or multi-row map)
       else if (rawAnswer.col !== undefined) {
         isAnswered = true;
         values.push(String(rawAnswer.col));
         if (rawAnswer.row !== undefined) values.push(`${rawAnswer.row}: ${rawAnswer.col}`);
       }
-      // Generic object
+      // Matrix multi-row map: { [row]: col } or generic object
       else {
+        const entries = Object.entries(rawAnswer);
+        if (entries.length > 0) {
+          isAnswered = true;
+          for (const [k, v] of entries) {
+            if (v !== undefined && v !== null && v !== '') {
+              values.push(String(v));
+              values.push(`${k}: ${v}`);
+            }
+          }
+        }
         const valStr = rawAnswer.label || rawAnswer.text || rawAnswer.value;
-        if (valStr !== undefined) {
+        if (valStr !== undefined && !values.includes(String(valStr))) {
           isAnswered = true;
           values.push(String(valStr));
         }
@@ -1513,7 +1523,8 @@ export function showScreen(id) {
       'search-screen': '#search',
       'profile-screen': '#profile',
       'builder-screen': '#builder',
-      'admin-screen': '#admin'
+      'admin-screen': '#admin',
+      'login-screen': '#login'
     };
     const targetHash = screenToHash[id];
     if (targetHash && location.hash !== targetHash) {

@@ -2,7 +2,7 @@
 // builder.js — Survey builder logic
 // ============================================================
 
-import { uid, getSurveys, getSurveyById, saveSurveyItem, showScreen, getQuestionOptionLabels } from './data.js';
+import { uid, getSurveyById, saveSurveyItem, showScreen, getQuestionOptionLabels } from './data.js';
 import { currentUser } from './firebase-config.js';
 import { t } from './i18n.js';
 
@@ -14,7 +14,7 @@ function getQTypeLabel(type) {
 }
 
 // Types that produce discrete answers usable in conditions
-const CONDITIONABLE_TYPES = ['single','yes_no','dropdown','multi','rating','nps','text','textarea','email','number','quiz'];
+const CONDITIONABLE_TYPES = ['single','yes_no','dropdown','multi','rating','nps','text','textarea','email','number','quiz','image_choice'];
 
 export async function newSurvey() {
   // If user not logged in, prompt login first
@@ -937,6 +937,23 @@ async function saveSurvey() {
     alert(`⚠️ Las siguientes preguntas tienen "Respuesta correcta" activada pero no tienen ninguna opción marcada como correcta: ${nums}\n\nMarcá al menos una opción correcta en cada una antes de guardar.`);
     selectQuestion(invalidQs[0].i);
     return;
+  }
+
+  // Validate condition rules (must only reference prior questions)
+  const allQs = currentSurvey.questions || [];
+  for (let i = 0; i < allQs.length; i++) {
+    const q = allQs[i];
+    const rules = Array.isArray(q.conditions) && q.conditions.length > 0 ? q.conditions : (q.condition?.questionId ? [q.condition] : []);
+    const invalidRule = rules.find(r => {
+      if (!r || !r.questionId) return false;
+      const srcIdx = allQs.findIndex(x => x.id === r.questionId);
+      return srcIdx >= i || srcIdx === -1;
+    });
+    if (invalidRule) {
+      alert(`⚠️ La pregunta P${i + 1} tiene una condición que depende de una pregunta posterior o eliminada.\n\nPor favor ajustá sus reglas condicionales antes de guardar.`);
+      selectQuestion(i);
+      return;
+    }
   }
   // Set owner if not already set
   if (!currentSurvey.ownerId) {

@@ -6,9 +6,9 @@ import { renderHomeScreen } from './feed.js';
 import { renderNavUser, openUserLogin, closeUserLogin, doUserLogin, doUserLogout, renderProfileScreen } from './profile.js';
 import { onUserChange, currentUser } from './firebase-config.js';
 import { invalidateAllCache } from './data.js';
-import { renderAnalysisScreen } from './analysis.js?v=3';
+import { renderAnalysisScreen } from './analysis.js';
 import { renderSearchScreen } from './search.js';
-import { getLanguage, setLanguage, updateDOMTranslations, t } from './i18n.js';
+import { updateDOMTranslations } from './i18n.js';
 
 // ============================================================
 // SECURITY — Deshabilitar DevTools en producción
@@ -286,6 +286,8 @@ function handleHash() {
     } else if (hashPath.startsWith('admin')) {
       if (window.showScreen) window.showScreen('admin-screen');
       if (window.adminNav) window.adminNav('surveys', null);
+    } else if (hashPath.startsWith('login')) {
+      if (window.showScreen) window.showScreen('login-screen');
     }
   } finally {
     setTimeout(() => {

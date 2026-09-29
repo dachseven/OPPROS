@@ -7,9 +7,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, deleteUser, reauthenticateWithPopup }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
-  initializeFirestore, getFirestore, collection, collectionGroup, doc,
-  getDocs, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
-  query, where, Timestamp, increment, deleteField
+  initializeFirestore, collection, collectionGroup, doc,
+  getDocs, getDoc, setDoc, updateDoc, deleteDoc,
+  query, where, increment, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {

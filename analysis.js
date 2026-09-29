@@ -688,8 +688,8 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
   }
 
   // Determine visualization type
-  const isPieChartType = ['single', 'yes_no', 'dropdown', 'image_choice'].includes(q.type);
-  const isBarChartType = ['multi', 'rating', 'nps', 'slider', 'number'].includes(q.type);
+  const isPieChartType = ['single', 'yes_no', 'dropdown', 'image_choice'].includes(q.type) || (q.type === 'quiz' && !q.quizMulti);
+  const isBarChartType = ['multi', 'rating', 'nps', 'slider', 'number'].includes(q.type) || (q.type === 'quiz' && q.quizMulti);
 
   if (isPieChartType || isBarChartType) {
     return `
@@ -740,6 +740,53 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
                 }).join('')}
               </tr>`;
             }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // Ranking
+  if (q.type === 'ranking') {
+    const items = q.rankingItems || [];
+    const stats = items.map(item => {
+      let totalRank = 0;
+      let rankCount = 0;
+      let firstPlace = 0;
+      answers.forEach(arr => {
+        if (Array.isArray(arr)) {
+          const idx = arr.indexOf(item);
+          if (idx >= 0) {
+            totalRank += (idx + 1);
+            rankCount++;
+            if (idx === 0) firstPlace++;
+          }
+        }
+      });
+      const avgRank = rankCount > 0 ? (totalRank / rankCount).toFixed(1) : '—';
+      return { item, avgRank, firstPlace, rankCount };
+    });
+    stats.sort((a, b) => (parseFloat(a.avgRank) || 999) - (parseFloat(b.avgRank) || 999));
+    return `
+      <div style="overflow-x:auto">
+        <table class="data-table" style="width:100%;font-size:13px">
+          <thead>
+            <tr>
+              <th style="width:80px">Puesto</th>
+              <th>Elemento</th>
+              <th style="text-align:center">Posición promedio</th>
+              <th style="text-align:center">1º lugar</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stats.map((st, idx) => `
+              <tr>
+                <td><span class="badge" style="background:var(--surface2);font-weight:700">#${idx + 1}</span></td>
+                <td><strong>${escapeHtml(st.item)}</strong></td>
+                <td style="text-align:center;font-weight:600">${st.avgRank}</td>
+                <td style="text-align:center">${st.firstPlace} (${answers.length ? Math.round(st.firstPlace / answers.length * 100) : 0}%)</td>
+              </tr>
+            `).join('')}
           </tbody>
         </table>
       </div>
@@ -1071,6 +1118,80 @@ function initChartsForSurvey(survey, responses) {
         }
       });
       activeCharts.push(chart);
+    } else if (q.type === 'quiz') {
+      labels = (q.quizOpts || []).map((o, idx) => o.label || `Opción ${idx+1}`);
+      const countMap = {};
+      labels.forEach(l => countMap[l] = 0);
+      answers.forEach(item => {
+        if (!item) return;
+        if (typeof item === 'object') {
+          if (item.selectedIdx !== undefined) {
+            const opt = q.quizOpts?.[item.selectedIdx];
+            const label = opt?.label || labels[item.selectedIdx];
+            if (label) countMap[label] = (countMap[label] || 0) + 1;
+          } else if (Array.isArray(item.selectedIdxs)) {
+            item.selectedIdxs.forEach(idx => {
+              const opt = q.quizOpts?.[idx];
+              const label = opt?.label || labels[idx];
+              if (label) countMap[label] = (countMap[label] || 0) + 1;
+            });
+          }
+        }
+      });
+      dataCounts = labels.map(l => countMap[l] || 0);
+
+      const isMulti = !!q.quizMulti;
+      if (isMulti) {
+        const chart = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Respuestas',
+              data: dataCounts,
+              backgroundColor: '#6366F1',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: textColor, precision: 0 } },
+              y: { ticks: { color: textColor } }
+            }
+          }
+        });
+        activeCharts.push(chart);
+      } else {
+        const chart = new Chart(canvas, {
+          type: 'doughnut',
+          data: {
+            labels: labels,
+            datasets: [{
+              data: dataCounts,
+              backgroundColor: palette.slice(0, labels.length),
+              borderWidth: 2,
+              borderColor: isDarkMode ? '#1E293B' : '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.label}: ${ctx.raw} respuestas (${answers.length ? Math.round(ctx.raw/answers.length*100) : 0}%)`
+                }
+              }
+            }
+          }
+        });
+        activeCharts.push(chart);
+      }
     }
   });
 }

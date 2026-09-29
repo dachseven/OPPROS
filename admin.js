@@ -2,9 +2,7 @@
 // admin.js — Admin login con Google, panel, análisis
 // ============================================================
 
-import { loginWithGoogle, logoutUser, onUserChange, currentUser, isAdmin,
-         fetchAllSurveysAdmin, fetchResponses, deleteResponseFromDb,
-         deleteSurveyFromDb, db } from './firebase-config.js';
+import { loginWithGoogle, logoutUser, onUserChange, currentUser, isAdmin, db } from './firebase-config.js';
 import { getAllSurveysAdmin } from './data.js';
 import { showScreen } from './data.js';
 import { t } from './i18n.js';

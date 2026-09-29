@@ -2,9 +2,7 @@
 // feed.js — Home feed: encuestas públicas, búsqueda, hero
 // ============================================================
 
-import { getSurveys, getPublicSurveys, getResponses, getAllResponses } from './data.js';
-import { showScreen } from './data.js';
-import { currentUser } from './firebase-config.js';
+import { getPublicSurveys } from './data.js';
 import { t, getLanguage } from './i18n.js';
 
 // ============================================================

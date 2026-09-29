@@ -2,10 +2,9 @@
 // app.js — Home screen, survey list, init & seed demo
 // ============================================================
 
-import { getSurveys, getSurveyById, getAllResponses, isSurveyOpen, getSurveyClosedReason, uid, saveSurveyItem, addResponse } from './data.js';
+import { getSurveys, getSurveyById, getAllResponses, isSurveyOpen, getSurveyClosedReason, uid, saveSurveyItem } from './data.js';
 import { showScreen } from './data.js';
-import { isAdmin, currentUser, loginWithGoogle, logoutUser, onUserChange } from './firebase-config.js';
-import { adminNav, doLogin, doLogout } from './admin.js';
+import { currentUser } from './firebase-config.js';
 import { parseSurveyText, serializeSurvey } from './parser.js';
 import { t } from './i18n.js';
 
@@ -530,66 +529,6 @@ window.executeImportAction = executeImportAction;
 // INIT
 // ============================================================
 if (document.getElementById('surveys-grid')) renderSurveyList();
-
-(async function seedDemo() {
-  return;
-  const surveys = await getSurveys();
-  if (surveys.length > 0) return;
-
-  const seedUser = currentUser();
-  const demoSurvey = {
-    id: 'demo1',
-    ownerId: seedUser?.uid || null,
-    ownerName: seedUser?.displayName || seedUser?.email || 'Demo',
-    title: 'Encuesta de satisfacción del cliente',
-    description: 'Queremos conocer tu experiencia con nuestro servicio.',
-    status: 'active',
-    visibility: 'public',
-    thanks: '¡Muchas gracias! Tu opinión es muy valiosa.',
-    showProgress: true,
-    allowEdit: true,
-    responseLimit: 100,
-    requireLogin: false,
-    closeDate: '',
-    createdAt: Date.now() - 86400000,
-    questions: [
-      { id: 'q1', type: 'single', text: '¿Cómo calificarías nuestro servicio general?', required: true, options: ['Excelente', 'Bueno', 'Regular', 'Malo', 'Pésimo'], condition: null },
-      { id: 'q2', type: 'nps', text: '¿Qué tan probable es que nos recomiendes a un amigo?', required: true, condition: null },
-      { id: 'q3', type: 'rating', text: '¿Qué puntuación le das a nuestro equipo de atención?', required: false, stars: 5, condition: null },
-      { id: 'q4', type: 'slider', text: '¿Cuánto tiempo llevas siendo cliente?', required: false, sliderMin: 0, sliderMax: 10, sliderStep: 1, labelLeft: '0 años', labelRight: '10+ años', condition: null },
-      { id: 'q5', type: 'multi', text: '¿Qué aspectos valoras más?', required: false, options: ['Precio', 'Calidad', 'Atención', 'Rapidez', 'Variedad'], condition: null },
-      { id: 'q6', type: 'textarea', text: 'Si tu calificación fue Regular o Malo, ¿qué mejorarías?', required: false, condition: { questionId: 'q1', operator: 'equals', value: 'Regular' } },
-      { id: 'q7', type: 'textarea', text: '¿Tienes algún comentario adicional?', required: false, condition: null },
-    ]
-  };
-  await saveSurveyItem(demoSurvey);
-
-  const opts1 = ['Excelente', 'Bueno', 'Regular', 'Malo'];
-  const opts5 = ['Precio', 'Calidad', 'Atención', 'Rapidez', 'Variedad'];
-  for (let i = 0; i < 24; i++) {
-    const q1ans = opts1[Math.floor(Math.random() * opts1.length)];
-    const chosen = [opts5[Math.floor(Math.random() * 5)]];
-    if (Math.random() > 0.5) chosen.push(opts5[Math.floor(Math.random() * 5)]);
-    await addResponse('demo1', {
-      id: uid(),
-      timestamp: Date.now() - Math.random() * 86400000 * 7,
-      userName: 'Demo',
-      userEmail: '',
-      userPhoto: '',
-      userId: null,
-      answers: {
-        q1: q1ans,
-        q2: Math.floor(Math.random() * 11),
-        q3: Math.ceil(Math.random() * 5),
-        q4: Math.floor(Math.random() * 10),
-        q5: [...new Set(chosen)],
-        ...(q1ans === 'Regular' ? { q6: 'Mejoraría los tiempos de espera.' } : {}),
-        q7: Math.random() > 0.6 ? 'Buen servicio, seguiré usando la plataforma.' : ''
-      }
-    }, seedUser?.uid || null);
-  }
-  if (document.getElementById('surveys-grid')) renderSurveyList();
-})();
 
 // Exponer funciones al window para que el HTML inline pueda llamarlas
 window._newSurvey              = newSurvey;

@@ -17,7 +17,8 @@ export const dictionaries = {
       logout: "Cerrar sesión",
       adminPanel: "Panel Admin",
       importGuide: "Guía de importación",
-      embedTutorial: "Tutorial Embebidos"
+      embedTutorial: "Tutorial Embebidos",
+      appTutorial: "Guía de la App"
     },
     hero: {
       badge: "Plataforma de encuestas profesional",
@@ -380,7 +381,8 @@ export const dictionaries = {
       logout: "Log out",
       adminPanel: "Admin Panel",
       importGuide: "Import guide",
-      embedTutorial: "Embed Tutorial"
+      embedTutorial: "Embed Tutorial",
+      appTutorial: "App Guide"
     },
     hero: {
       badge: "Professional Survey Platform",

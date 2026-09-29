@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía Completa & Tutorial de la App — OPPROS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    :root {
+      --primary: #C86A08;
+      --primary-hover: #A05206;
+      --primary-light: rgba(200, 106, 8, 0.12);
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface2: #F1F5F9;
+      --surface3: #E2E8F0;
+      --border: #E2E8F0;
+      --border2: #CBD5E1;
+      --text: #0F172A;
+      --text2: #334155;
+      --text3: #64748B;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --code-bg: #0F172A;
+      --code-text: #E2E8F0;
+      --accent-purple: #7C3AED;
+      --accent-purple-light: rgba(124, 58, 237, 0.1);
+      --accent-green: #059669;
+      --accent-green-light: rgba(5, 150, 105, 0.1);
+      --accent-blue: #2563EB;
+      --accent-blue-light: rgba(37, 99, 235, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --primary: #F59E0B;
+      --primary-hover: #D97706;
+      --primary-light: rgba(245, 158, 11, 0.15);
+      --bg: #0B0F19;
+      --surface: #111827;
+      --surface2: #1F2937;
+      --surface3: #374151;
+      --border: #1F2937;
+      --border2: #374151;
+      --text: #F8FAFC;
+      --text2: #CBD5E1;
+      --text3: #94A3B8;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+      --code-bg: #030712;
+      --code-text: #F3F4F6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      transition: background .2s, color .2s;
+    }
+
+    /* Top Nav */
+    .top-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-spacer { flex: 1; }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .15s ease;
+    }
+    .nav-btn:hover {
+      background: var(--surface3);
+      border-color: var(--border2);
+    }
+    .nav-btn.primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .nav-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Hero */
+    .tutorial-hero {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 1.5rem 3.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .tutorial-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 1.25rem;
+      border: 1px solid rgba(200, 106, 8, 0.2);
+    }
+    .tutorial-hero h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    .tutorial-hero p {
+      max-width: 720px;
+      margin: 0 auto 2rem;
+      font-size: 1.1rem;
+      color: var(--text3);
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      font-size: 14.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all .2s ease;
+      cursor: pointer;
+    }
+    .hero-btn.primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(200, 106, 8, 0.3);
+    }
+    .hero-btn.primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+    .hero-btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border2);
+    }
+    .hero-btn.secondary:hover {
+      background: var(--surface2);
+      transform: translateY(-1px);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* Sticky Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 80px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .sidebar-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text3);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      list-style: none;
+    }
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text2);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all .15s ease;
+    }
+    .nav-links a:hover {
+      background: var(--surface2);
+      color: var(--primary);
+    }
+    .nav-links a i {
+      font-size: 16px;
+      color: var(--text3);
+      transition: color .15s ease;
+    }
+    .nav-links a:hover i {
+      color: var(--primary);
+    }
+
+    /* Content Area */
+    .content-area {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 90px;
+    }
+    .guide-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .guide-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .guide-header h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .guide-desc {
+      color: var(--text2);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Subsections */
+    .sub-section {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .sub-section h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sub-section p {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    /* Feature Grid in Tutorial */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .item-card-header i {
+      font-size: 18px;
+      color: var(--primary);
+    }
+    .item-card p {
+      font-size: 13px;
+      color: var(--text3);
+      line-height: 1.5;
+    }
+
+    /* Step Pill */
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Code Block */
+    .code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 1rem 0;
+      border: 1px solid var(--border2);
+    }
+
+    /* Highlight Banner */
+    .banner-callout {
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin: 1.5rem 0;
+    }
+    .banner-callout.purple {
+      background: var(--accent-purple-light);
+      border: 1.5px solid rgba(124, 58, 237, 0.25);
+      color: var(--text);
+    }
+    .banner-callout.blue {
+      background: var(--accent-blue-light);
+      border: 1.5px solid rgba(37, 99, 235, 0.25);
+      color: var(--text);
+    }
+    .banner-callout.green {
+      background: var(--accent-green-light);
+      border: 1.5px solid rgba(5, 150, 105, 0.25);
+      color: var(--text);
+    }
+    .banner-callout i {
+      font-size: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Widgets Promo Box */
+    .widgets-cta-box {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: 0 16px 36px rgba(49, 46, 129, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .widgets-cta-text h3 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .widgets-cta-text p {
+      color: #C7D2FE;
+      font-size: 14.5px;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+    .widgets-cta-btn {
+      background: #FFFFFF;
+      color: #312E81;
+      padding: 14px 28px;
+      border-radius: var(--radius);
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .2s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      white-space: nowrap;
+    }
+    .widgets-cta-btn:hover {
+      background: #EEF2FF;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text3);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav -->
+  <header class="top-nav">
+    <a href="index.html" class="nav-logo">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+        <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>OPPROS</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <a href="index.html#home" class="nav-btn"><i class="ti ti-home"></i> Inicio</a>
+    <a href="index.html#search" class="nav-btn"><i class="ti ti-search"></i> Explorar</a>
+    <a href="embed-test.html" target="_blank" class="nav-btn"><i class="ti ti-code"></i> Widgets & Sandbox ↗</a>
+    <button class="nav-btn" onclick="toggleTheme()" id="theme-btn" title="Tema claro/oscuro"><i class="ti ti-moon" id="theme-icon"></i></button>
+    <a href="index.html#builder" class="nav-btn primary"><i class="ti ti-plus"></i> Crear Encuesta</a>
+  </header>
+
+  <!-- Hero -->
+  <section class="tutorial-hero">
+    <div class="tutorial-badge"><i class="ti ti-book"></i> Guía Oficial de Aprendizaje</div>
+    <h1>Aprende a Usar OPPROS Desde Cero</h1>
+    <p>Guía paso a paso para crear encuestas profesionales, exámenes con puntajes automáticos, ramificaciones con lógica condicional, control de acceso y widgets para tu web.</p>
+    <div class="hero-actions">
+      <a href="#primeros-pasos" class="hero-btn primary"><i class="ti ti-arrow-down"></i> Empezar la Guía</a>
+      <a href="index.html#builder" class="hero-btn secondary"><i class="ti ti-tools"></i> Abrir Constructor</a>
+      <a href="embed-test.html" target="_blank" class="hero-btn secondary"><i class="ti ti-code"></i> Guía de Widgets ↗</a>
+    </div>
+  </section>
+
+  <!-- Main Container with Sticky Sidebar -->
+  <main class="container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Contenido de la Guía</div>
+      <ul class="nav-links">
+        <li><a href="#primeros-pasos"><i class="ti ti-flag"></i> 1. Primeros Pasos</a></li>
+        <li><a href="#tipos-preguntas"><i class="ti ti-list-check"></i> 2. Tipos de Preguntas</a></li>
+        <li><a href="#modo-quiz"><i class="ti ti-trophy"></i> 3. Modo Quiz & Exámenes</a></li>
+        <li><a href="#logica-condicional"><i class="ti ti-git-branch"></i> 4. Lógica Condicional</a></li>
+        <li><a href="#privacidad-modos"><i class="ti ti-shield-lock"></i> 5. Privacidad & Accesos</a></li>
+        <li><a href="#plantillas-export"><i class="ti ti-file-spreadsheet"></i> 6. Plantillas & Exportación</a></li>
+        <li><a href="#widgets-embebidos"><i class="ti ti-device-laptop"></i> 7. Widgets en tu Web</a></li>
+      </ul>
+
+      <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <a href="embed-test.html" target="_blank" style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--primary);text-decoration:none">
+          <i class="ti ti-external-link"></i> Ver Tutorial de Widgets ↗
+        </a>
+      </div>
+    </aside>
+
+    <!-- Content Sections -->
+    <div class="content-area">
+
+      <!-- SECTION 1: PRIMEROS PASOS -->
+      <section class="guide-card" id="primeros-pasos">
+        <div class="guide-header">
+          <div class="guide-icon-badge" style="background:var(--primary-light);color:var(--primary)">
+            <i class="ti ti-sparkles"></i>
+          </div>
+          <div>
+            <h2>1. ¿Qué es OPPROS y cómo funciona?</h2>
+            <div style="font-size:12px;color:var(--text3);font-weight:600">Fundamentos y flujo de trabajo</div>
+          </div>
+        </div>
+        <p class="guide-desc">
+          <strong>OPPROS</strong> es una plataforma web moderna para diseñar, publicar y analizar encuestas interactivas y exámenes formativos. No requiere instalar nada y funciona directamente en cualquier navegador tanto en computadoras como en teléfonos móviles.
+        </p>
+
+        <div class="grid-3">
+          <div class="item-card">
+            <div class="item-card-header"><span class="step-pill">1</span> Iniciar Sesión</div>
+            <p>Accede con tu cuenta de Google mediante el botón <strong>"Iniciar sesión"</strong> en la barra superior. Te permite gestionar y guardar tus encuestas de por vida.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><span class="step-pill">2</span> Crear Encuesta</div>
+            <p>Haz clic en <strong>"+ Nueva encuesta"</strong> para abrir el constructor visual donde defines títulos, preguntas, lógica y diseño de colores.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><span class="step-pill">3</span> Compartir & Analizar</div>
+            <p>Publica tu enlace, código QR o widget embebido. Las respuestas se procesan con gráficos y métricas en tiempo real en la pantalla de <strong>Estadísticas</strong>.</p>
+          </div>
+        </div>
+
+        <div class="banner-callout blue">
+          <i class="ti ti-info-circle"></i>
+          <div>
+            <strong>100% Gratuito y Sin Límites Ocultos</strong>
+            <p style="font-size:13px;color:var(--text2);margin-top:2px">
+              A diferencia de otras plataformas, OPPROS no restringe la cantidad de encuestas que puedes crear ni te cobra por exportar respuestas a Excel o por usar lógica condicional.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: TIPOS DE PREGUNTAS -->
+      <section class="guide-card" id="tipos-preguntas">
+        <div class="guide-header">
+          <div class="guide-icon-badge" style="background:var(--accent-blue-light);color:var(--accent-blue)">
+            <i class="ti ti-clipboard-list"></i>
+          </div>
+          <div>
+            <h2>2. Dominando los 15+ Tipos de Preguntas</h2>
+            <div style="font-size:12px;color:var(--text3);font-weight:600">Selección, escalas numéricas, multimedia y texto</div>
+          </div>
+        </div>
+        <p class="guide-desc">
+          El constructor de OPPROS dispone de más de 15 tipos de preguntas especialmente diseñadas para maximizar la tasa de respuesta en cualquier dispositivo:
+        </p>
+
+        <div class="grid-2">
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-circle-dot"></i> Una opción (Single choice)</div>
+            <p>El encuestado elige exactamente una alternativa de una lista. Ideal para decisiones excluyentes.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-checkbox"></i> Selección Múltiple (Multi)</div>
+            <p>Permite seleccionar varias opciones mediante casillas de verificación (checkboxes).</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-chart-line"></i> NPS (Net Promoter Score)</div>
+            <p>Escala estándar de 0 a 10 con clasificación automática de Promotores (9-10), Pasivos (7-8) y Detractores (0-6).</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-star"></i> Calificación por Estrellas (Rating)</div>
+            <p>Selector visual de 3 a 10 estrellas para valorar satisfacción, servicio o agrado.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-adjustments-horizontal"></i> Deslizador continuo (Slider)</div>
+            <p>Barra deslizable con valor mínimo, valor máximo, salto numérico (step) y etiquetas personalizadas en extremos.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-table"></i> Matriz de opciones (Matrix)</div>
+            <p>Cuadrícula bidimensional con múltiples filas y columnas para evaluar varios aspectos en una sola tarjeta.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-sort-ascending"></i> Ranking por prioridad</div>
+            <p>Permite ordenar elementos según preferencia tanto arrastrándolos (drag & drop) como con botones táctiles de subir/bajar.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-photo"></i> Elección con Imágenes</div>
+            <p>Tarjetas visuales con URLs de imágenes para comparar logos, productos o fotografías con un solo clic.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-toggle-left"></i> Sí / No</div>
+            <p>Botones de decisión rápida con pulgar arriba y abajo para respuestas binarias inmediatas.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-text-size"></i> Texto, Email, Número y Fechas</div>
+            <p>Campos de entrada específicos con validación de formato (correo electrónico válido, números con límites, fecha y hora).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: MODO QUIZ & EXÁMENES -->
+      <section class="guide-card" id="modo-quiz">
+        <div class="guide-header">
+          <div class="guide-icon-badge" style="background:var(--accent-purple-light);color:var(--accent-purple)">
+            <i class="ti ti-trophy"></i>
+          </div>
+          <div>
+            <h2>3. Modo Quiz, Evaluaciones & Tests con Puntaje</h2>
+            <div style="font-size:12px;color:var(--text3);font-weight:600">Corrección automática y pantallas de resultados</div>
+          </div>
+        </div>
+        <p class="guide-desc">
+          Puedes transformar cualquier encuesta en una <strong>evaluación formativa, test vocacional, trivia o examen de conocimientos</strong> con puntuación automática instantánea.
+        </p>
+
+        <div class="sub-section">
+          <h3><span class="step-pill">1</span> Activar el Modo Quiz</h3>
+          <p>En el panel derecho del constructor de la encuesta, activa el interruptor <strong>"Modo Test / Quiz"</strong>. Esto habilitará la sección de resultados por puntaje y los campos de puntos en cada pregunta tipo Quiz.</p>
+        </div>
+
+        <div class="sub-section">
+          <h3><span class="step-pill">2</span> Agregar preguntas de tipo "Test / Quiz"</h3>
+          <p>
+            Desde el panel izquierdo, haz clic en el botón violeta <strong>"Test / Quiz"</strong>. En cada opción podrás escribir el texto y asignar la cantidad de puntos que otorga (ej: <code>10 pts</code> a la respuesta correcta y <code>0 pts</code> a las incorrectas).
+          </p>
+        </div>
+
+        <div class="sub-section">
+          <h3><span class="step-pill">3</span> Configurar Pantallas de Resultados por Rangos</h3>
+          <p>
+            En la sección <strong>"Resultados del Quiz"</strong> del panel derecho, crea diferentes niveles según los puntos alcanzados por el estudiante:
+          </p>
+          <div class="grid-3" style="margin-top:10px">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px">
+              <strong style="color:#DC2626">Nivel Inicial</strong>
+              <div style="font-size:12px;color:var(--text3)">0 a 4 puntos</div>
+              <p style="font-size:12px;margin-top:4px">"¡Buen intento! Necesitas repasar los conceptos clave."</p>
+            </div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px">
+              <strong style="color:#F59E0B">Nivel Intermedio</strong>
+              <div style="font-size:12px;color:var(--text3)">5 a 8 puntos</div>
+              <p style="font-size:12px;margin-top:4px">"¡Muy bien! Tienes una base sólida sobre el tema."</p>
+            </div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px">
+              <strong style="color:#059669">Nivel Experto</strong>
+              <div style="font-size:12px;color:var(--text3)">9 a 10 puntos</div>
+              <p style="font-size:12px;margin-top:4px">"¡Excelente calificación! Dominas todos los conceptos."</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="banner-callout purple">
+          <i class="ti ti-award"></i>
+          <div>
+            <strong>Pantalla Final con Medalla y Calificación</strong>
+            <p style="font-size:13px;color:var(--text2);margin-top:2px">
+              Al finalizar, el usuario ve inmediatamente su puntaje total acumulado (ej: <code>8 / 10 pts</code>), la insignia de su nivel, la descripción explicativa y su color distintivo.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: LÓGICA CONDICIONAL -->
+      <section class="guide-card" id="logica-condicional">
+        <div class="guide-header">
+          <div class="guide-icon-badge" style="background:var(--primary-light);color:var(--primary)">
+            <i class="ti ti-git-branch"></i>
+          </div>
+          <div>
+            <h2>4. Lógica Condicional (Saltos y Ramificaciones)</h2>
+            <div style="font-size:12px;color:var(--text3);font-weight:600">Preguntas dinámicas que reaccionan a respuestas previas</div>
+          </div>
+        </div>
+        <p class="guide-desc">
+          La lógica condicional permite mostrar u ocultar preguntas dinámicamente según lo que haya contestado la persona anteriormente. Esto crea encuestas personalizadas sin preguntas irrelevantes.
+        </p>
+
+        <div class="sub-section">
+          <h3><i class="ti ti-check"></i> Cómo configurar una regla condicional:</h3>
+          <ol style="margin-left:1.5rem;font-size:14px;color:var(--text2);line-height:1.8">
+            <li>Haz clic sobre la pregunta que deseas condicionar para seleccionarla.</li>
+            <li>En el panel lateral derecho, busca el bloque <strong>"Lógica condicional"</strong> y activa el interruptor.</li>
+            <li>Selecciona la <strong>Pregunta fuente</strong> (cualquier pregunta ubicada antes de la actual).</li>
+            <li>Elige el <strong>Operador</strong>: <code>es igual a</code>, <code>no es igual a</code>, <code>contiene</code>, <code>fue respondida</code>, o comparaciones numéricas (<code>></code>, <code>≥</code>, <code><</code>, <code>≤</code>).</li>
+            <li>Indica el <strong>Valor esperado</strong> o selecciona la opción de la lista desplegable.</li>
+            <li>Si agregas varias reglas, puedes combinarlas con lógica <strong>TODAS (Y)</strong> o <strong>CUALQUIERA (O)</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="banner-callout green">
+          <i class="ti ti-bulb"></i>
+          <div>
+            <strong>Numeración Dinámica y Cascada Automática</strong>
+            <p style="font-size:13px;color:var(--text2);margin-top:2px">
+              OPPROS re-numera correlativamente en vivo todas las preguntas visibles (Pregunta 1, 2, 3...) y actualiza la barra de progreso sin saltos extraños para el encuestado.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: PRIVACIDAD Y MODOS DE ACCESO -->
+      <section class="guide-card" id="privacidad-modos">
+        <div class="guide-header">
+          <div class="guide-icon-badge" style="background:var(--accent-green-light);color:var(--accent-green)">
+            <i class="ti ti-shield-lock"></i>
+          </div>
+          <div>
+            <h2>5. Privacidad, Control de Acceso y Límites</h2>
+            <div style="font-size:12px;color:var(--text3);font-weight:600">Público, privado con lista blanca y restricciones</div>
+          </div>
+        </div>
+        <p class="guide-desc">
+          En el panel de ajustes de cada encuesta puedes configurar exactamente quién tiene permiso para ver y responder tu contenido:
+        </p>
+
+        <div class="grid-3">
+          <div class="item-card" style="border-top: 4px solid #10B981">
+            <div class="item-card-header"><i class="ti ti-world"></i> 1. Modo Público</div>
+            <p>La encuesta aparece en el explorador y feed general. Cualquier usuario puede responder anónimamente con el enlace directo.</p>
+          </div>
+          <div class="item-card" style="border-top: 4px solid #F59E0B">
+            <div class="item-card-header"><i class="ti ti-link"></i> 2. No listado</div>
+            <p>No aparece en el buscador público de OPPROS. Solo las personas a quienes les envíes el enlace o código QR podrán acceder.</p>
+          </div>
+          <div class="item-card" style="border-top: 4px solid #7C3AED">
+            <div class="item-card-header"><i class="ti ti-lock"></i> 3. Acceso Restringido</div>
+            <p>Exige inicio de sesión con Google y <strong>solo permite responder a los correos electrónicos</strong> autorizados en tu lista blanca.</p>
+          </div>
+        </div>
+
+        <div class="sub-section" style="margin-top:1.5rem">
+          <h3><i class="ti ti-clock"></i> Controles Temporales y Cupos:</h3>
+          <ul style="margin-left:1.5rem;font-size:14px;color:var(--text2);line-height:1.8">
+            <li><strong>Límite de respuestas:</strong> Define un cupo máximo (ej: <code>100 respuestas</code>). Al alcanzarse, la encuesta se cierra automáticamente.</li>
+            <li><strong>Fecha de cierre programada:</strong> Fija un día y horario límite. Posterior a esa fecha, la página informará que el período de recepción ha finalizado.</li>
+            <li><strong>Temporizador en vivo (Time limit):</strong> Configura un tiempo límite en minutos (ej: <code>15 min</code>). Aparece un cronómetro visible en la cabecera que envía automáticamente las respuestas si el tiempo expira.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 6: PLANTILLAS & EXPORTACIÓN -->
+      <section class="guide-card" id="plantillas-export">
+        <div class="guide-header">
+          <div class="guide-icon-badge" style="background:var(--primary-light);color:var(--primary)">
+            <i class="ti ti-file-spreadsheet"></i>
+          </div>
+          <div>
+            <h2>6. Plantillas, Formato ESDL & Exportación a Excel</h2>
+            <div style="font-size:12px;color:var(--text3);font-weight:600">Creación ultrarrápida en texto plano y reportes profesionales</div>
+          </div>
+        </div>
+        <p class="guide-desc">
+          Puedes redactar una encuesta completa en un bloc de notas o pedirle a una IA que la genere usando el formato estándar <strong>ESDL (.survey)</strong> de OPPROS:
+        </p>
+
+        <div class="code-block">
+# Encuesta de Ejemplo ESDL
+TITULO: Evaluación de Clima Laboral
+DESCRIPCION: Encuesta anual para el equipo
+COLOR: #C86A08
+
+P: ¿En qué departamento trabajas?
+TIPO: single
+OPCIONES: Tecnología, Ventas, Recursos Humanos, Marketing
+REQUERIDA: si
+
+P: ¿Qué tan satisfecho estás con el balance trabajo-vida?
+TIPO: rating
+ESTRELLAS: 5
+REQUERIDA: si
+
+P: Comentarios o sugerencias de mejora
+TIPO: textarea
+REQUERIDA: no
+        </div>
+
+        <p style="font-size:14px;color:var(--text2);margin-bottom:1.25rem">
+          Para cargarla, pulsa <strong>"Importar"</strong> en el constructor, pega el texto y se convertirá en una encuesta interactiva al instante.
+        </p>
+
+        <div class="sub-section">
+          <h3><i class="ti ti-download"></i> Descarga de Reportes y Datos:</h3>
+          <p>
+            Desde la pantalla de <strong>Estadísticas</strong> de tu encuesta, pulsa el botón <strong>"Exportar a Excel (.xlsx)"</strong> o <strong>"Descargar CSV"</strong> para obtener una hoja de cálculo profesional con cada respuesta clasificada por columnas, fecha, duración, usuario y puntaje.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 7: WIDGETS & EMBEBIDOS -->
+      <section class="guide-card" id="widgets-embebidos">
+        <div class="guide-header">
+          <div class="guide-icon-badge" style="background:#312E81;color:#FFFFFF">
+            <i class="ti ti-device-laptop"></i>
+          </div>
+          <div>
+            <h2>7. Widgets y Encuestas Embebidas en Sitios Web</h2>
+            <div style="font-size:12px;color:var(--text3);font-weight:600">Integración con WordPress, Shopify, React o cualquier web</div>
+          </div>
+        </div>
+        <p class="guide-desc">
+          Cualquier encuesta creada en OPPROS puede ser integrada directamente dentro de tu propio sitio web, blog o tienda virtual sin que tus clientes abandonen tu página.
+        </p>
+
+        <div class="grid-3" style="margin-bottom:1.5rem">
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-layout-bottombar"></i> Iframe Embebido</div>
+            <p>Se integra fluidamente en el cuerpo de tu página, artículo de blog o landing page adaptando su altura automáticamente.</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-app-window"></i> Pop-up Modal</div>
+            <p>Se abre al centro de la pantalla tras unos segundos o al hacer clic en un botón "Danos tu opinión".</p>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header"><i class="ti ti-message-circle-2"></i> Botón Flotante</div>
+            <p>Un botón discreto en la esquina inferior de la pantalla que despliega una encuesta rápida de 1 o 2 preguntas.</p>
+          </div>
+        </div>
+
+        <!-- Banner Interactivo destacado a embed-test.html -->
+        <div class="widgets-cta-box">
+          <div class="widgets-cta-text">
+            <h3>¿Quieres aprender a integrar widgets?</h3>
+            <p>
+              Preparamos un tutorial interactivo y sandbox en vivo donde puedes probar el código HTML/JavaScript, personalizar colores y copiar los snippets listos para usar en tu web.
+            </p>
+          </div>
+          <a href="embed-test.html" target="_blank" class="widgets-cta-btn">
+            <i class="ti ti-code"></i> Abrir Sandbox de Widgets ↗
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+          <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong>OPPROS Platform</strong>
+      </div>
+      <div>
+        <a href="index.html" style="color:var(--text2);text-decoration:none;margin-right:1rem">Inicio</a>
+        <a href="index.html#builder" style="color:var(--text2);text-decoration:none;margin-right:1rem">Crear Encuesta</a>
+        <a href="embed-test.html" target="_blank" style="color:var(--primary);text-decoration:none;font-weight:700">Tutorial de Widgets ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Theme Switcher Sync with OPPROS
+    function applySavedTheme() {
+      const saved = localStorage.getItem('oppros_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', saved);
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.className = saved === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+    }
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', current);
+      localStorage.setItem('oppros_theme', current);
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.className = current === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+    }
+    applySavedTheme();
+
+    // Mark tutorial as visited so popup doesn't prompt again
+    try {
+      localStorage.setItem('oppros_welcome_tutorial_dismissed', 'true');
+    } catch(e) {}
+  </script>
+
+</body>
+</html>

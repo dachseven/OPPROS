@@ -2,7 +2,7 @@
 // survey.js — Responder encuestas con auth, consentimiento y anti-duplicado
 // ============================================================
 
-import { getSurveys, getSurveyById, getResponses, addResponse, editResponse as editResponseInDb, checkUserResponded, isSurveyOpen, getSurveyClosedReason, getVisibleQuestions, uid, addSurveyFeedback } from './data.js';
+import { getSurveyById, getResponses, addResponse, editResponse as editResponseInDb, checkUserResponded, getSurveyClosedReason, getVisibleQuestions, uid, addSurveyFeedback } from './data.js';
 import { currentUser, loginWithGoogle, isAdmin } from './firebase-config.js';
 import { showScreen } from './data.js';
 import { t } from './i18n.js';
@@ -327,8 +327,8 @@ function renderTakeSurvey(editMode = false) {
   wrapper.innerHTML = `
     ${editBanner}${userBanner}${timerBadgeHtml}
     <div class="take-header">
-      <h1>${s.title}</h1>
-      ${s.description ? `<p>${s.description}</p>` : ''}
+      <h1>${escapeHtml(s.title || '')}</h1>
+      ${s.description ? `<p>${escapeHtml(s.description)}</p>` : ''}
     </div>
     ${s.showProgress !== false ? '<div class="progress-bar"><div class="progress-fill" id="take-progress" style="width:0%"></div></div>' : ''}
     <div id="take-questions">
@@ -365,14 +365,25 @@ function prefillAnswer(q, a) {
     case 'text': case 'textarea': case 'email': case 'number': case 'date': case 'time': { const el = document.querySelector(`[onchange*="setAnswer('${q.id}'"]`); if (el) el.value = a; break; }
     case 'dropdown': { const sel = document.querySelector(`select[onchange*="${q.id}"]`); if (sel) sel.value = a; break; }
     case 'matrix': {
-      if (a && a.row && a.col) {
+      if (a && typeof a === 'object') {
         const rows = q.matrixRows || [];
         const cols = q.matrixCols || [];
-        const ri = rows.indexOf(a.row);
-        const ci = cols.indexOf(a.col);
-        if (ri >= 0 && ci >= 0) {
-          const el = document.getElementById(`matrix-${q.id}-${ri}-${ci}`);
-          if (el) el.checked = true;
+        if (a.row && a.col) {
+          const ri = rows.indexOf(a.row);
+          const ci = cols.indexOf(a.col);
+          if (ri >= 0 && ci >= 0) {
+            const el = document.getElementById(`matrix-${q.id}-${ri}-${ci}`);
+            if (el) el.checked = true;
+          }
+        } else {
+          Object.entries(a).forEach(([r, c]) => {
+            const ri = rows.indexOf(r);
+            const ci = cols.indexOf(c);
+            if (ri >= 0 && ci >= 0) {
+              const el = document.getElementById(`matrix-${q.id}-${ri}-${ci}`);
+              if (el) el.checked = true;
+            }
+          });
         }
       }
       break;
@@ -380,26 +391,8 @@ function prefillAnswer(q, a) {
     case 'ranking': {
       if (Array.isArray(a)) {
         takeAnswers[q.id] = a;
-        const container = document.getElementById(`ranking-${q.id}`);
-        if (container) {
-          container.innerHTML = a.map((item, k) => `
-            <div class="ranking-item" id="rank-${q.id}-${k}" draggable="true" ondragstart="rankingDragStart(event,'${q.id}')" ondragover="rankingDragOver(event)" ondrop="rankingDrop(event,'${q.id}',${k})" ondragend="rankingDragEnd(event)" style="
-              display:flex;
-              align-items:center;
-              gap:12px;
-              padding:12px;
-              border:1px solid var(--border);
-              border-radius:6px;
-              background:var(--surface2);
-              cursor:move;
-              user-select:none;
-              transition:background 0.2s
-            ">
-              <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px">${k+1}</span>
-              <span style="flex:1;font-weight:500">${item}</span>
-              <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px"></i>
-            </div>
-          `).join('');
+        if (typeof renderRankingDOM === 'function') {
+          renderRankingDOM(q.id);
         }
       }
       break;
@@ -409,15 +402,15 @@ function prefillAnswer(q, a) {
 
 function renderTakeQuestion(q, i) {
   const required = q.required ? '<span class="required">*</span>' : '';
-  const desc = q.description ? `<p class="desc">${q.description}</p>` : '';
+  const desc = q.description ? `<p class="desc">${escapeHtml(q.description)}</p>` : '';
   let input = '';
 
   switch (q.type) {
     case 'text':
-      input = `<input class="take-input" type="text" placeholder="Tu respuesta..." maxlength="250" value="${(takeAnswers[q.id]||'').toString().replace(/"/g,'&quot;')}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      input = `<input class="take-input" type="text" placeholder="Tu respuesta..." maxlength="250" value="${escapeHtml(takeAnswers[q.id]||'')}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
       break;
     case 'email':
-      input = `<input class="take-input" type="email" placeholder="email@ejemplo.com" maxlength="120" value="${(takeAnswers[q.id]||'').toString().replace(/"/g,'&quot;')}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      input = `<input class="take-input" type="email" placeholder="email@ejemplo.com" maxlength="120" value="${escapeHtml(takeAnswers[q.id]||'')}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
       break;
     case 'number':
       input = `<input class="take-input" type="number" placeholder="Ingresa un número" min="-9007199254740991" max="9007199254740991" value="${takeAnswers[q.id]!==undefined?takeAnswers[q.id]:''}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
@@ -429,7 +422,7 @@ function renderTakeQuestion(q, i) {
       input = `<input class="take-input" type="time" value="${takeAnswers[q.id]||''}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
       break;
     case 'textarea':
-      input = `<textarea class="take-input take-textarea" placeholder="Escribe tu respuesta..." maxlength="2000" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">${takeAnswers[q.id]||''}</textarea>`;
+      input = `<textarea class="take-input take-textarea" placeholder="Escribe tu respuesta..." maxlength="2000" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">${escapeHtml(takeAnswers[q.id]||'')}</textarea>`;
       break;
     case 'yes_no':
       input = `<div style="display:flex;gap:10px">
@@ -438,15 +431,15 @@ function renderTakeQuestion(q, i) {
       </div>`;
       break;
     case 'single':
-      input = (q.options || []).map((opt, k) => `<div class="take-option" id="single-${q.id}-${k}" onclick="setSingle('${q.id}','${opt.replace(/'/g,"\\'")}',${k})"><input type="radio" name="${q.id}"> ${opt}</div>`).join('');
+      input = (q.options || []).map((opt, k) => `<div class="take-option" id="single-${q.id}-${k}" onclick="setSingle('${q.id}','${opt.replace(/'/g,"\\'").replace(/"/g,'&quot;')}',${k})"><input type="radio" name="${q.id}"> ${escapeHtml(opt)}</div>`).join('');
       break;
     case 'multi':
-      input = (q.options || []).map((opt, k) => `<div class="take-option" id="multi-${q.id}-${k}" onclick="toggleMulti('${q.id}','${opt.replace(/'/g,"\\'")}',this)"><input type="checkbox" id="chk-${q.id}-${k}"> ${opt}</div>`).join('');
+      input = (q.options || []).map((opt, k) => `<div class="take-option" id="multi-${q.id}-${k}" onclick="toggleMulti('${q.id}','${opt.replace(/'/g,"\\'").replace(/"/g,'&quot;')}',this)"><input type="checkbox" id="chk-${q.id}-${k}"> ${escapeHtml(opt)}</div>`).join('');
       break;
     case 'dropdown':
       input = `<select class="take-input" onchange="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()">
         <option value="">Selecciona una opción</option>
-        ${(q.options||[]).map(o=>`<option ${o===takeAnswers[q.id]?'selected':''}>${o}</option>`).join('')}
+        ${(q.options||[]).map(o=>`<option ${o===takeAnswers[q.id]?'selected':''}>${escapeHtml(o)}</option>`).join('')}
       </select>`;
       break;
     case 'slider':
@@ -454,9 +447,9 @@ function renderTakeQuestion(q, i) {
         <input type="range" style="width:100%" min="${q.sliderMin||0}" max="${q.sliderMax||100}" step="${q.sliderStep||1}" value="${takeAnswers[q.id]??q.sliderMin??0}" id="slider-${q.id}"
           oninput="setAnswer('${q.id}',Number(this.value));document.getElementById('sval-${q.id}').textContent=this.value;refreshVisibility();updateProgress()">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:4px">
-          <span>${q.labelLeft||q.sliderMin||0}</span>
+          <span>${escapeHtml(String(q.labelLeft||q.sliderMin||0))}</span>
           <span id="sval-${q.id}" style="font-weight:600;color:var(--primary)">${takeAnswers[q.id]??q.sliderMin??0}</span>
-          <span>${q.labelRight||q.sliderMax||100}</span>
+          <span>${escapeHtml(String(q.labelRight||q.sliderMax||100))}</span>
         </div>
       </div>`;
       break;
@@ -477,55 +470,67 @@ function renderTakeQuestion(q, i) {
       const opts = q.quizOpts || [];
       const multi = q.quizMulti;
       if (multi) {
-        input = opts.map((o, k) => `<div class="take-option" id="quiz-${q.id}-${k}" onclick="toggleQuizMulti('${q.id}',${k},this)"><input type="checkbox" id="qchk-${q.id}-${k}"> ${o.label}</div>`).join('');
+        input = opts.map((o, k) => `<div class="take-option" id="quiz-${q.id}-${k}" onclick="toggleQuizMulti('${q.id}',${k},this)"><input type="checkbox" id="qchk-${q.id}-${k}"> ${escapeHtml(o.label || '')}</div>`).join('');
       } else {
-        input = opts.map((o, k) => `<div class="take-option" id="quiz-${q.id}-${k}" onclick="setQuizSingle('${q.id}',${k})"><input type="radio" name="quiz-${q.id}"> ${o.label}</div>`).join('');
+        input = opts.map((o, k) => `<div class="take-option" id="quiz-${q.id}-${k}" onclick="setQuizSingle('${q.id}',${k})"><input type="radio" name="quiz-${q.id}"> ${escapeHtml(o.label || '')}</div>`).join('');
       }
       break;
     }
     case 'matrix': {
       const rows = q.matrixRows || ['Fila 1'];
       const cols = q.matrixCols || ['Columna 1', 'Columna 2'];
+      const currentAns = takeAnswers[q.id];
       input = `<div style="overflow-x:auto">
         <table class="matrix-table" style="width:100%;border-collapse:collapse;font-size:13px">
           <tr>
             <th style="padding:8px;border:1px solid var(--border);text-align:left;background:var(--surface2)"></th>
-            ${cols.map(c => `<th style="padding:8px;border:1px solid var(--border);background:var(--surface2);font-weight:600;text-align:center">${c}</th>`).join('')}
+            ${cols.map(c => `<th style="padding:8px;border:1px solid var(--border);background:var(--surface2);font-weight:600;text-align:center">${escapeHtml(c)}</th>`).join('')}
           </tr>
-          ${rows.map((r, ri) => `
+          ${rows.map((r, ri) => {
+            const rowVal = typeof currentAns === 'object' && currentAns !== null ? (currentAns[r] ?? (currentAns.row === r ? currentAns.col : undefined)) : undefined;
+            return `
             <tr>
-              <td style="padding:8px;border:1px solid var(--border);background:var(--surface2);font-weight:500">${r}</td>
-              ${cols.map((c, ci) => `
+              <td style="padding:8px;border:1px solid var(--border);background:var(--surface2);font-weight:500">${escapeHtml(r)}</td>
+              ${cols.map((c, ci) => {
+                const isChecked = rowVal === c;
+                return `
                 <td style="padding:8px;border:1px solid var(--border);text-align:center">
-                  <input type="radio" name="matrix-${q.id}-${ri}" id="matrix-${q.id}-${ri}-${ci}" onchange="setMatrixAnswer('${q.id}','${r.replace(/'/g,"\\'")}','${c.replace(/'/g,"\\'")}',this)" style="cursor:pointer">
+                  <input type="radio" name="matrix-${q.id}-${ri}" id="matrix-${q.id}-${ri}-${ci}" ${isChecked ? 'checked' : ''} onchange="setMatrixAnswer('${q.id}','${r.replace(/'/g,"\\'")}','${c.replace(/'/g,"\\'")}',this)" style="cursor:pointer">
                 </td>
-              `).join('')}
+              `;}).join('')}
             </tr>
-          `).join('')}
+          `;}).join('')}
         </table>
       </div>`;
       break;
     }
     case 'ranking': {
       const items = q.rankingItems || ['Elemento 1', 'Elemento 2'];
-      const answer = takeAnswers[q.id] || items;
+      if (!takeAnswers[q.id] || !Array.isArray(takeAnswers[q.id]) || takeAnswers[q.id].length === 0) {
+        takeAnswers[q.id] = [...items];
+      }
+      const answer = takeAnswers[q.id];
       input = `<div class="ranking-container" id="ranking-${q.id}" style="display:flex;flex-direction:column;gap:8px">
         ${answer.map((item, k) => `
           <div class="ranking-item" id="rank-${q.id}-${k}" draggable="true" ondragstart="rankingDragStart(event,'${q.id}')" ondragover="rankingDragOver(event)" ondrop="rankingDrop(event,'${q.id}',${k})" ondragend="rankingDragEnd(event)" style="
             display:flex;
             align-items:center;
-            gap:12px;
-            padding:12px;
+            gap:10px;
+            padding:10px 12px;
             border:1px solid var(--border);
-            border-radius:6px;
+            border-radius:8px;
             background:var(--surface2);
             cursor:move;
             user-select:none;
             transition:background 0.2s
           ">
-            <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px">${k+1}</span>
-            <span style="flex:1;font-weight:500">${item}</span>
-            <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px"></i>
+            <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px;flex-shrink:0">${k+1}</span>
+            <span style="flex:1;font-weight:500;font-size:14px">${escapeHtml(item)}</span>
+            <div style="display:flex;align-items:center;gap:4px">
+              <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();moveRankingItem('${q.id}',${k},-1)" ${k===0?'disabled style="opacity:0.3;cursor:not-allowed"':''} title="Subir"><i class="ti ti-chevron-up"></i></button>
+              <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();moveRankingItem('${q.id}',${k},1)" ${k===answer.length-1?'disabled style="opacity:0.3;cursor:not-allowed"':''} title="Bajar"><i class="ti ti-chevron-down"></i></button>
+              <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px;margin-left:4px" title="Arrastrar para ordenar"></i>
+            </div>
           </div>
         `).join('')}
       </div>`;
@@ -536,9 +541,9 @@ function renderTakeQuestion(q, i) {
       const multi = q.imageMulti;
       input = `<div class="image-choice-grid">${opts.map((o, k) => {
         const imgContent = o.imageUrl
-          ? `<img src="${o.imageUrl}" alt="${o.label}" style="width:100%;height:100px;object-fit:cover;">`
+          ? `<img src="${o.imageUrl}" alt="${escapeHtml(o.label || '')}" style="width:100%;height:100px;object-fit:cover;">`
           : `<div style="height:100px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--text3)"><i class="ti ti-photo" style="font-size:28px"></i></div>`;
-        return `<div class="image-choice-item" id="imgc-${q.id}-${k}" onclick="${multi?`toggleImageChoice('${q.id}',${k},this)`:`setImageChoice('${q.id}',${k})`}" style="cursor:pointer">${imgContent}<p>${o.label}</p></div>`;
+        return `<div class="image-choice-item" id="imgc-${q.id}-${k}" onclick="${multi?`toggleImageChoice('${q.id}',${k},this)`:`setImageChoice('${q.id}',${k})`}" style="cursor:pointer">${imgContent}<p>${escapeHtml(o.label || '')}</p></div>`;
       }).join('')}</div>`;
       break;
     }
@@ -547,7 +552,10 @@ function renderTakeQuestion(q, i) {
   }
 
   return `<div class="take-card" id="take-card-${q.id}">
-    <h3>Pregunta <span class="q-number">${i+1}</span>. ${q.text || '(sin texto)'}${required}</h3>
+    <h3>Pregunta <span class="q-number">${i+1}</span>. ${escapeHtml(q.text || '(sin texto)')}${required}</h3>
+    ${desc}
+    ${input}
+  </div>`;
     ${desc}
     ${input}
   </div>`;
@@ -649,12 +657,18 @@ window.toggleImageChoice = (id, optIdx, el) => {
 };
 
 // Matrix answer handler
+// Matrix answer handler
 window.setMatrixAnswer = (id, row, col, el) => {
-  takeAnswers[id] = { row, col };
-  refreshVisibility(); updateProgress();
+  if (typeof takeAnswers[id] !== 'object' || takeAnswers[id] === null || takeAnswers[id].row !== undefined) {
+    const prev = (takeAnswers[id] && takeAnswers[id].row) ? { [takeAnswers[id].row]: takeAnswers[id].col } : {};
+    takeAnswers[id] = prev;
+  }
+  takeAnswers[id][row] = col;
+  refreshVisibility();
+  updateProgress();
 };
 
-// Ranking drag-drop handlers
+// Ranking drag-drop & mobile move handlers
 let rankingDragData = null;
 window.rankingDragStart = (e, id) => {
   rankingDragData = { id, index: parseInt(e.target.closest('.ranking-item').id.split('-').pop()) };
@@ -666,42 +680,68 @@ window.rankingDragOver = (e) => {
   e.dataTransfer.dropEffect = 'move';
 };
 
+function renderRankingDOM(id) {
+  const container = document.getElementById(`ranking-${id}`);
+  if (!container || !takeAnswers[id] || !Array.isArray(takeAnswers[id])) return;
+  const arr = takeAnswers[id];
+  container.innerHTML = arr.map((item, k) => `
+    <div class="ranking-item" id="rank-${id}-${k}" draggable="true" ondragstart="rankingDragStart(event,'${id}')" ondragover="rankingDragOver(event)" ondrop="rankingDrop(event,'${id}',${k})" ondragend="rankingDragEnd(event)" style="
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:var(--surface2);
+      cursor:move;
+      user-select:none;
+      transition:background 0.2s
+    ">
+      <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px;flex-shrink:0">${k+1}</span>
+      <span style="flex:1;font-weight:500;font-size:14px">${escapeHtml(item)}</span>
+      <div style="display:flex;align-items:center;gap:4px">
+        <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();moveRankingItem('${id}',${k},-1)" ${k===0?'disabled style="opacity:0.3;cursor:not-allowed"':''} title="Subir"><i class="ti ti-chevron-up"></i></button>
+        <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();moveRankingItem('${id}',${k},1)" ${k===arr.length-1?'disabled style="opacity:0.3;cursor:not-allowed"':''} title="Bajar"><i class="ti ti-chevron-down"></i></button>
+        <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px;margin-left:4px" title="Arrastrar para ordenar"></i>
+      </div>
+    </div>
+  `).join('');
+}
+window.renderRankingDOM = renderRankingDOM;
+
+window.moveRankingItem = (id, fromIndex, direction) => {
+  if (!takeSurveyData) return;
+  const q = takeSurveyData.questions.find(x => x.id === id);
+  if (!q) return;
+  if (!takeAnswers[id] || !Array.isArray(takeAnswers[id])) {
+    takeAnswers[id] = [...(q.rankingItems || [])];
+  }
+  const toIndex = fromIndex + direction;
+  if (toIndex < 0 || toIndex >= takeAnswers[id].length) return;
+
+  const [item] = takeAnswers[id].splice(fromIndex, 1);
+  takeAnswers[id].splice(toIndex, 0, item);
+
+  renderRankingDOM(id);
+  refreshVisibility();
+  updateProgress();
+};
+
 window.rankingDrop = (e, id, dropIndex) => {
   e.preventDefault();
   if (!rankingDragData || rankingDragData.id !== id) return;
   const dragIndex = rankingDragData.index;
   if (dragIndex === dropIndex) return;
   
-  if (!takeAnswers[id]) takeAnswers[id] = takeSurveyData.questions.find(q => q.id === id)?.rankingItems || [];
+  if (!takeAnswers[id]) takeAnswers[id] = [...(takeSurveyData.questions.find(q => q.id === id)?.rankingItems || [])];
   if (!Array.isArray(takeAnswers[id])) return;
   
   const [dragged] = takeAnswers[id].splice(dragIndex, 1);
   takeAnswers[id].splice(dropIndex, 0, dragged);
   
-  // Re-render ranking
-  const container = document.getElementById(`ranking-${id}`);
-  if (container) {
-    container.innerHTML = takeAnswers[id].map((item, k) => `
-      <div class="ranking-item" id="rank-${id}-${k}" draggable="true" ondragstart="rankingDragStart(event,'${id}')" ondragover="rankingDragOver(event)" ondrop="rankingDrop(event,'${id}',${k})" ondragend="rankingDragEnd(event)" style="
-        display:flex;
-        align-items:center;
-        gap:12px;
-        padding:12px;
-        border:1px solid var(--border);
-        border-radius:6px;
-        background:var(--surface2);
-        cursor:move;
-        user-select:none;
-        transition:background 0.2s
-      ">
-        <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px">${k+1}</span>
-        <span style="flex:1;font-weight:500">${item}</span>
-        <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px"></i>
-      </div>
-    `).join('');
-  }
-  
-  refreshVisibility(); updateProgress();
+  renderRankingDOM(id);
+  refreshVisibility();
+  updateProgress();
 };
 
 window.rankingDragEnd = (e) => {
@@ -788,9 +828,16 @@ window.submitSurvey = async function(isAutoSubmit = false) {
 
   if (!isAutoSubmit) {
     for(const q of s.questions) {
-      if(!visibleIds.has(q.id)||!q.required) continue;
+      if(!visibleIds.has(q.id)) continue;
+      // Auto-populate default ranking order if untouched
+      if (q.type === 'ranking' && (!takeAnswers[q.id] || !Array.isArray(takeAnswers[q.id]) || !takeAnswers[q.id].length)) {
+        takeAnswers[q.id] = [...(q.rankingItems || [])];
+      }
+      if (!q.required) continue;
       const a = takeAnswers[q.id];
-      const isEmpty = a===undefined||a===null||a===''||(Array.isArray(a)&&!a.length)||(typeof a==='object'&&a.selectedIdxs!==undefined&&a.selectedIdxs.length===0);
+      const isMatrixEmpty = q.type === 'matrix' && (!a || typeof a !== 'object' || Object.keys(a).length === 0);
+      const isQuizEmpty = typeof a === 'object' && a !== null && a.selectedIdxs !== undefined && a.selectedIdxs.length === 0;
+      const isEmpty = isMatrixEmpty || a === undefined || a === null || a === '' || (Array.isArray(a) && !a.length) || isQuizEmpty;
       if(isEmpty) {
         const card = document.getElementById(`take-card-${q.id}`);
         if(card) { card.scrollIntoView({behavior:'smooth',block:'center'}); card.style.borderColor='var(--danger)'; setTimeout(()=>card.style.borderColor='',2000); }
@@ -830,8 +877,13 @@ window.submitSurvey = async function(isAutoSubmit = false) {
   // Filter answers to include only questions that are currently visible
   const cleanAnswers = {};
   s.questions.forEach(q => {
-    if (visibleIds.has(q.id) && takeAnswers[q.id] !== undefined) {
-      cleanAnswers[q.id] = takeAnswers[q.id];
+    if (visibleIds.has(q.id)) {
+      if (q.type === 'ranking' && (!takeAnswers[q.id] || !Array.isArray(takeAnswers[q.id]) || !takeAnswers[q.id].length)) {
+        takeAnswers[q.id] = [...(q.rankingItems || [])];
+      }
+      if (takeAnswers[q.id] !== undefined) {
+        cleanAnswers[q.id] = takeAnswers[q.id];
+      }
     }
   });
 
