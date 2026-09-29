@@ -877,6 +877,11 @@ nav {
 .builder-panel-toggle { display: none; }
 /* Clase para ocultar botones no críticos en mobile */
 .nav-mobile-hide { display: flex; }
+.mobile-tutorial-banner { display: none !important; }
+
+@media (max-width: 768px) {
+  .mobile-tutorial-banner { display: flex !important; }
+}
 
 
 @media (max-width: 768px) {

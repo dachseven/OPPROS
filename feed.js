@@ -97,6 +97,18 @@ export async function renderHomeScreen() {
         </div>
       </div>
 
+      <!-- MOBILE-ONLY TUTORIAL BANNER -->
+      <a href="tutorial.html" class="mobile-tutorial-banner" style="display:none;text-decoration:none;align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(135deg,var(--primary-light),rgba(245,158,11,.1));border:1.5px solid rgba(200,106,8,.25);border-radius:14px;margin-bottom:1.25rem;cursor:pointer;transition:all .15s">
+        <div style="width:40px;height:40px;flex-shrink:0;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px">
+          <i class="ti ti-book"></i>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13.5px;font-weight:800;color:var(--text);margin-bottom:2px">Guía completa de OPPROS</div>
+          <div style="font-size:12px;color:var(--text3);line-height:1.4">Aprende a crear encuestas, tests, quizzes y más →</div>
+        </div>
+        <i class="ti ti-chevron-right" style="color:var(--primary);font-size:18px;flex-shrink:0"></i>
+      </a>
+
       <!-- FEATURED / RECENT PUBLIC SURVEYS -->
       <div class="feed-section">
         <div class="section-header">
