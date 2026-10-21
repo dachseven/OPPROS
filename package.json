@@ -1,0 +1,17 @@
+{
+  "name": "oppros",
+  "version": "2.0.0",
+  "description": "OPPROS — Plataforma y Sistema de Creación, Gestión y Análisis de Encuestas",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run_all.js"
+  },
+  "keywords": [
+    "surveys",
+    "forms",
+    "quiz",
+    "analytics"
+  ],
+  "author": "OPPROS",
+  "license": "Private"
+}

@@ -163,6 +163,7 @@
     <button class="nav-btn nav-mobile-hide" onclick="previewSurvey()" title="Vista previa"><i class="ti ti-eye"></i><span class="nav-txt"> Vista previa</span></button>
     <button class="nav-btn nav-mobile-hide" onclick="openImportModal()" title="Importar"><i class="ti ti-file-import"></i><span class="nav-txt"> Importar</span></button>
     <button class="nav-btn nav-mobile-hide" onclick="if(window.currentSurvey?.id) openShareModal(window.currentSurvey.id, window.currentSurvey.ownerId||window.currentSurvey._ownerId, window.currentSurvey.title)" title="Compartir y QR"><i class="ti ti-share"></i><span class="nav-txt"> Compartir</span></button>
+    <button class="nav-btn" onclick="resetBuilderSurvey()" title="Borrar encuesta y empezar de cero" style="color:var(--danger, #ef4444)"><i class="ti ti-trash"></i><span class="nav-txt" data-i18n="builder.clearSurvey"> Borrar</span></button>
     <button class="nav-btn" onclick="saveSurvey()" title="Guardar"><i class="ti ti-device-floppy"></i><span class="nav-txt" data-i18n="builder.saveSurvey"> Guardar</span></button>
     <button class="nav-btn primary" onclick="publishSurveyFromBuilder()" title="Publicar encuesta ahora"><i class="ti ti-rocket"></i><span class="nav-txt" data-i18n="builder.publish"> Publicar</span></button>
 
@@ -416,6 +417,20 @@
         <p class="text-muted" style="font-size:11px;margin-bottom:10px">Definí qué resultado se muestra según el puntaje total obtenido.</p>
         <div id="quiz-results-list"></div>
         <button class="btn-sm" onclick="addQuizResult()" style="width:100%;margin-top:4px;border-color:#C4B5FD;color:#7C3AED"><i class="ti ti-plus"></i> Agregar resultado</button>
+      </div>
+
+      <!-- ZONA DE DESCARTE / EMPEZAR DE CERO -->
+      <div class="divider" style="margin:1.5rem 0 1rem"></div>
+      <div style="padding:12px;border:1px dashed rgba(239,68,68,0.4);border-radius:var(--radius);background:rgba(239,68,68,0.03);text-align:center">
+        <div style="font-size:12px;font-weight:600;color:var(--danger,#ef4444);margin-bottom:4px;display:flex;align-items:center;justify-content:center;gap:6px">
+          <i class="ti ti-alert-triangle"></i> ¿Descartar encuesta?
+        </div>
+        <p class="text-muted" style="font-size:11px;margin:0 0 10px;line-height:1.4">
+          Si no te gusta cómo está quedando, podés borrarla toda y empezar de cero con una encuesta en blanco.
+        </p>
+        <button class="btn-sm" onclick="resetBuilderSurvey()" style="width:100%;color:var(--danger,#ef4444);border-color:rgba(239,68,68,0.4);background:transparent;justify-content:center">
+          <i class="ti ti-trash"></i> Borrar encuesta y empezar de cero
+        </button>
       </div>
     </div>
   </div>
@@ -722,6 +737,20 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
           <span class="badge" style="background:var(--surface2);color:var(--text)"><i class="ti ti-flask"></i> ciencia</span>
           <span class="badge" style="background:var(--surface2);color:var(--text)"><i class="ti ti-box"></i> otros</span>
         </div>
+      </div>
+
+      <div style="margin-bottom:1.2rem">
+        <strong><i class="ti ti-check" style="color:var(--success)"></i> Respuestas correctas y evaluaciones (Exámenes / Quizzes):</strong>
+        <p style="font-size:12px;color:var(--text2);margin:4px 0 6px">
+          Podés indicarle a la IA que cree exámenes o cuestionarios calificados. Cualquier tipo de pregunta puede incluir respuesta(s) correcta(s) y puntaje:
+        </p>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:12px;font-family:monospace">
+          correcta: Respuesta Esperada | Sinónimo Alternativo<br>
+          puntos: 5
+        </div>
+        <p style="font-size:11px;color:var(--text3);margin:4px 0 0">
+          Totalmente compatible con los 17 tipos de preguntas (selección, texto, matriz fila=columna, ranking en orden, numéricos, etc.).
+        </p>
       </div>
 
       <div style="margin-bottom:1.2rem">
@@ -1421,6 +1450,7 @@ function goToHome() { if (typeof window.goToHome === 'function') window.goToHome
 window.goToHome = goToHome;
 
 function newSurvey()              { window._newSurvey             && window._newSurvey(); }
+function resetBuilderSurvey()      { if (typeof window.resetBuilderSurvey === 'function') window.resetBuilderSurvey(); }
 function doLogin()                { window._doLogin               && window._doLogin(); }
 function doLogout()               { window._doLogout              && window._doLogout(); }
 function adminNav(s,b)            { window._adminNav              && window._adminNav(s,b); }

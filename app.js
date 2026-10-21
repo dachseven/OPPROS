@@ -268,17 +268,32 @@ VALORES PERMITIDOS:
 - visibilidad: public | private_link | private_access
 - progreso / editable / login / quiz / obligatoria: si | no
 
+RESPUESTAS CORRECTAS Y PUNTAJES (EVALUACIONES Y QUIZZES):
+Cualquier pregunta puede incluir respuesta(s) correcta(s) y puntaje:
+- correcta: [valor o valores separados por '|']
+- puntos: [número de puntos, ej: 5, 10, etc.] (por defecto 1 si tiene correcta)
+Formatos de 'correcta:' según el tipo:
+  * una opcion / desplegable / si_no / imagen: correcta: Opción A
+  * multiple: correcta: Opción A | Opción B (el usuario debe marcar ambas)
+  * texto / texto largo / email: correcta: Buenos Aires | CABA | Capital (acepta sinónimos)
+  * numero / deslizable: correcta: 42
+  * fecha / hora: correcta: 2026-05-25 | correcta: 14:30
+  * calificacion / nps: correcta: 5 | correcta: 10
+  * matriz: correcta: Fila 1=Columna A | Fila 2=Columna B
+  * ranking: correcta: Elemento 1 | Elemento 2 | Elemento 3 (orden exacto)
+  * quiz: quiz_opciones: Opción A=10 | Opción B=0  (o 'correcta: Opción A')
+
 --------------------------------------------------------------
   SECCIÓN 1: METADATOS Y CONFIGURACIÓN GLOBAL
 --------------------------------------------------------------
 
 [ENCUESTA]
-titulo: Encuesta de Experiencia y Satisfacción
-descripcion: Tus respuestas nos ayudan a entender tu experiencia y seguir mejorando.
+titulo: Encuesta de Experiencia y Evaluación
+descripcion: Tus respuestas nos ayudan a entender tu experiencia y evaluar tus conocimientos.
 categoria: tecnologia
 estado: active
 visibilidad: public
-gracias: ¡Muchas gracias por ayudarnos a mejorar!
+gracias: ¡Muchas gracias por participar!
 progreso: si
 editable: no
 login: no
@@ -293,27 +308,33 @@ emails_restringidos:
 
 [PREGUNTAS]
 
-# 1. TEXTO CORTO
-Q: ¿Cuál es tu nombre o apodo?
+# 1. TEXTO CORTO (CON RESPUESTA CORRECTA Y SINÓNIMOS)
+Q: ¿Cuál es el satélite natural de la Tierra?
 tipo: texto
-obligatoria: no
-descripcion: Ingresá tu nombre opcionalmente.
+obligatoria: si
+descripcion: Ingresá el nombre común.
+correcta: Luna | La Luna
+puntos: 2
 
 # 2. TEXTO LARGO (ÁREA DE TEXTO)
 Q: ¿Tenés algún comentario adicional o sugerencia?
 tipo: texto largo
 obligatoria: no
 
-# 3. SELECCIÓN ÚNICA (UNA OPCIÓN / RADIO)
-Q: ¿Cuál es tu nivel de satisfacción general?
+# 3. SELECCIÓN ÚNICA (UNA OPCIÓN / RADIO CON RESPUESTA CORRECTA)
+Q: ¿Cuál es el planeta más grande del sistema solar?
 tipo: una opcion
-opciones: Excelente | Bueno | Regular | Malo
+opciones: Marte | Júpiter | Saturno | Neptuno
+correcta: Júpiter
+puntos: 3
 obligatoria: si
 
-# 4. SELECCIÓN MÚLTIPLE (CHECKBOXES)
-Q: ¿Qué canales de comunicación preferís?
+# 4. SELECCIÓN MÚLTIPLE (CHECKBOXES CON RESPUESTAS CORRECTAS)
+Q: ¿Cuáles de estos lenguajes se usan principalmente en la Web?
 tipo: multiple
-opciones: Email | WhatsApp | Llamada | Redes Sociales
+opciones: JavaScript | HTML | Cobol | CSS
+correcta: JavaScript | HTML | CSS
+puntos: 3
 obligatoria: no
 
 # 5. MENÚ DESPLEGABLE (DROPDOWN)
@@ -321,10 +342,12 @@ Q: Seleccioná tu provincia o región
 tipo: desplegable
 opciones: Buenos Aires | CABA | Córdoba | Santa Fe | Mendoza | Otra
 
-# 6. SÍ / NO (BOOLEANO)
-Q: ¿Es la primera vez que usás nuestra plataforma?
+# 6. SÍ / NO (BOOLEANO CON RESPUESTA CORRECTA)
+Q: ¿El agua hierve a 100°C a nivel del mar?
 tipo: si_no
 obligatoria: si
+correcta: sí
+puntos: 1
 
 # 7. CALIFICACIÓN (ESTRELLAS)
 Q: Evalúa la atención recibida por nuestro equipo
@@ -345,10 +368,12 @@ paso: 1
 etiqueta_izq: 0 hs
 etiqueta_der: 24 hs
 
-# 10. ENTRADA NUMÉRICA (ENTEROS GRANDES)
-Q: ¿En qué año naciste?
+# 10. ENTRADA NUMÉRICA (CON RESPUESTA EXACTA)
+Q: ¿En qué año llegó el ser humano a la Luna?
 tipo: numero
 obligatoria: si
+correcta: 1969
+puntos: 5
 
 # 11. FECHA
 Q: Indicá la fecha del evento
@@ -363,24 +388,30 @@ Q: Ingresá tu email de contacto
 tipo: email
 obligatoria: si
 
-# 14. OPCIÓN POR IMÁGENES
-Q: Seleccioná el diseño de interfaz que más te gusta
+# 14. OPCIÓN POR IMÁGENES (CON RESPUESTA CORRECTA)
+Q: Seleccioná la imagen que corresponde a un servidor
 tipo: imagen
-imagenes: Opción A=https://images.unsplash.com/photo-1507238691740-187a5b1d37b8 | Opción B=https://images.unsplash.com/photo-1498050108023-c5249f4df085
+imagenes: Servidor=https://images.unsplash.com/photo-1558494949-ef010cbdcc31 | Smartphone=https://images.unsplash.com/photo-1511707171634-5f897ff02aa9
+correcta: Servidor
+puntos: 2
 multi_imagen: no
 
-# 15. MATRIZ DE OPCIONES
-Q: Calificá los siguientes aspectos del servicio
+# 15. MATRIZ DE OPCIONES (CON RESPUESTAS CORRECTAS POR FILA)
+Q: Asocia cada país con su capital
 tipo: matriz
-filas: Rapidez de entrega | Calidad del producto | Atención al cliente
-columnas: Excelente | Bueno | Regular | Malo
+filas: Argentina | Francia | Japón
+columnas: Buenos Aires | París | Tokio | Roma
+correcta: Argentina=Buenos Aires | Francia=París | Japón=Tokio
+puntos: 6
 
-# 16. RANKING / ORDENAMIENTO
-Q: Ordená las siguientes características según tu prioridad
+# 16. RANKING / ORDENAMIENTO (CON SECUENCIA CORRECTA)
+Q: Ordená cronológicamente las siguientes etapas de la historia
 tipo: ranking
-elementos: Precio accesible | Alta velocidad | Seguridad sólida | Fácil soporte
+elementos: Edad Antigua | Edad Media | Edad Moderna | Edad Contemporánea
+correcta: Edad Antigua | Edad Media | Edad Moderna | Edad Contemporánea
+puntos: 4
 
-# 17. PREGUNTA DE QUIZ / TEST (PUNTAJES)
+# 17. PREGUNTA DE QUIZ / TEST (PUNTAJES PERSONALIZADOS POR OPCIÓN)
 Q: ¿Cuál es el océano más grande de la Tierra?
 tipo: quiz
 quiz_opciones: Pacífico=10 | Atlántico=0 | Índico=0 | Ártico=0

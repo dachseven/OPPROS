@@ -102,6 +102,23 @@ export function parseSurveyText(raw) {
   const push = () => {
     if (currentQ) {
       if (!currentQ.text) errors.push(`Pregunta sin texto cerca de línea ${i}`);
+      if (currentQ.hasCorrectAnswer) {
+        if (currentQ.points == null) {
+          currentQ.points = 1;
+        }
+        if (currentQ.type === 'matrix' && Array.isArray(currentQ.correctAnswers)) {
+          const matrixMap = {};
+          for (const item of currentQ.correctAnswers) {
+            const eq = item.indexOf('=');
+            if (eq >= 0) {
+              const row = sanitizeStr(item.slice(0, eq).trim(), 200);
+              const col = sanitizeStr(item.slice(eq + 1).trim(), 200);
+              if (row) matrixMap[row] = col;
+            }
+          }
+          currentQ.correctAnswers = matrixMap;
+        }
+      }
       survey.questions.push(currentQ);
       currentQ = null;
     }
@@ -326,6 +343,13 @@ export function parseSurveyText(raw) {
             .slice(0, MAX_OPTIONS);
           break;
 
+        case 'puntos':
+        case 'points':
+        case 'puntaje':
+        case 'score':
+          currentQ.points = Math.max(0, parseNum(v));
+          break;
+
         case 'condicion':
         case 'condition':
           currentQ.condition = parseCondition(v, survey.questions, errors, i);
@@ -459,6 +483,11 @@ function mapType(raw, errors, lineNum) {
     'sí/no':       'yes_no',
     'verdadero/falso': 'yes_no',
     'v/f':         'yes_no',
+    'quiz':        'quiz',
+    'test':        'quiz',
+    'cuestionario': 'quiz',
+    'evaluacion':  'quiz',
+    'evaluación':  'quiz',
     // English fallback
     'text':          'text',
     'textarea':      'textarea',
@@ -588,8 +617,18 @@ export function serializeSurvey(survey) {
         break;
     }
 
-    if (q.hasCorrectAnswer && q.correctAnswers?.length) {
-      lines.push(`correcta: ${q.correctAnswers.join(' | ')}`);
+    if (q.hasCorrectAnswer) {
+      if (q.type === 'matrix' && typeof q.correctAnswers === 'object' && q.correctAnswers && !Array.isArray(q.correctAnswers)) {
+        const entries = Object.entries(q.correctAnswers);
+        if (entries.length) {
+          lines.push(`correcta: ${entries.map(([r, c]) => `${r}=${c}`).join(' | ')}`);
+        }
+      } else if (Array.isArray(q.correctAnswers) && q.correctAnswers.length) {
+        lines.push(`correcta: ${q.correctAnswers.join(' | ')}`);
+      }
+      if (q.points != null && q.points !== 0) {
+        lines.push(`puntos: ${q.points}`);
+      }
     }
 
     if (q.condition?.questionId) {

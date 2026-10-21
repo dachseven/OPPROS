@@ -192,7 +192,24 @@ PASO 8: Agregar Textos de Traducción (`i18n.js`)
 - Si el tipo incluye etiquetas o mensajes en pantalla, registrar las entradas en los diccionarios `es` y `en`.
 
 --------------------------------------------------------------------------------
-6. CHECKLIST DE SEGURIDAD Y BUENAS PRÁCTICAS PARA MANTENIMIENTO
+6. PARSER E IMPORTACIÓN ESDL (`parser.js` & `app.js`)
+--------------------------------------------------------------------------------
+
+El sistema permite importar encuestas mediante el lenguaje descriptivo ESDL (*Easy Survey Description Language*).
+
+Especificación y Soporte de Respuestas Correctas:
+- Directiva `correcta:` / `correct:`: Define la(s) respuesta(s) esperada(s) para cualquier tipo de pregunta.
+  * Opciones / Desplegable / Sí-No / Imagen: `correcta: Opción esperada` (o varias separadas por `|`).
+  * Selección Múltiple: `correcta: Opción 1 | Opción 2` (el usuario debe marcar ambas).
+  * Texto / Área de texto: `correcta: Buenos Aires | CABA | Ciudad de Buenos Aires` (soporta sinónimos).
+  * Numéricos / Deslizador: `correcta: 42`.
+  * Matriz: `correcta: Fila 1=Col A | Fila 2=Col B` (el parser lo convierte automáticamente a un mapa `{ "Fila 1": "Col A", ... }`).
+  * Ranking: `correcta: Elemento 1 | Elemento 2 | Elemento 3` (secuencia estricta esperada).
+- Directiva `puntos:` / `points:`: Asigna el puntaje obtenido si se responde correctamente (ej. `puntos: 10`). Si no se define, por defecto otorga 1 punto cuando hay respuesta correcta.
+- Serialización inversa (`serializeSurvey`): Convierte cualquier encuesta y sus configuraciones de respuestas correctas, puntajes y matrices de vuelta a texto plano ESDL idéntico y portable.
+
+--------------------------------------------------------------------------------
+7. CHECKLIST DE SEGURIDAD Y BUENAS PRÁCTICAS PARA MANTENIMIENTO
 --------------------------------------------------------------------------------
 
 Antes de dar por completado cualquier cambio o refactorización en el módulo de encuestas, verifique lo siguiente:

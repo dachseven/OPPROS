@@ -9,6 +9,26 @@ import { t } from './i18n.js';
 let currentSurvey = null;
 let selectedQIdx = null;
 
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function escapeJs(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;')
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n');
+}
+
 function getQTypeLabel(type) {
   return t('questionTypes.' + type) || type;
 }
@@ -24,26 +44,19 @@ export async function newSurvey() {
     return;
   }
 
-  // Check if un-saved draft exists
-  let draftToLoad = null;
+  // Al pulsar 'Nueva encuesta', siempre crear una encuesta fresca y en blanco desde cero
   try {
-    const raw = localStorage.getItem('oppros_builder_draft');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed.survey && (Date.now() - parsed.savedAt < 7 * 86400 * 1000)) {
-        draftToLoad = parsed.survey;
-      }
-    }
+    localStorage.removeItem('oppros_builder_draft');
   } catch(e) {}
 
-  currentSurvey = draftToLoad || {
+  currentSurvey = {
     id: uid(),
-    title: t('builder.mySurvey'),
+    title: t('builder.mySurvey') || 'Mi encuesta',
     description: '',
     questions: [],
     status: 'draft',
     visibility: 'public',
-    thanks: t('survey.thankYou'),
+    thanks: t('survey.thankYou') || '¡Muchas gracias por participar!',
     showProgress: true,
     allowEdit: false,
     responseLimit: 0,
@@ -55,11 +68,63 @@ export async function newSurvey() {
     ownerName: user ? (user.displayName || user.email) : null
   };
   selectedQIdx = null;
+  window.currentSurvey = currentSurvey;
+
   renderBuilder();
   if (!window._navigatingFromHash && location.hash !== '#builder') {
     location.hash = '#builder';
   }
   showScreen('builder-screen');
+
+  const statusEl = document.getElementById('builder-status');
+  if (statusEl) statusEl.textContent = 'Sin guardar';
+}
+
+export function resetBuilderSurvey() {
+  const confirmMsg = t('builder.confirmReset') || '¿Estás seguro de que deseas borrar toda la encuesta y empezar de cero? Se perderán las preguntas no guardadas.';
+  if (!confirm(confirmMsg)) return;
+
+  const user = currentUser ? currentUser() : null;
+  try {
+    localStorage.removeItem('oppros_builder_draft');
+  } catch(e) {}
+
+  currentSurvey = {
+    id: uid(),
+    title: t('builder.mySurvey') || 'Mi encuesta',
+    description: '',
+    questions: [],
+    status: 'draft',
+    visibility: 'public',
+    thanks: t('survey.thankYou') || '¡Muchas gracias por participar!',
+    showProgress: true,
+    allowEdit: false,
+    responseLimit: 0,
+    closeDate: '',
+    createdAt: Date.now(),
+    isQuiz: false,
+    quizResults: [],
+    ownerId: user ? user.uid : null,
+    ownerName: user ? (user.displayName || user.email) : null
+  };
+  selectedQIdx = null;
+  window.currentSurvey = currentSurvey;
+
+  if (location.hash !== '#builder') {
+    location.hash = '#builder';
+  }
+
+  renderBuilder();
+
+  const statusEl = document.getElementById('builder-status');
+  if (statusEl) statusEl.textContent = 'Sin guardar';
+
+  const msg = t('builder.resetSuccess') || '✓ Encuesta borrada. Empezando de cero.';
+  if (window.showToast) {
+    window.showToast(msg);
+  } else {
+    alert(msg);
+  }
 }
 
 export async function editSurvey(id) {
@@ -1220,6 +1285,7 @@ window.saveSurvey       = saveSurvey;
 window.previewSurvey    = previewSurvey;
 window.editSurvey       = editSurvey;
 window.newSurvey        = newSurvey;
+window.resetBuilderSurvey = resetBuilderSurvey;
 // Pregunta — interacción en canvas
 window.selectQuestion   = selectQuestion;
 window.updateQuestion   = updateQuestion;

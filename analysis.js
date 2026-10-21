@@ -912,7 +912,10 @@ function renderOptionSummaryTable(q, answers) {
           const count = counts[key];
           const pct = answers.length > 0 ? Math.round((count / answers.length) * 100) : 0;
           const color = palette[idx % palette.length];
-          const isCorrect = hasCorrect && correctSet.has(String(key).trim().toLowerCase());
+          const isCorrect = hasCorrect && (
+            correctSet.has(String(key).trim().toLowerCase()) ||
+            (['number', 'slider'].includes(q.type) && isAnswerCorrect(q, key, correctSet))
+          );
           const correctBadge = isCorrect ? `
             <span style="background:#DCFCE7;color:#15803D;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;margin-left:6px;display:inline-flex;align-items:center;gap:3px">
               <i class="ti ti-circle-check"></i> ${t('analysis.correctOption') || 'Opción Correcta'}
