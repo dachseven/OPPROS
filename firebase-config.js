@@ -9,7 +9,8 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChang
 import {
   initializeFirestore, collection, collectionGroup, doc,
   getDocs, getDoc, setDoc, updateDoc, deleteDoc,
-  query, where, increment, deleteField
+  query, where, limit, increment, deleteField,
+  persistentLocalCache, persistentMultipleTabManager
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -24,9 +25,22 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = initializeFirestore(app, {
+
+// Inicializar Firestore con persistencia local IndexedDB para respuestas ultra rápidas
+let firestoreSettings = {
   experimentalAutoDetectLongPolling: true
-});
+};
+try {
+  if (typeof persistentLocalCache === 'function') {
+    firestoreSettings.localCache = persistentLocalCache({
+      tabManager: persistentMultipleTabManager()
+    });
+  }
+} catch (cacheErr) {
+  console.warn('[Firestore] Cache persistente local no disponible, usando memoria:', cacheErr);
+}
+
+export const db = initializeFirestore(app, firestoreSettings);
 export const googleProvider = new GoogleAuthProvider();
 
 // ============================================================
@@ -224,7 +238,7 @@ export async function deleteSurveyFromDb(surveyId, targetOwnerUid) {
  *  lo que Firestore rechaza porque las reglas de seguridad no permiten
  *  leer documentos privados. El nuevo fallback siempre filtra por
  *  status=="active" para que las reglas lo acepten. */
-export async function fetchPublicSurveys() {
+export async function fetchPublicSurveys(maxLimit = 50) {
   const docsToSurveys = (docs) =>
     docs.map(d => {
       const pathParts = d.ref.path.split('/');
@@ -234,13 +248,15 @@ export async function fetchPublicSurveys() {
 
   // Intento principal: query con índice compuesto (status + visibility)
   try {
-    const snap = await getDocs(
-      query(
-        collectionGroup(db, "surveys"),
-        where("status", "==", "active"),
-        where("visibility", "==", "public")
-      )
-    );
+    const qConstraints = [
+      collectionGroup(db, "surveys"),
+      where("status", "==", "active"),
+      where("visibility", "==", "public")
+    ];
+    if (typeof maxLimit === 'number' && maxLimit > 0) {
+      qConstraints.push(limit(maxLimit));
+    }
+    const snap = await getDocs(query(...qConstraints));
     return docsToSurveys(snap.docs);
   } catch (err) {
     // Si el error NO es de permisos, probablemente falta el índice compuesto.
@@ -257,12 +273,14 @@ export async function fetchPublicSurveys() {
   // La regla de collectionGroup lo permite porque status=="active" es condición necesaria.
   // Filtramos visibility en cliente.
   try {
-    const snap = await getDocs(
-      query(
-        collectionGroup(db, "surveys"),
-        where("status", "==", "active")
-      )
-    );
+    const fallbackConstraints = [
+      collectionGroup(db, "surveys"),
+      where("status", "==", "active")
+    ];
+    if (typeof maxLimit === 'number' && maxLimit > 0) {
+      fallbackConstraints.push(limit(maxLimit * 2));
+    }
+    const snap = await getDocs(query(...fallbackConstraints));
     return docsToSurveys(
       snap.docs.filter(d => d.data().visibility === 'public')
     );

@@ -22,6 +22,13 @@
   --radius-lg: 20px;
   --shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.07), 0 2px 6px -1px rgba(28, 25, 23, 0.04);
   --shadow-md: 0 12px 36px -4px rgba(28, 25, 23, 0.14);
+  /* Resaltado de respuestas correctas (Tema Claro) */
+  --success-bg: #ECFDF5;
+  --success-border: #6EE7B7;
+  --success-text: #065F46;
+  --correct-badge-bg: #DCFCE7;
+  --correct-badge-text: #15803D;
+  --correct-row-bg: #F0FDF4;
 }
 /* ── TEMA OSCURO ── */
 [data-theme="dark"] {
@@ -42,6 +49,13 @@
   --text3: #78716C;
   --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
   --shadow-md: 0 12px 36px -4px rgba(0, 0, 0, 0.65);
+  /* Resaltado de respuestas correctas (Tema Oscuro) */
+  --success-bg: rgba(16, 185, 129, 0.18);
+  --success-border: rgba(52, 211, 153, 0.45);
+  --success-text: #6EE7B7;
+  --correct-badge-bg: rgba(16, 185, 129, 0.25);
+  --correct-badge-text: #A7F3D0;
+  --correct-row-bg: rgba(16, 185, 129, 0.16);
 }
 
 /* Inputs y selects en modo oscuro */
@@ -1401,5 +1415,149 @@ nav {
     print-color-adjust: exact !important;
   }
 }
+
+/* ============================================================
+   FEED CAROUSEL INFINITO (20s Auto-rotate & Controles)
+   ============================================================ */
+.feed-carousel-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 1rem 0 1.5rem 0;
+}
+
+.feed-carousel-container {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.feed-carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg, 20px);
+  padding: 8px 4px;
+}
+
+.feed-carousel-track {
+  display: flex;
+  gap: 1.25rem;
+  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+}
+
+.feed-carousel-slide {
+  flex: 0 0 calc((100% - 2 * 1.25rem) / 3);
+  max-width: calc((100% - 2 * 1.25rem) / 3);
+  box-sizing: border-box;
+  display: flex;
+}
+
+@media (max-width: 992px) {
+  .feed-carousel-slide {
+    flex: 0 0 calc((100% - 1.25rem) / 2);
+    max-width: calc((100% - 1.25rem) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .feed-carousel-slide {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+.feed-carousel-slide .feed-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+/* Flechas de navegación del carrusel */
+.feed-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+.feed-carousel-arrow:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.feed-carousel-arrow:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.feed-carousel-arrow.prev {
+  left: -20px;
+}
+
+.feed-carousel-arrow.next {
+  right: -20px;
+}
+
+@media (max-width: 768px) {
+  .feed-carousel-arrow.prev { left: -6px; width: 38px; height: 38px; font-size: 18px; }
+  .feed-carousel-arrow.next { right: -6px; width: 38px; height: 38px; font-size: 18px; }
+}
+
+/* Indicadores de paginación / dots */
+.feed-carousel-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1rem;
+}
+
+.feed-carousel-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  padding: 0;
+}
+
+.feed-carousel-dot:hover {
+  background: var(--primary);
+  opacity: 0.75;
+}
+
+.feed-carousel-dot.active {
+  width: 24px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 2px 8px rgba(200, 106, 8, 0.35);
+}
+
+/* Clases de apoyo para respuestas correctas */
+.correct-badge {
+  background: var(--correct-badge-bg);
+  color: var(--correct-badge-text);
+  border: 1px solid var(--success-border);
+}
+
 
 

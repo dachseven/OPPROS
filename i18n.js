@@ -58,6 +58,7 @@ export const dictionaries = {
     feed: {
       searchPlaceholder: "Buscar encuestas públicas...",
       popularSurveys: "Encuestas populares",
+      latestSurveys: "Últimas encuestas públicas",
       surveysCount: "{count} encuesta{s}",
       loading: "Cargando encuestas...",
       emptyTitle: "No hay encuestas públicas todavía",
@@ -75,12 +76,12 @@ export const dictionaries = {
       title: "¿Cómo funciona?",
       step1Title: "1. Creá tu cuenta",
       step1Desc: "Iniciá sesión con Google para gestionar encuestas, ver tus respuestas y personalizar tu perfil.",
-      step2Title: "2. Creá una encuesta",
-      step2Desc: "Elegí entre más de 15 tipos de preguntas: texto, opción múltiple, deslizador, NPS, quiz y más.",
+      step2Title: "2. Creá una encuesta o evaluación",
+      step2Desc: "Elegí entre 17 tipos de preguntas: opción múltiple, texto, matrices, rankings, o tests con respuestas correctas y tiempo límite.",
       step3Title: "3. Compartila",
       step3Desc: "Publicala para que todos la vean, compartila solo por link, o restringí el acceso a emails específicos.",
       step4Title: "4. Analizá resultados",
-      step4Desc: "Visualizá estadísticas en tiempo real, descargá resultados en CSV y revisá cada respuesta individual."
+      step4Desc: "Visualizá estadísticas en tiempo real, NPS, tasa de finalización, descargá resultados en Excel o CSV y revisá cada respuesta individual."
     },
     privacy: {
       title: "Control total sobre tu privacidad",
@@ -425,6 +426,7 @@ export const dictionaries = {
     feed: {
       searchPlaceholder: "Search public surveys...",
       popularSurveys: "Popular surveys",
+      latestSurveys: "Latest public surveys",
       surveysCount: "{count} survey{s}",
       loading: "Loading surveys...",
       emptyTitle: "No public surveys yet",
@@ -442,12 +444,12 @@ export const dictionaries = {
       title: "How it works?",
       step1Title: "1. Create your account",
       step1Desc: "Sign in with Google to manage surveys, view your responses and customize your profile.",
-      step2Title: "2. Create a survey",
-      step2Desc: "Choose from 15+ question types: text, multiple choice, slider, NPS, quiz, and more.",
+      step2Title: "2. Create a survey or quiz",
+      step2Desc: "Choose from 17 question types: multiple choice, text, matrix, ranking, or timed quizzes with correct answers.",
       step3Title: "3. Share it",
       step3Desc: "Publish it for everyone, share it via link, or restrict access to specific email addresses.",
       step4Title: "4. Analyze results",
-      step4Desc: "View real-time statistics, download CSV results, and review individual responses."
+      step4Desc: "View real-time statistics, NPS, completion rates, download Excel or CSV results, and review individual responses."
     },
     privacy: {
       title: "Complete control over your privacy",

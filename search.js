@@ -53,6 +53,9 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
       </div>
       <button class="nav-btn" onclick="appBack('#home')" title="Volver"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
       <div class="nav-spacer"></div>
+      <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" class="nav-btn" style="text-decoration:none;background:linear-gradient(135deg, #FF813F 0%, #FF5A00 100%);color:white;border:none;display:inline-flex;align-items:center;gap:6px" title="Comprar un cafecito">
+        <i class="ti ti-cup"></i><span class="nav-txt"> Comprar cafecito</span>
+      </a>
       <button class="nav-btn primary" onclick="requireLoginThenCreate()">
         <i class="ti ti-plus"></i><span class="nav-txt"> ${t('nav.createSurvey')}</span>
       </button>

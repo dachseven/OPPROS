@@ -255,7 +255,7 @@ export function closeGuideModal() {
 export function downloadESDLFile() {
   const text = `==============================================================
 GUÍA DE ESPECIFICACIÓN Y FORMATO ESDL PARA INTELIGENCIA ARTIFICIAL
-OPPROS — EASY SURVEY DESCRIPTION LANGUAGE (v2.0)
+OPPROS — EASY SURVEY DESCRIPTION LANGUAGE (v2.1)
 ==============================================================
 
 INSTRUCCIONES PARA LA IA (ChatGPT, Gemini, Claude):
@@ -267,6 +267,17 @@ VALORES PERMITIDOS:
 - estado: active | draft | closed
 - visibilidad: public | private_link | private_access
 - progreso / editable / login / quiz / obligatoria: si | no
+
+TIEMPO LÍMITE (AUTOENTREGA AUTOMÁTICA):
+Cuando el tiempo se agota, la encuesta se envía automáticamente con las respuestas cargadas hasta ese momento.
+Formatos aceptados para 'tiempo_limite':
+  * 15 min        → 15 minutos exactos
+  * 1 hora        → 60 minutos
+  * 10:30         → 10 minutos 30 segundos (formato mm:ss)
+  * 1:15:00       → 1 hora 15 minutos (formato hh:mm:ss)
+  * 300 seg       → 300 segundos
+  * 0 / no / sin_limite → Sin tiempo límite
+Alias: tiempo_limite | limite_tiempo | duracion | duracion_maxima | timer | autoentrega | tiempo_autoentrega
 
 RESPUESTAS CORRECTAS Y PUNTAJES (EVALUACIONES Y QUIZZES):
 Cualquier pregunta puede incluir respuesta(s) correcta(s) y puntaje:
@@ -283,6 +294,40 @@ Formatos de 'correcta:' según el tipo:
   * ranking: correcta: Elemento 1 | Elemento 2 | Elemento 3 (orden exacto)
   * quiz: quiz_opciones: Opción A=10 | Opción B=0  (o 'correcta: Opción A')
 
+RANGOS DE RESULTADOS (EXÁMENES, NIVELES Y TESTS PERSONALIZADOS):
+La sección [RESULTADOS] define los rangos de puntaje que determinan el mensaje/nivel que ve el usuario al finalizar.
+Sirve para: rangos de aprobación/desaprobación, niveles de fandom, tests de personalidad, escalas de evaluación, etc.
+El sistema ACTIVA QUIZ automáticamente cuando hay resultados definidos.
+
+MÉTODOS PARA DEFINIR RANGOS:
+
+1. BLOQUE CLÁSICO por resultado (máxima flexibilidad):
+   R: Nombre del resultado
+   desde: 0
+   hasta: 39
+   descripcion: Mensaje que verá el usuario
+   color: #EF4444
+   imagen: https://... (opcional)
+
+2. LÍNEA ÚNICA (formato compacto):
+   R: 0-3 | Fan Casual | Recién estás empezando tu aventura en el fandom. | #F59E0B
+   R: 4-7 | Fan Apasionado | Ya conocés bastante bien el universo. | #3B82F6
+   R: 8-10 | Fan Legendario | Sos una leyenda del fandom, nadie sabe más. | #10B981
+
+3. ATAJOS DE APROBACIÓN (solo se especifica el puntaje mínimo para aprobar):
+   aprobacion: 60 | Aprobado:¡Felicitaciones! Pasaste el examen. | Desaprobado:Necesitás repasar más.
+   (Crea automáticamente los rangos Aprobado/Desaprobado en base al puntaje mínimo)
+
+ALIAS DE SECCIÓN [RESULTADOS]:
+   [RESULTADOS] | [RANGOS] | [RANGOS_APROBACION] | [APROBACION] | [EVALUACION] | [NIVELES] | [ESCALA]
+
+ALIAS DE PROPIEDADES EN UN RANGO:
+   titulo | nombre (= title)
+   desde | min | minimo (= minScore)
+   hasta | max | maximo (= maxScore)
+   descripcion | desc | mensaje | texto (= description)
+   rango | puntos | puntaje | score (= rango "X-Y" directo)
+
 --------------------------------------------------------------
   SECCIÓN 1: METADATOS Y CONFIGURACIÓN GLOBAL
 --------------------------------------------------------------
@@ -298,6 +343,7 @@ progreso: si
 editable: no
 login: no
 limite: 0
+tiempo_limite: 30 min
 cierre:
 quiz: no
 emails_restringidos:
@@ -423,9 +469,11 @@ tipo: texto largo
 condicion: P3 = "Malo"
 
 --------------------------------------------------------------
-  SECCIÓN 3: RESULTADOS DEL QUIZ (SOLO SI quiz: si)
+  SECCIÓN 3: RESULTADOS / RANGOS (EXAMEN, TEST, ESCALA DE NIVELES)
+  Funciona con quiz: si O automáticamente con [RESULTADOS]
 --------------------------------------------------------------
 
+# MÉTODO 1 — Bloques clásicos (máxima flexibilidad):
 [RESULTADOS]
 
 R: Experto
@@ -445,6 +493,23 @@ desde: 0
 hasta: 39
 descripcion: Seguí practicando para mejorar tus respuestas.
 color: #F59E0B
+
+# MÉTODO 2 — Línea única compacta (para IAs, ideal para tests de fandom/personalidad):
+# R: min-max | Título | Descripción | #color
+[RESULTADOS]
+R: 0-3 | Fan Casual | Recién estás descubriendo el universo. | #F59E0B
+R: 4-6 | Fan Apasionado | Ya conocés bastante bien el mundo. | #3B82F6
+R: 7-9 | Fan Legendario | Sos una leyenda, nadie sabe más que vos. | #10B981
+R: 10-10 | Fan Absoluto | Nivel máximo. Sos la enciclopedia viviente. | #8B5CF6
+
+# MÉTODO 3 — Atajo de aprobación en una sola línea (exámenes):
+# Se escribe en la sección [ENCUESTA], activa quiz automáticamente
+[ENCUESTA]
+titulo: Examen de Matemáticas
+aprobacion: 60 | Aprobado:¡Pasaste con éxito! | Desaprobado:Necesitás estudiar más.
+
+# ALIAS DE SECCIÓN [RESULTADOS]:
+# [RANGOS] | [RANGOS_APROBACION] | [APROBACION] | [EVALUACION] | [NIVELES] | [ESCALA]
 `;
   const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8;' });
   const url = URL.createObjectURL(blob);

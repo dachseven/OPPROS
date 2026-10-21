@@ -479,9 +479,12 @@ export async function renderProfileScreen(targetUid) {
   const surveysFilterHeader = isOwn ? `
     <div class="profile-section-header">
       <h3>${t('profile.mySurveys')}</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button class="btn-primary-sm" onclick="openImportModalProfile()"><i class="ti ti-upload"></i> ${t('profile.import')}</button>
         <button class="btn-primary-sm" onclick="requireLoginThenCreate()"><i class="ti ti-plus"></i> ${t('nav.createSurvey')}</button>
+        <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" class="btn-primary-sm" style="text-decoration:none;background:linear-gradient(135deg, #FF813F 0%, #FF5A00 100%);color:white;display:inline-flex;align-items:center;gap:6px;border:none;box-shadow:0 2px 8px rgba(255,90,0,0.25)" title="Comprar un cafecito">
+          <i class="ti ti-cup"></i> <span>Comprar cafecito</span>
+        </a>
       </div>
     </div>
     <div class="profile-filter-bar">
@@ -561,10 +564,6 @@ export async function renderProfileScreen(targetUid) {
     <!-- IMPORT MODAL (dentro del perfil) -->
     <div id="import-modal-profile" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;align-items:center;justify-content:center;padding:1rem">
       <div style="background:var(--surface);border-radius:var(--radius-lg);box-shadow:0 20px 60px rgba(0,0,0,.25);width:100%;max-width:580px;overflow:hidden">
-        <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-          <span style="font-weight:700;display:flex;align-items:center;gap:8px"><i class="ti ti-upload"></i> Importar encuesta (.survey / ESDL)</span>
-          <button onclick="closeImportModalProfile()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text2)"><i class="ti ti-x"></i></button>
-        </div>
         <div style="padding:1.5rem">
           <p class="text-muted" style="margin-bottom:1rem;font-size:13px">Pegá el texto ESDL o seleccioná un archivo <code>.survey</code>. <button onclick="downloadGuide()" style="border:none;background:none;color:var(--primary);cursor:pointer;font-size:13px;padding:0;text-decoration:underline">Descargar guía para IA</button></p>
           <input type="file" accept=".survey,.txt" id="import-file-profile" style="margin-bottom:10px;font-size:13px" onchange="handleImportFileProfile(this)">

@@ -499,6 +499,7 @@
       <span>OPPROS</span>
     </a>
     <div class="nav-spacer"></div>
+    <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" class="nav-btn" style="background:linear-gradient(135deg, #FF813F 0%, #FF5A00 100%);color:white;border:none" title="Comprar un cafecito"><i class="ti ti-cup"></i> Comprar cafecito</a>
     <a href="index.html#home" class="nav-btn"><i class="ti ti-home"></i> Inicio</a>
     <a href="index.html#search" class="nav-btn"><i class="ti ti-search"></i> Explorar</a>
     <a href="embed-test.html" target="_blank" class="nav-btn"><i class="ti ti-code"></i> Widgets & Sandbox ↗</a>
@@ -651,46 +652,63 @@
             <i class="ti ti-trophy"></i>
           </div>
           <div>
-            <h2>3. Modo Quiz, Evaluaciones & Tests con Puntaje</h2>
-            <div style="font-size:12px;color:var(--text3);font-weight:600">Corrección automática y pantallas de resultados</div>
+            <h2>3. Modo Quiz, Evaluaciones, Respuestas Correctas & Tests con Puntaje</h2>
+            <div style="font-size:12px;color:var(--text3);font-weight:600">Corrección automática en todas las preguntas, tiempo límite y pantallas de resultados</div>
           </div>
         </div>
         <p class="guide-desc">
-          Puedes transformar cualquier encuesta en una <strong>evaluación formativa, test vocacional, trivia o examen de conocimientos</strong> con puntuación automática instantánea.
+          Puedes transformar cualquier encuesta en una <strong>evaluación formativa, test de conocimientos, trivia o test temático (ej: "¿Qué tan fan eres?")</strong> con puntuación automática instantánea, respuestas correctas configurables y autoentrega por límite de tiempo.
         </p>
 
         <div class="sub-section">
-          <h3><span class="step-pill">1</span> Activar el Modo Quiz</h3>
-          <p>En el panel derecho del constructor de la encuesta, activa el interruptor <strong>"Modo Test / Quiz"</strong>. Esto habilitará la sección de resultados por puntaje y los campos de puntos en cada pregunta tipo Quiz.</p>
+          <h3><span class="step-pill">1</span> Activar el Modo Test / Quiz</h3>
+          <p>En el panel lateral derecho del constructor de la encuesta, activa el interruptor <strong>"Modo Test / Quiz"</strong>. Esto habilitará la configuración de respuestas correctas, puntuación por pregunta, cronómetro con autoentrega y rangos de resultado personalizados.</p>
         </div>
 
         <div class="sub-section">
-          <h3><span class="step-pill">2</span> Agregar preguntas de tipo "Test / Quiz"</h3>
+          <h3><span class="step-pill">2</span> Configurar Respuestas Correctas y Puntajes</h3>
           <p>
-            Desde el panel izquierdo, haz clic en el botón violeta <strong>"Test / Quiz"</strong>. En cada opción podrás escribir el texto y asignar la cantidad de puntos que otorga (ej: <code>10 pts</code> a la respuesta correcta y <code>0 pts</code> a las incorrectas).
+            En OPPROS puedes definir la <strong>respuesta correcta y asignar puntos</strong> en cualquier tipo de pregunta compatible:
           </p>
+          <ul style="margin:8px 0 12px 20px;font-size:13.5px;color:var(--text2);line-height:1.6">
+            <li><strong>Opción Única y Múltiple:</strong> Marca la opción o las opciones correctas con el botón de verificación (se destacarán visualmente en verde con texto contrastado para mayor legibilidad).</li>
+            <li><strong>Texto y Respuestas Cortas:</strong> Escribe el texto o sinónimos esperados (ej: <code>París | Paris</code>) para validación automática sin distinguir mayúsculas/minúsculas.</li>
+            <li><strong>Numéricas:</strong> Establece el valor exacto o rango esperado de respuesta.</li>
+            <li><strong>Puntos por Pregunta:</strong> Asigna la cantidad de puntos que otorga responder correctamente (ej: <code>10 pts</code>). Si el usuario acierta, suma los puntos a su puntaje final.</li>
+          </ul>
         </div>
 
         <div class="sub-section">
-          <h3><span class="step-pill">3</span> Configurar Pantallas de Resultados por Rangos</h3>
+          <h3><span class="step-pill">3</span> Tiempo Límite y Autoentrega</h3>
           <p>
-            En la sección <strong>"Resultados del Quiz"</strong> del panel derecho, crea diferentes niveles según los puntos alcanzados por el estudiante:
+            Para exámenes cronometrados o desafíos con tiempo, puedes fijar un límite (ej: <code>15 minutos</code>). El participante verá una cuenta regresiva en vivo en la barra superior. Si el tiempo expira, la encuesta se <strong>autoentrega de manera inmediata</strong> guardando las respuestas completadas hasta ese instante.
+          </p>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:10px;margin-top:8px">
+            <i class="ti ti-clock" style="color:var(--warning);font-size:1.3rem"></i>
+            <span>En importación ESDL, puedes usar simplemente: <code>tiempo_limite: 15 min</code> o <code>autoentrega: 10m</code>.</span>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <h3><span class="step-pill">4</span> Configurar Pantallas de Resultados por Rangos y Aprobación</h3>
+          <p>
+            Configura los rangos de puntaje para mostrar una devolución personalizada al finalizar: desde exámenes académicos con porcentaje de aprobación, hasta tests de afinidad o trivias.
           </p>
           <div class="grid-3" style="margin-top:10px">
             <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px">
-              <strong style="color:#DC2626">Nivel Inicial</strong>
-              <div style="font-size:12px;color:var(--text3)">0 a 4 puntos</div>
-              <p style="font-size:12px;margin-top:4px">"¡Buen intento! Necesitas repasar los conceptos clave."</p>
+              <strong style="color:#DC2626">Desaprobado / Fan Principiante</strong>
+              <div style="font-size:12px;color:var(--text3)">0 a 5 puntos (0% - 59%)</div>
+              <p style="font-size:12px;margin-top:4px">"¡Buen intento! Necesitas repasar los conceptos clave para aprobar."</p>
             </div>
             <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px">
-              <strong style="color:#F59E0B">Nivel Intermedio</strong>
-              <div style="font-size:12px;color:var(--text3)">5 a 8 puntos</div>
-              <p style="font-size:12px;margin-top:4px">"¡Muy bien! Tienes una base sólida sobre el tema."</p>
+              <strong style="color:#F59E0B">Aprobado / Fan Avanzado</strong>
+              <div style="font-size:12px;color:var(--text3)">6 a 8 puntos (60% - 89%)</div>
+              <p style="font-size:12px;margin-top:4px">"¡Aprobado! Tienes un dominio muy sólido del contenido."</p>
             </div>
             <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px">
-              <strong style="color:#059669">Nivel Experto</strong>
-              <div style="font-size:12px;color:var(--text3)">9 a 10 puntos</div>
-              <p style="font-size:12px;margin-top:4px">"¡Excelente calificación! Dominas todos los conceptos."</p>
+              <strong style="color:#059669">Sobresaliente / Fan Definitivo</strong>
+              <div style="font-size:12px;color:var(--text3)">9 a 10 puntos (90% - 100%)</div>
+              <p style="font-size:12px;margin-top:4px">"¡Excelente calificación! Felicitaciones, dominas todos los temas a la perfección."</p>
             </div>
           </div>
         </div>
@@ -698,9 +716,9 @@
         <div class="banner-callout purple">
           <i class="ti ti-award"></i>
           <div>
-            <strong>Pantalla Final con Medalla y Calificación</strong>
+            <strong>Pantalla Final con Medalla, Calificación y Respuestas Correctas</strong>
             <p style="font-size:13px;color:var(--text2);margin-top:2px">
-              Al finalizar, el usuario ve inmediatamente su puntaje total acumulado (ej: <code>8 / 10 pts</code>), la insignia de su nivel, la descripción explicativa y su color distintivo.
+              Al finalizar, el usuario ve inmediatamente su puntaje total acumulado (ej: <code>8 / 10 pts (80%)</code>), la insignia de su nivel o estado de aprobación, la descripción explicativa y, si lo habilitas, la revisión de cada respuesta correcta con su justificación pedagógica.
             </p>
           </div>
         </div>

@@ -281,8 +281,13 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
   `;
 
     // Instantiate Chart.js charts after DOM elements are appended
-    setTimeout(() => {
-      initChartsForSurvey(s, resps);
+    setTimeout(async () => {
+      try {
+        await ensureChartLoaded();
+        initChartsForSurvey(s, resps);
+      } catch (chartErr) {
+        console.warn('[analysis] No se pudieron inicializar gráficos:', chartErr);
+      }
     }, 50);
 
   } catch (err) {
@@ -716,9 +721,9 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
         ${answers.map(ans => {
           const isCorrect = hasCorrect && isAnswerCorrect(q, ans, correctSet);
           return `
-          <div style="padding:10px 14px;background:${isCorrect ? '#F0FDF4' : 'var(--surface2)'};border-radius:var(--radius);border:1px solid ${isCorrect ? '#86EFAC' : 'var(--border)'};font-size:14px;color:var(--text);word-break:break-word;display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span>${escapeHtml(String(ans))}</span>
-            ${isCorrect ? '<span style="background:#DCFCE7;color:#15803D;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:3px;flex-shrink:0"><i class="ti ti-circle-check"></i> Correcta</span>' : ''}
+          <div style="padding:10px 14px;background:${isCorrect ? 'var(--success-bg, #ECFDF5)' : 'var(--surface2)'};border-radius:var(--radius);border:1px solid ${isCorrect ? 'var(--success-border, #86EFAC)' : 'var(--border)'};font-size:14px;color:${isCorrect ? 'var(--success-text, #065F46)' : 'var(--text)'};word-break:break-word;display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span style="${isCorrect ? 'color:var(--success-text, #065F46);font-weight:600;' : ''}">${escapeHtml(String(ans))}</span>
+            ${isCorrect ? '<span class="correct-badge" style="background:var(--correct-badge-bg, #DCFCE7);color:var(--correct-badge-text, #15803D);border:1px solid var(--success-border, #86EFAC);padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:3px;flex-shrink:0"><i class="ti ti-circle-check"></i> Correcta</span>' : ''}
           </div>
           `;
         }).join('')}
@@ -747,7 +752,8 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
                 <td><strong>${escapeHtml(r)}</strong></td>
                 ${cols.map(c => {
                   const count = answers.filter(a => a && ((a.row === r && a.col === c) || a[r] === c)).length;
-                  return `<td>${count} (${answers.length ? Math.round(count/answers.length*100) : 0}%)</td>`;
+                  const isCorrectCol = q.hasCorrectAnswer && q.correctAnswers && q.correctAnswers[r] === c;
+                  return `<td style="${isCorrectCol ? 'background:var(--correct-row-bg, rgba(16,185,129,0.12));color:var(--success-text, #065F46);font-weight:700;' : ''}">${count} (${answers.length ? Math.round(count/answers.length*100) : 0}%) ${isCorrectCol ? '<span style="font-size:10px;margin-left:2px">✓</span>' : ''}</td>`;
                 }).join('')}
               </tr>`;
             }).join('')}
@@ -818,14 +824,14 @@ function renderAccuracyBox(q, answers) {
   const accuracyPct = Math.round((correctAnswersCount / answers.length) * 100);
 
   return `
-    <div style="background:linear-gradient(135deg, #F0FDF4, #DCFCE7);border:1px solid #86EFAC;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-      <div style="display:flex;align-items:center;gap:8px;color:#166534;font-weight:700;font-size:13px">
-        <i class="ti ti-checkup-list" style="font-size:1.2rem;color:#15803D"></i>
+    <div class="correct-accuracy-box" style="background:var(--success-bg, #ECFDF5);border:1px solid var(--success-border, #86EFAC);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;color:var(--success-text, #166534);font-weight:700;font-size:13px">
+        <i class="ti ti-checkup-list" style="font-size:1.2rem;color:var(--success-text, #15803D)"></i>
         <span>${t('analysis.correctAccuracy') || 'Aciertos en opción correcta'}:</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px">
-        <span style="font-weight:800;font-size:14px;color:#14532D">${correctAnswersCount} / ${answers.length}</span>
-        <span style="background:#15803D;color:white;padding:2px 8px;border-radius:12px;font-weight:700;font-size:11px">${accuracyPct}%</span>
+        <span style="font-weight:800;font-size:14px;color:var(--success-text, #14532D)">${correctAnswersCount} / ${answers.length}</span>
+        <span style="background:var(--success-text, #15803D);color:var(--surface, #ffffff);padding:2px 8px;border-radius:12px;font-weight:700;font-size:11px">${accuracyPct}%</span>
       </div>
     </div>
   `;
@@ -917,28 +923,50 @@ function renderOptionSummaryTable(q, answers) {
             (['number', 'slider'].includes(q.type) && isAnswerCorrect(q, key, correctSet))
           );
           const correctBadge = isCorrect ? `
-            <span style="background:#DCFCE7;color:#15803D;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;margin-left:6px;display:inline-flex;align-items:center;gap:3px">
+            <span class="correct-badge" style="background:var(--correct-badge-bg, #DCFCE7);color:var(--correct-badge-text, #15803D);border:1px solid var(--success-border, #86EFAC);padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;margin-left:6px;display:inline-flex;align-items:center;gap:3px">
               <i class="ti ti-circle-check"></i> ${t('analysis.correctOption') || 'Opción Correcta'}
             </span>
           ` : '';
 
           return `
-            <tr style="${isCorrect ? 'background:#F0FDF4' : ''}">
+            <tr style="${isCorrect ? 'background:var(--correct-row-bg, rgba(16, 185, 129, 0.12));' : ''}">
               <td>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                   <span style="width:12px;height:12px;border-radius:3px;background:${color};display:inline-block;flex-shrink:0"></span>
-                  <span>${escapeHtml(key)}</span>
+                  <span style="${isCorrect ? 'color:var(--success-text, #065F46);font-weight:700;' : 'color:var(--text);'}">${escapeHtml(key)}</span>
                   ${correctBadge}
                 </div>
               </td>
-              <td style="text-align:right;font-weight:600">${count}</td>
-              <td style="text-align:right;color:var(--text2)">${pct}%</td>
+              <td style="text-align:right;font-weight:600;${isCorrect ? 'color:var(--success-text, #065F46);' : 'color:var(--text);'}">${count}</td>
+              <td style="text-align:right;${isCorrect ? 'color:var(--success-text, #065F46);font-weight:600;' : 'color:var(--text2);'}">${pct}%</td>
             </tr>
           `;
         }).join('')}
       </tbody>
     </table>
   `;
+}
+
+// ============================================================
+// DYNAMIC LOADER FOR CHART.JS (Lazy loading sin bloquear la app)
+// ============================================================
+export async function ensureChartLoaded() {
+  if (typeof window !== 'undefined' && window.Chart) return window.Chart;
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-chartjs]');
+    if (existing) {
+      if (window.Chart) return resolve(window.Chart);
+      existing.addEventListener('load', () => resolve(window.Chart));
+      existing.addEventListener('error', () => reject(new Error('Error al cargar Chart.js')));
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+    s.setAttribute('data-chartjs', 'true');
+    s.onload = () => resolve(window.Chart);
+    s.onerror = () => reject(new Error('No se pudo cargar la librería de gráficos Chart.js'));
+    document.head.appendChild(s);
+  });
 }
 
 // ============================================================
@@ -1296,9 +1324,9 @@ function renderFeedbackTabHTML(survey, feedbackList, canManage) {
 
   return `
     <div style="display:flex;flex-direction:column;gap:1rem">
-      <div style="padding:10px 14px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;font-size:13px;color:#166534;display:flex;align-items:center;gap:8px">
-        <i class="ti ti-shield-check" style="font-size:1.1rem"></i>
-        Los comentarios son <strong>100% anónimos</strong> y se muestran <strong>desordenados al azar</strong> para proteger la identidad de los participantes.
+      <div style="padding:10px 14px;background:var(--success-bg, #ECFDF5);border:1px solid var(--success-border, #BBF7D0);border-radius:8px;font-size:13px;color:var(--success-text, #166534);display:flex;align-items:center;gap:8px">
+        <i class="ti ti-shield-check" style="font-size:1.1rem;color:var(--success-text, #166534)"></i>
+        <span>Los comentarios son <strong>100% anónimos</strong> y se muestran <strong>desordenados al azar</strong> para proteger la identidad de los participantes.</span>
       </div>
       ${shuffledList.map((f, i) => {
         const textEscaped = escapeHtml(f.text || '');
@@ -1587,8 +1615,8 @@ export function formatAnswerValue(q, ans) {
     const pts = ans.points || 0;
     const isOk = pts > 0;
     const ptsBadge = isOk
-      ? `<span class="badge" style="background:rgba(16,185,129,0.15);color:#059669;font-weight:600;margin-left:6px"><i class="ti ti-check"></i> ${t('survey.correct')} (+${pts} pto${pts !== 1 ? 's' : ''})</span>`
-      : `<span class="badge" style="background:rgba(239,68,68,0.12);color:#DC2626;font-weight:600;margin-left:6px"><i class="ti ti-x"></i> ${t('survey.incorrect')} (0 ptos)</span>`;
+      ? `<span class="badge" style="background:var(--correct-badge-bg, rgba(16,185,129,0.15));color:var(--success-text, #059669);border:1px solid var(--success-border, rgba(16,185,129,0.3));font-weight:600;margin-left:6px"><i class="ti ti-check"></i> ${t('survey.correct')} (+${pts} pto${pts !== 1 ? 's' : ''})</span>`
+      : `<span class="badge" style="background:rgba(239,68,68,0.12);color:var(--danger, #DC2626);border:1px solid rgba(239,68,68,0.25);font-weight:600;margin-left:6px"><i class="ti ti-x"></i> ${t('survey.incorrect')} (0 ptos)</span>`;
     return `<strong>${escapeHtml(text)}</strong> ${ptsBadge}`;
   }
 
@@ -1602,8 +1630,8 @@ export function formatAnswerValue(q, ans) {
     const pts = ans.points || 0;
     const isOk = pts > 0;
     const ptsBadge = isOk
-      ? `<span class="badge" style="background:rgba(16,185,129,0.15);color:#059669;font-weight:600;margin-left:6px"><i class="ti ti-check"></i> +${pts} pto${pts !== 1 ? 's' : ''}</span>`
-      : `<span class="badge" style="background:rgba(239,68,68,0.12);color:#DC2626;font-weight:600;margin-left:6px"><i class="ti ti-x"></i> 0 ptos</span>`;
+      ? `<span class="badge" style="background:var(--correct-badge-bg, rgba(16,185,129,0.15));color:var(--success-text, #059669);border:1px solid var(--success-border, rgba(16,185,129,0.3));font-weight:600;margin-left:6px"><i class="ti ti-check"></i> +${pts} pto${pts !== 1 ? 's' : ''}</span>`
+      : `<span class="badge" style="background:rgba(239,68,68,0.12);color:var(--danger, #DC2626);border:1px solid rgba(239,68,68,0.25);font-weight:600;margin-left:6px"><i class="ti ti-x"></i> 0 ptos</span>`;
     const str = selectedTexts.length ? selectedTexts.join(', ') : 'Ninguna seleccionada';
     return `<strong>${escapeHtml(str)}</strong> ${ptsBadge}`;
   }

@@ -46,8 +46,6 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <link rel="stylesheet" href="styles.css?v=1.2">
 <link rel="stylesheet" href="styles-enhanced.css?v=1.2">
 <link rel="stylesheet" href="social.css?v=1.2">
@@ -82,7 +80,7 @@
     <a href="/embed-test.html" target="_blank" class="nav-btn nav-mobile-hide" style="text-decoration:none" title="Tutorial de integración web y embebidos"><i class="ti ti-code"></i><span class="nav-txt" data-i18n="nav.embedTutorial"> Tutorial Embebidos</span></a>
     <button class="nav-btn" onclick="renderSearchScreen()" title="Explorar encuestas"><i class="ti ti-search"></i><span class="nav-txt" data-i18n="nav.search"> Explorar</span></button>
     <button class="nav-btn nav-mobile-hide" onclick="downloadGuide()" title="Guía de formato ESDL"><i class="ti ti-file-text"></i><span class="nav-txt" data-i18n="nav.importGuide"> Guía de importación</span></button>
-    <button class="nav-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema claro/oscuro" style="padding:7px 9px"><i class="ti ti-moon" id="theme-icon"></i></button>
+    <button class="nav-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema claro/oscuro" style="padding:7px 9px"><i class="theme-icon ti ti-moon" id="theme-icon"></i></button>
     <select id="lang-selector" onchange="setLanguage(this.value)" class="form-select" style="padding:4px 8px;font-size:12px;width:auto;height:32px;border-radius:6px;cursor:pointer;background:var(--surface2);border:1px solid var(--border);margin-left:2px" title="Seleccionar idioma">
       <option value="es">🇪🇸 ES</option>
       <option value="en">🇬🇧 EN</option>
@@ -161,7 +159,6 @@
     <button class="nav-btn builder-panel-toggle" id="toggle-left-panel" onclick="toggleBuilderPanel('left')" title="Tipos de pregunta"><i class="ti ti-layout-sidebar"></i></button>
     <button class="nav-btn builder-panel-toggle" id="toggle-right-panel" onclick="toggleBuilderPanel('right')" title="Configuración"><i class="ti ti-settings"></i></button>
     <button class="nav-btn nav-mobile-hide" onclick="previewSurvey()" title="Vista previa"><i class="ti ti-eye"></i><span class="nav-txt"> Vista previa</span></button>
-    <button class="nav-btn nav-mobile-hide" onclick="openImportModal()" title="Importar"><i class="ti ti-file-import"></i><span class="nav-txt"> Importar</span></button>
     <button class="nav-btn nav-mobile-hide" onclick="if(window.currentSurvey?.id) openShareModal(window.currentSurvey.id, window.currentSurvey.ownerId||window.currentSurvey._ownerId, window.currentSurvey.title)" title="Compartir y QR"><i class="ti ti-share"></i><span class="nav-txt"> Compartir</span></button>
     <button class="nav-btn" onclick="resetBuilderSurvey()" title="Borrar encuesta y empezar de cero" style="color:var(--danger, #ef4444)"><i class="ti ti-trash"></i><span class="nav-txt" data-i18n="builder.clearSurvey"> Borrar</span></button>
     <button class="nav-btn" onclick="saveSurvey()" title="Guardar"><i class="ti ti-device-floppy"></i><span class="nav-txt" data-i18n="builder.saveSurvey"> Guardar</span></button>
@@ -448,6 +445,7 @@
     </div>
     <button class="nav-btn" onclick="appBack('#home')" title="Volver"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
     <div class="nav-spacer"></div>
+    <button class="nav-btn" id="take-theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema claro/oscuro" style="padding:7px 9px"><i class="theme-icon ti ti-moon"></i></button>
     <button class="nav-btn" onclick="appBack('#home')" title="Cerrar"><i class="ti ti-x"></i><span class="nav-txt"> Cerrar</span></button>
   </nav>
   <div class="take-wrapper" id="take-wrapper"></div>
@@ -1368,10 +1366,14 @@ document.getElementById('legal-modal').addEventListener('click', function(e) {
 // ============================================================
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
+  var iconClass = theme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
   var icon = document.getElementById('theme-icon');
   if (icon) {
-    icon.className = theme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+    icon.className = iconClass;
   }
+  document.querySelectorAll('.theme-icon').forEach(function(el) {
+    el.className = 'theme-icon ' + iconClass;
+  });
 }
 
 function toggleTheme() {
@@ -1409,9 +1411,6 @@ function acceptCookieBanner() {
   }
 })();
 </script>
-
-<!-- XLSX JS STYLE (Soporta bordes, colores, fuentes y wrapText en Excel) -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
 <!-- ES MODULES -->
 <script type="module" src="firebase-config.js"></script>
@@ -1849,5 +1848,7 @@ window.copyEmbedSnippet = copyEmbedSnippet;
   });
 })();
 </script>
+<!-- Chart.js diferido en segundo plano (no bloqueante para el renderizado inicial) -->
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" data-chartjs="true"></script>
 </body>
 </html>

@@ -95,11 +95,11 @@ export async function deleteSurvey(id) {
 // SURVEYS — acceso público / por propietario
 // ============================================================
 
-/** Devuelve todas las encuestas activas+públicas (feed) */
-export async function getPublicSurveys() {
+/** Devuelve todas las encuestas activas+públicas (feed y buscador) */
+export async function getPublicSurveys(maxLimit = 50) {
   const now = Date.now();
   if (_publicSurveysCache && (now - _publicSurveysCacheTime < CACHE_TTL_MS)) return _publicSurveysCache;
-  _publicSurveysCache = await fetchPublicSurveys();
+  _publicSurveysCache = await fetchPublicSurveys(maxLimit);
   _publicSurveysCacheTime = now;
   return _publicSurveysCache;
 }

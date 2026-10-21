@@ -120,7 +120,90 @@ quiz_opciones: A=10 | B=0
   assert.deepStrictEqual(reparseQs[3].correctAnswers, qs[3].correctAnswers);
   console.log('  ✓ Serialización bidireccional y re-parseo sin pérdidas');
 
-  return { passed: 7, failed: 0 };
+  // 3. Prueba de Tiempo Límite / Autoentrega
+  const timeESDL = `
+[ENCUESTA]
+titulo: Examen Cronometrado con Autoentrega
+tiempo_limite: 15 min
+
+[PREGUNTAS]
+Q: ¿Pregunta 1?
+tipo: texto
+`;
+  const timeParsed = parseSurveyText(timeESDL);
+  assert.strictEqual(timeParsed.survey.timeLimit, 900, '15 min deben ser 900 segundos');
+  console.log('  ✓ Tiempo límite y autoentrega parseados correctamente (15 min -> 900s)');
+
+  const timeSecsESDL = `
+[ENCUESTA]
+titulo: Test Rápido
+autoentrega: 300 seg
+
+[PREGUNTAS]
+Q: ¿Pregunta?
+tipo: texto
+`;
+  const timeSecsParsed = parseSurveyText(timeSecsESDL);
+  assert.strictEqual(timeSecsParsed.survey.timeLimit, 300, '300 seg deben ser 300 segundos');
+  console.log('  ✓ Alias autoentrega y segundos soportados (300 seg -> 300s)');
+
+  // 4. Prueba de Rangos de Aprobación de Examen
+  const examApprovalESDL = `
+[ENCUESTA]
+titulo: Examen de Historia
+aprobacion: 60 | Aprobado: Pasaste la materia | Desaprobado: Tenés que recuperar
+
+[PREGUNTAS]
+Q: ¿Año de la Revolución de Mayo?
+tipo: numero
+correcta: 1810
+puntos: 100
+`;
+  const examParsed = parseSurveyText(examApprovalESDL);
+  assert.strictEqual(examParsed.survey.isQuiz, true, 'Debe activar isQuiz');
+  assert.strictEqual(examParsed.survey.quizResults.length, 2, 'Debe generar 2 rangos (Desaprobado y Aprobado)');
+  assert.strictEqual(examParsed.survey.quizResults[0].title, 'Desaprobado');
+  assert.strictEqual(examParsed.survey.quizResults[0].maxScore, 59);
+  assert.strictEqual(examParsed.survey.quizResults[1].title, 'Aprobado');
+  assert.strictEqual(examParsed.survey.quizResults[1].minScore, 60);
+  console.log('  ✓ Rangos automáticos de aprobación de examen configurados con éxito');
+
+  // 5. Prueba de Rangos de Fandom / Tests de personalidad con títulos personalizados
+  const fanTestESDL = `
+[ENCUESTA]
+titulo: ¿Qué tan fan de Star Wars sos?
+duracion: 10m
+
+[PREGUNTAS]
+Q: ¿Quién es el padre de Luke Skywalker?
+tipo: una opcion
+opciones: Darth Vader | Obi-Wan | Yoda
+correcta: Darth Vader
+puntos: 5
+
+Q: ¿En qué año se estrenó Episodio IV?
+tipo: numero
+correcta: 1977
+puntos: 5
+
+[RANGOS]
+rango: 0-3 | Fan Casual | Has visto las películas pero no mucho más | #F59E0B
+rango: 4-7 | Caballero Jedi | Conocés los personajes y la historia galáctica | #10B981
+rango: 8-10 | Maestro Yoda | ¡Sos una enciclopedia viviente del universo Star Wars! | #6366F1
+`;
+  const fanParsed = parseSurveyText(fanTestESDL);
+  assert.strictEqual(fanParsed.survey.timeLimit, 600, '10m debe ser 600 segundos');
+  assert.strictEqual(fanParsed.survey.isQuiz, true, 'RANGOS debe activar isQuiz');
+  assert.strictEqual(fanParsed.survey.quizResults.length, 3, 'Debe contener los 3 rangos de fandom');
+  assert.strictEqual(fanParsed.survey.quizResults[0].title, 'Fan Casual');
+  assert.strictEqual(fanParsed.survey.quizResults[0].minScore, 0);
+  assert.strictEqual(fanParsed.survey.quizResults[0].maxScore, 3);
+  assert.strictEqual(fanParsed.survey.quizResults[1].title, 'Caballero Jedi');
+  assert.strictEqual(fanParsed.survey.quizResults[2].title, 'Maestro Yoda');
+  assert.strictEqual(fanParsed.survey.quizResults[2].color, '#6366F1');
+  console.log('  ✓ Rangos y títulos para test de fans parseados a la perfección');
+
+  return { passed: 11, failed: 0 };
 }
 
 if (process.argv[1]?.endsWith('parser.test.js')) {

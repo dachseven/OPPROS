@@ -290,22 +290,25 @@ function renderQPreview(q, i) {
     case 'yes_no': {
       const yesCorrect = showCorrect && correctSet.has('sí');
       const noCorrect = showCorrect && correctSet.has('no');
+      const yesStyle = yesCorrect ? 'background:var(--success-bg,#ECFDF5);border-color:var(--success-border,#6EE7B7);color:var(--success-text,#065F46);font-weight:600' : '';
+      const noStyle = noCorrect ? 'background:var(--success-bg,#ECFDF5);border-color:var(--success-border,#6EE7B7);color:var(--success-text,#065F46);font-weight:600' : '';
       return `<div style="display:flex;gap:8px">
-        <div class="take-option" style="flex:1;justify-content:center;${yesCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}"><input type="radio" disabled> Sí ${yesCorrect ? '<span style="color:#059669;font-size:11px;font-weight:600;margin-left:4px">✓ Correcta</span>' : ''}</div>
-        <div class="take-option" style="flex:1;justify-content:center;${noCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}"><input type="radio" disabled> No ${noCorrect ? '<span style="color:#059669;font-size:11px;font-weight:600;margin-left:4px">✓ Correcta</span>' : ''}</div>
+        <div class="take-option" style="flex:1;justify-content:center;${yesStyle}"><input type="radio" disabled> <span style="${yesCorrect ? 'color:var(--success-text,#065F46)' : ''}">Sí</span> ${yesCorrect ? '<span style="color:var(--success-text,#059669);font-size:11px;font-weight:700;margin-left:4px">✓ Correcta</span>' : ''}</div>
+        <div class="take-option" style="flex:1;justify-content:center;${noStyle}"><input type="radio" disabled> <span style="${noCorrect ? 'color:var(--success-text,#065F46)' : ''}">No</span> ${noCorrect ? '<span style="color:var(--success-text,#059669);font-size:11px;font-weight:700;margin-left:4px">✓ Correcta</span>' : ''}</div>
       </div>`;
     }
     case 'single': case 'dropdown': {
       const opts = q.options || ['Opción 1', 'Opción 2'];
       if (q.type === 'dropdown') {
         return `<select class="take-input" disabled><option>Selecciona una opción</option>${opts.map(o=>`<option>${escapeHtml(o)}</option>`).join('')}</select>`
-          + (showCorrect && correctSet.size ? `<div style="margin-top:6px;font-size:11px;color:#059669"><i class="ti ti-check"></i> Correcta: ${[...correctSet].join(', ')}</div>` : '');
+          + (showCorrect && correctSet.size ? `<div style="margin-top:6px;font-size:11px;color:var(--success-text,#059669);font-weight:600"><i class="ti ti-check"></i> Correcta: ${[...correctSet].join(', ')}</div>` : '');
       }
       return opts.map(o => {
         const isCorrect = showCorrect && correctSet.has(String(o).trim().toLowerCase());
-        return `<div class="take-option" style="${isCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}">
-          <input type="radio" disabled> ${escapeHtml(o)}
-          ${isCorrect ? '<span style="margin-left:auto;font-size:11px;color:#059669;font-weight:600">✓ Correcta</span>' : ''}
+        const correctStyle = isCorrect ? 'background:var(--success-bg,#ECFDF5);border-color:var(--success-border,#6EE7B7);color:var(--success-text,#065F46);font-weight:600' : '';
+        return `<div class="take-option" style="${correctStyle}">
+          <input type="radio" disabled> <span style="${isCorrect ? 'color:var(--success-text,#065F46)' : ''}">${escapeHtml(o)}</span>
+          ${isCorrect ? '<span style="margin-left:auto;font-size:11px;color:var(--success-text,#059669);font-weight:700">✓ Correcta</span>' : ''}
         </div>`;
       }).join('');
     }
@@ -313,9 +316,10 @@ function renderQPreview(q, i) {
       const opts = q.options || ['Opción 1', 'Opción 2'];
       return opts.map(o => {
         const isCorrect = showCorrect && correctSet.has(String(o).trim().toLowerCase());
-        return `<div class="take-option" style="${isCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}">
-          <input type="checkbox" disabled> ${escapeHtml(o)}
-          ${isCorrect ? '<span style="margin-left:auto;font-size:11px;color:#059669;font-weight:600">✓ Correcta</span>' : ''}
+        const correctStyle = isCorrect ? 'background:var(--success-bg,#ECFDF5);border-color:var(--success-border,#6EE7B7);color:var(--success-text,#065F46);font-weight:600' : '';
+        return `<div class="take-option" style="${correctStyle}">
+          <input type="checkbox" disabled> <span style="${isCorrect ? 'color:var(--success-text,#065F46)' : ''}">${escapeHtml(o)}</span>
+          ${isCorrect ? '<span style="margin-left:auto;font-size:11px;color:var(--success-text,#059669);font-weight:700">✓ Correcta</span>' : ''}
         </div>`;
       }).join('');
     }
@@ -519,14 +523,14 @@ function renderCorrectAnswerPanel(q) {
             ${opts.map(o => {
               const isChecked = correctSet.has(String(o).trim().toLowerCase());
               return `
-              <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;margin-bottom:4px;border:1px solid ${isChecked ? '#6EE7B7' : 'var(--border)'};background:${isChecked ? '#ECFDF5' : 'transparent'};font-size:13px">
+              <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;margin-bottom:4px;border:1px solid ${isChecked ? 'var(--success-border, #10B981)' : 'var(--border)'};background:${isChecked ? 'var(--success-bg, #ECFDF5)' : 'transparent'};color:${isChecked ? 'var(--success-text, #065F46)' : 'var(--text)'};font-size:13px">
                 <input type="checkbox"
                   name="correct-opt"
                   value="${String(o).replace(/"/g, '&quot;')}"
                   ${isChecked ? 'checked' : ''}
                   onchange="toggleCorrectOption('${escapeJs(o)}', this.checked)">
-                <span style="flex:1">${escapeHtml(o)}</span>
-                ${isChecked ? '<span style="color:#059669;font-size:11px;font-weight:600">✓ Correcta</span>' : ''}
+                <span style="flex:1;color:${isChecked ? 'var(--success-text, #065F46)' : 'var(--text)'};font-weight:${isChecked ? '600' : 'normal'}">${escapeHtml(o)}</span>
+                ${isChecked ? '<span style="color:var(--success-text, #059669);font-size:11px;font-weight:700">✓ Correcta</span>' : ''}
               </label>`;
             }).join('')}
           </div>
@@ -576,7 +580,7 @@ function renderCorrectAnswerPanel(q) {
               const starVal = String(k + 1);
               const isChecked = correctSet.has(starVal);
               return `
-                <button type="button" class="btn-sm" style="padding:6px 10px;font-size:12px;font-weight:700;border:1px solid ${isChecked ? '#10B981' : 'var(--border)'};background:${isChecked ? '#ECFDF5' : 'var(--surface2)'};color:${isChecked ? '#059669' : 'var(--text)'};cursor:pointer;border-radius:6px" onclick="toggleCorrectOption('${starVal}', ${!isChecked})">
+                <button type="button" class="btn-sm" style="padding:6px 10px;font-size:12px;font-weight:700;border:1px solid ${isChecked ? 'var(--success-border, #10B981)' : 'var(--border)'};background:${isChecked ? 'var(--success-bg, #ECFDF5)' : 'var(--surface2)'};color:${isChecked ? 'var(--success-text, #065F46)' : 'var(--text)'};cursor:pointer;border-radius:6px" onclick="toggleCorrectOption('${starVal}', ${!isChecked})">
                   ${starVal} ★ ${isChecked ? '✓' : ''}
                 </button>
               `;
@@ -593,7 +597,7 @@ function renderCorrectAnswerPanel(q) {
               const valStr = String(k);
               const isChecked = correctSet.has(valStr);
               return `
-                <button type="button" class="btn-sm" style="padding:4px 8px;font-size:11px;font-weight:700;border:1px solid ${isChecked ? '#10B981' : 'var(--border)'};background:${isChecked ? '#ECFDF5' : 'var(--surface2)'};color:${isChecked ? '#059669' : 'var(--text)'};cursor:pointer;border-radius:4px" onclick="toggleCorrectOption('${valStr}', ${!isChecked})">
+                <button type="button" class="btn-sm" style="padding:4px 8px;font-size:11px;font-weight:700;border:1px solid ${isChecked ? 'var(--success-border, #10B981)' : 'var(--border)'};background:${isChecked ? 'var(--success-bg, #ECFDF5)' : 'var(--surface2)'};color:${isChecked ? 'var(--success-text, #065F46)' : 'var(--text)'};cursor:pointer;border-radius:4px" onclick="toggleCorrectOption('${valStr}', ${!isChecked})">
                   ${k} ${isChecked ? '✓' : ''}
                 </button>
               `;

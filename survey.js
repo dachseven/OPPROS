@@ -343,9 +343,12 @@ function renderTakeSurvey(editMode = false) {
   takeStartTime = Date.now();
   const hasTimeLimit = s.timeLimit && s.timeLimit > 0;
   const timerBadgeHtml = hasTimeLimit
-    ? `<div id="take-timer-badge" class="take-timer-badge" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;background:var(--surface2);border:1.5px solid var(--primary);border-radius:var(--radius-lg);margin-bottom:1.5rem;font-weight:700;color:var(--primary);font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.05);transition:all .3s">
+    ? `<div id="take-timer-badge" class="take-timer-badge" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px 16px;background:var(--surface2);border:1.5px solid var(--primary);border-radius:var(--radius-lg);margin-bottom:1.5rem;font-weight:700;color:var(--primary);font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.05);transition:all .3s">
         <i class="ti ti-alarm" style="font-size:1.2rem"></i>
         <span>${t('survey.timeRemaining')} <strong id="take-timer-countdown">--:--</strong></span>
+        <span style="font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--primary-light);color:var(--primary);border:1px solid var(--primary);display:inline-flex;align-items:center;gap:4px">
+          <i class="ti ti-clock-play"></i> Autoentrega
+        </span>
        </div>`
     : '';
 
@@ -921,9 +924,10 @@ window.submitSurvey = async function(isAutoSubmit = false) {
   // Deshabilitar botón inmediatamente para evitar duplicados
   if(btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader ti-spin"></i> Guardando respuestas...'; }
 
-  // Calculate quiz score if it's a quiz
+  // Calculate quiz score if it's a quiz or has results configured
+  const hasQuizEvaluation = s.isQuiz || (s.quizResults && s.quizResults.length > 0);
   let quizScore = 0;
-  if (s.isQuiz) {
+  if (hasQuizEvaluation) {
     for (const q of (s.questions || [])) {
       if (!visibleIds.has(q.id)) continue;
       const a = takeAnswers[q.id];
@@ -972,7 +976,7 @@ window.submitSurvey = async function(isAutoSubmit = false) {
       origin: originInfo.platform,
       source: originInfo.channel,
       referrer: originInfo.referrer,
-      ...(s.isQuiz ? { quizScore } : {})
+      ...(hasQuizEvaluation ? { quizScore } : {})
     };
 
     try {
@@ -981,7 +985,7 @@ window.submitSurvey = async function(isAutoSubmit = false) {
           answers: JSON.parse(JSON.stringify(cleanAnswers)),
           durationSeconds: durationSeconds,
           editedAt: Date.now(),
-          ...(s.isQuiz ? { quizScore } : {})
+          ...(hasQuizEvaluation ? { quizScore } : {})
         }, s._ownerId);
       } else {
         await addResponse(s.id, responseData, s._ownerId);
@@ -1018,15 +1022,27 @@ window.submitSurvey = async function(isAutoSubmit = false) {
       </div>
     `;
 
-    // Show quiz result screen
-    if (s.isQuiz && !isEdit && s.quizResults && s.quizResults.length > 0) {
-      const matchedResult = s.quizResults
+    // Show quiz result screen (aprobación, escalas de evaluación, tests de fans)
+    if (hasQuizEvaluation && !isEdit && s.quizResults && s.quizResults.length > 0) {
+      let matchedResult = s.quizResults
         .find(r => quizScore >= (r.minScore ?? 0) && quizScore <= (r.maxScore ?? Infinity));
+
+      // Si el puntaje obtenido excede o queda por debajo de los rangos declarados, asignar el extremo más cercano
+      if (!matchedResult && s.quizResults.length > 0) {
+        const sorted = [...s.quizResults].sort((a, b) => (b.maxScore ?? 0) - (a.maxScore ?? 0));
+        if (quizScore >= (sorted[0].maxScore ?? 0)) {
+          matchedResult = sorted[0];
+        } else {
+          matchedResult = sorted[sorted.length - 1];
+        }
+      }
+
       const resultHtml = matchedResult
         ? `<div style="margin:1.5rem 0;padding:1.5rem;border-radius:16px;border:2px solid ${matchedResult.color||'#4F46E5'};background:${matchedResult.color||'#4F46E5'}18;text-align:center">
             ${matchedResult.imageUrl ? `<img src="${matchedResult.imageUrl}" alt="${matchedResult.title}" style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin-bottom:1rem;border:3px solid ${matchedResult.color||'#4F46E5'}">` : ''}
-            <div style="font-size:1.4rem;font-weight:700;color:${matchedResult.color||'#4F46E5'};margin-bottom:0.5rem">${matchedResult.title}</div>
-            <p style="color:var(--text2);font-size:14px;line-height:1.6">${matchedResult.description||''}</p>
+            <div style="font-size:1.4rem;font-weight:700;color:${matchedResult.color||'#4F46E5'};margin-bottom:0.5rem">${escapeHtml(matchedResult.title)}</div>
+            ${matchedResult.description ? `<p style="color:var(--text2);font-size:14px;line-height:1.6">${escapeHtml(matchedResult.description)}</p>` : ''}
+            <div style="margin-top:0.5rem;font-size:12px;color:var(--text3)">${matchedResult.minScore ?? 0}–${(matchedResult.maxScore ?? Infinity) >= 99999 ? '∞' : (matchedResult.maxScore ?? '?')} pts</div>
            </div>`
         : '';
       const totalPossible = (s.questions || []).filter(q => visibleIds.has(q.id)).reduce((sum, q) => {

@@ -126,7 +126,174 @@ export function parseSurveyText(raw) {
 
   const parseBool = (v) => /^(true|si|sí|yes|1|on)$/i.test(v.trim());
   const parseNum  = (v) => { const n = Number(v.trim()); return isNaN(n) ? 0 : n; };
-  const kv        = (line) => {
+
+  // Parseo inteligente de tiempo límite para autoentrega (soporta minutos, horas, segundos, mm:ss o números)
+  const parseTimeLimit = (v) => {
+    if (!v) return 0;
+    const s = String(v).trim().toLowerCase();
+    if (['no', '0', 'ninguno', 'false', 'desactivado', 'sin limite', 'sin_limite'].includes(s)) return 0;
+
+    // Formato mm:ss o hh:mm:ss (ej: 10:00, 05:30, 01:15:00)
+    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)) {
+      const parts = s.split(':').map(Number);
+      if (parts.length === 2) return Math.min(86400, Math.max(10, parts[0] * 60 + parts[1]));
+      if (parts.length === 3) return Math.min(86400, Math.max(10, parts[0] * 3600 + parts[1] * 60 + parts[2]));
+    }
+
+    // Horas (ej: "1 hora", "1.5 h", "2 hrs")
+    const hoursMatch = s.match(/^(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hora|horas)$/i);
+    if (hoursMatch) {
+      const hrs = parseFloat(hoursMatch[1]);
+      return Math.min(86400, Math.max(10, Math.round(hrs * 3600)));
+    }
+
+    // Minutos explícitos (ej: "15 min", "10m", "20 minutos", "30 mins")
+    const minsMatch = s.match(/^(\d+(?:\.\d+)?)\s*(?:m|min|mins|minuto|minutos)$/i);
+    if (minsMatch) {
+      const mins = parseFloat(minsMatch[1]);
+      return Math.min(86400, Math.max(10, Math.round(mins * 60)));
+    }
+
+    // Segundos explícitos (ej: "300 s", "90 seg", "120 segundos")
+    const secsMatch = s.match(/^(\d+)\s*(?:s|sec|secs|seg|segundo|segundos)$/i);
+    if (secsMatch) {
+      const secs = parseInt(secsMatch[1], 10);
+      return Math.min(86400, Math.max(10, secs));
+    }
+
+    // Número puro sin unidad
+    const num = parseFloat(s);
+    if (!isNaN(num) && num > 0) {
+      // Si es <= 180 (ej: 10, 15, 30, 45, 60, 90, 120), se asumen minutos
+      // Si es > 180 (ej: 300, 600, 900), ya son segundos directos
+      const totalSecs = num <= 180 ? Math.round(num * 60) : Math.round(num);
+      return Math.min(86400, Math.max(10, totalSecs));
+    }
+
+    return 0;
+  };
+
+  // Helper para extraer min y max de expresiones de rango ("0-5", "6 a 10", ">= 60", "8..10")
+  const extractMinMaxFromRange = (str) => {
+    const s = String(str).trim();
+    const mBetween = s.match(/(\d+(?:\.\d+)?)\s*(?:-|a|\.\.|to)\s*(\d+(?:\.\d+)?)/i);
+    if (mBetween) {
+      return { minScore: parseFloat(mBetween[1]), maxScore: parseFloat(mBetween[2]) };
+    }
+    const mGreater = s.match(/(?:>=?|\+)\s*(\d+(?:\.\d+)?)|^(\d+(?:\.\d+)?)\+/);
+    if (mGreater) {
+      const val = parseFloat(mGreater[1] || mGreater[2]);
+      return { minScore: val, maxScore: 99999 };
+    }
+    const mLess = s.match(/<=?\s*(\d+(?:\.\d+)?)/);
+    if (mLess) {
+      return { minScore: 0, maxScore: parseFloat(mLess[1]) };
+    }
+    const single = parseFloat(s);
+    if (!isNaN(single)) {
+      return { minScore: single, maxScore: single };
+    }
+    return { minScore: 0, maxScore: 100 };
+  };
+
+  // Helper para parsear rangos/resultados en una sola línea (ej: "0-3 | Fan Casual | Descripción | #F59E0B")
+  const parseSingleLineRange = (val) => {
+    if (!val) return null;
+    const raw = String(val).trim();
+
+    if (raw.includes('|')) {
+      const parts = raw.split('|').map(p => p.trim());
+      if (parts.length >= 2) {
+        let rangePart = '';
+        let titlePart = '';
+        let descPart = '';
+        let colorPart = '';
+        let imgPart = '';
+
+        const isRangeStr = (s) => /^(?:>=?|<=?)?\s*\d+\s*(?:-|a|\.\.|to)\s*\d+|^\d+\+?$|^[><]=?\s*\d+/i.test(s);
+
+        if (isRangeStr(parts[0])) {
+          rangePart = parts[0];
+          titlePart = parts[1];
+          descPart = parts[2] || '';
+          colorPart = parts[3] || '';
+          imgPart = parts[4] || '';
+        } else if (isRangeStr(parts[1])) {
+          titlePart = parts[0];
+          rangePart = parts[1];
+          descPart = parts[2] || '';
+          colorPart = parts[3] || '';
+          imgPart = parts[4] || '';
+        }
+
+        if (rangePart && titlePart) {
+          const { minScore, maxScore } = extractMinMaxFromRange(rangePart);
+          return {
+            title: sanitizeStr(titlePart, MAX_TITLE_LEN),
+            minScore,
+            maxScore,
+            description: sanitizeStr(descPart),
+            color: colorPart ? sanitizeColor(colorPart) : '#4F46E5',
+            imageUrl: imgPart ? sanitizeUrl(imgPart) : ''
+          };
+        }
+      }
+    }
+
+    const mColon = raw.match(/^([><]=?\s*\d+|\d+\s*(?:-|a|\.\.|to)\s*\d+|\d+\+?)\s*[:=]\s*([^:]+)(?::\s*(.+))?$/i);
+    if (mColon) {
+      const rangePart = mColon[1];
+      const titlePart = mColon[2];
+      const descPart = mColon[3] || '';
+      const { minScore, maxScore } = extractMinMaxFromRange(rangePart);
+      return {
+        title: sanitizeStr(titlePart.trim(), MAX_TITLE_LEN),
+        minScore,
+        maxScore,
+        description: sanitizeStr(descPart.trim()),
+        color: '#4F46E5',
+        imageUrl: ''
+      };
+    }
+
+    return null;
+  };
+
+  // Helper para crear automáticamente los rangos de Aprobado / Desaprobado en base a un puntaje mínimo
+  const applyApprovalShorthand = (surveyObj, val) => {
+    const parts = val.split('|').map(p => p.trim());
+    const scoreNum = parseFloat(parts[0].replace('%', ''));
+    if (isNaN(scoreNum) || scoreNum < 0) return;
+
+    const passTitle = parts[1] ? parts[1].split(':')[0].trim() : 'Aprobado';
+    const passDesc = (parts[1] && parts[1].includes(':')) ? parts[1].split(':').slice(1).join(':').trim() : '¡Felicitaciones! Has alcanzado el puntaje de aprobación requerido.';
+
+    const failTitle = parts[2] ? parts[2].split(':')[0].trim() : 'Desaprobado';
+    const failDesc = (parts[2] && parts[2].includes(':')) ? parts[2].split(':').slice(1).join(':').trim() : `No has alcanzado el puntaje mínimo de aprobación (${scoreNum} pts).`;
+
+    surveyObj.isQuiz = true;
+    if (!surveyObj.quizResults) surveyObj.quizResults = [];
+
+    surveyObj.quizResults.push({
+      title: failTitle,
+      minScore: 0,
+      maxScore: Math.max(0, scoreNum - 1),
+      description: failDesc,
+      color: '#EF4444',
+      imageUrl: ''
+    });
+
+    surveyObj.quizResults.push({
+      title: passTitle,
+      minScore: scoreNum,
+      maxScore: 99999,
+      description: passDesc,
+      color: '#10B981',
+      imageUrl: ''
+    });
+  };
+
+  const kv = (line) => {
     const idx = line.indexOf(':');
     if (idx < 0) return [line.trim().toLowerCase(), ''];
     const k = line.slice(0, idx).trim().toLowerCase();
@@ -151,14 +318,14 @@ export function parseSurveyText(raw) {
     if (!line || line.startsWith('#')) continue;
 
     // ---- Section markers ----
-    if (/^\[ENCUESTA\]$/i.test(line) || /^\[SURVEY\]$/i.test(line)) {
+    if (/^\[(ENCUESTA|SURVEY)\]$/i.test(line)) {
       push(); section = 'header'; continue;
     }
-    if (/^\[PREGUNTAS?\]$/i.test(line) || /^\[QUESTIONS?\]$/i.test(line)) {
+    if (/^\[(PREGUNTAS?|QUESTIONS?)\]$/i.test(line)) {
       push(); section = 'questions'; continue;
     }
-    if (/^\[RESULTADOS?\]$/i.test(line) || /^\[RESULTS?\]$/i.test(line)) {
-      push(); section = 'results'; continue;
+    if (/^\[(RESULTADOS?|RESULTS?|RANGOS?|RANGOS_APROBACION|RANGOS_DE_APROBACION|APROBACION|EVALUACION|NIVELES?|TIERS?|PUNTAJES?|ESCALA)\]$/i.test(line)) {
+      push(); section = 'results'; survey.isQuiz = true; continue;
     }
 
     // ---- HEADER section ----
@@ -191,9 +358,16 @@ export function parseSurveyText(raw) {
         }
         case 'tiempo_limite':
         case 'limite_tiempo':
-        case 'timelimit': {
-          const lim = parseNum(v);
-          survey.timeLimit = (lim >= 0 && lim <= 86400) ? Math.floor(lim) : 0;
+        case 'tiempo':
+        case 'duracion':
+        case 'duracion_maxima':
+        case 'timelimit':
+        case 'time_limit':
+        case 'autoentrega':
+        case 'auto_entrega':
+        case 'tiempo_autoentrega':
+        case 'timer': {
+          survey.timeLimit = parseTimeLimit(v);
           break;
         }
         case 'cierre':
@@ -208,6 +382,28 @@ export function parseSurveyText(raw) {
         }
         case 'quiz':
         case 'isquiz':        survey.isQuiz        = parseBool(v); break;
+        case 'rango':
+        case 'resultado':
+        case 'nivel':
+        case 'tier': {
+          const parsedRange = parseSingleLineRange(v);
+          if (parsedRange) {
+            survey.isQuiz = true;
+            if (!survey.quizResults) survey.quizResults = [];
+            survey.quizResults.push(parsedRange);
+          }
+          break;
+        }
+        case 'aprobacion':
+        case 'rango_aprobacion':
+        case 'rango_de_aprobacion':
+        case 'puntaje_aprobacion':
+        case 'nota_aprobacion':
+        case 'passing_score':
+        case 'aprobar': {
+          applyApprovalShorthand(survey, v);
+          break;
+        }
         case 'emails_restringidos':
         case 'emails_autorizados':
         case 'restricted_emails':
@@ -361,10 +557,20 @@ export function parseSurveyText(raw) {
       continue;
     }
 
-    // ---- RESULTS section ----
+    // ---- RESULTS / RANGES section ----
     if (section === 'results') {
-      if (/^(R|RESULTADO)\s*:/i.test(line)) {
-        const title = sanitizeStr(line.replace(/^(R|RESULTADO)\s*:/i, '').trim(), MAX_TITLE_LEN);
+      // Detección de inicio de resultado/rango
+      if (/^(R|RESULTADO|RANGO|NIVEL|TIER|TITULO|ESCALA)\s*:/i.test(line)) {
+        const afterPrefix = line.replace(/^(R|RESULTADO|RANGO|NIVEL|TIER|TITULO|ESCALA)\s*:/i, '').trim();
+        const singleLine = parseSingleLineRange(afterPrefix);
+        if (singleLine) {
+          survey.isQuiz = true;
+          survey.quizResults.push(singleLine);
+          continue;
+        }
+
+        const title = sanitizeStr(afterPrefix, MAX_TITLE_LEN);
+        survey.isQuiz = true;
         survey.quizResults.push({
           title:       title || 'Resultado',
           minScore:    0,
@@ -376,6 +582,14 @@ export function parseSurveyText(raw) {
         continue;
       }
 
+      // Soporte directo para rangos de una sola línea (ej: "0-3 | Fan Casual | ...")
+      const directSingleLine = parseSingleLineRange(line);
+      if (directSingleLine) {
+        survey.isQuiz = true;
+        survey.quizResults.push(directSingleLine);
+        continue;
+      }
+
       if (!survey.quizResults.length) {
         errors.push(`Línea fuera de bloque de resultado (línea ${i}): "${sanitizeStr(line, 60)}"`);
         continue;
@@ -384,18 +598,43 @@ export function parseSurveyText(raw) {
       const [k, v] = kv(line);
       switch (k) {
         case 'titulo':
-        case 'title':       last.title       = sanitizeStr(v, MAX_TITLE_LEN); break;
+        case 'title':
+        case 'nombre':
+          last.title = sanitizeStr(v, MAX_TITLE_LEN); break;
         case 'desde':
         case 'min':
-        case 'minscore':    last.minScore    = parseNum(v); break;
+        case 'minimo':
+        case 'minscore':
+        case 'from':
+          last.minScore = parseNum(v); break;
         case 'hasta':
         case 'max':
-        case 'maxscore':    last.maxScore    = parseNum(v); break;
+        case 'maximo':
+        case 'maxscore':
+        case 'to':
+          last.maxScore = parseNum(v); break;
+        case 'rango':
+        case 'puntos':
+        case 'puntaje':
+        case 'score': {
+          const { minScore, maxScore } = extractMinMaxFromRange(v);
+          last.minScore = minScore;
+          last.maxScore = maxScore;
+          break;
+        }
         case 'descripcion':
-        case 'description': last.description = sanitizeStr(v); break;
-        case 'color':       last.color       = sanitizeColor(v); break;
+        case 'description':
+        case 'desc':
+        case 'mensaje':
+        case 'texto':
+          last.description = sanitizeStr(v); break;
+        case 'color':
+          last.color = sanitizeColor(v); break;
         case 'imagen':
-        case 'imageurl':    last.imageUrl    = sanitizeUrl(v); break;
+        case 'imageurl':
+        case 'foto':
+        case 'img':
+          last.imageUrl = sanitizeUrl(v); break;
         default:
           errors.push(`Propiedad desconocida en resultado: "${sanitizeStr(k, 50)}" (línea ${i})`);
       }
@@ -405,6 +644,11 @@ export function parseSurveyText(raw) {
 
   // Push last open question
   push();
+
+  // Asegurar que si hay resultados/rangos configurados, la encuesta active el modo quiz para evaluarlos
+  if (survey.quizResults && survey.quizResults.length > 0) {
+    survey.isQuiz = true;
+  }
 
   if (!survey.title || survey.title === 'Sin título') {
     errors.push('La encuesta no tiene título (titulo: Mi encuesta)');
@@ -481,6 +725,8 @@ function mapType(raw, errors, lineNum) {
     'sí o no':     'yes_no',
     'si/no':       'yes_no',
     'sí/no':       'yes_no',
+    'si_no':       'yes_no',
+    'sí_no':       'yes_no',
     'verdadero/falso': 'yes_no',
     'v/f':         'yes_no',
     'quiz':        'quiz',
@@ -566,7 +812,20 @@ export function serializeSurvey(survey) {
   lines.push(`editable: ${bool(survey.allowEdit)}`);
   lines.push(`login: ${bool(survey.requireLogin)}`);
   if (survey.responseLimit) lines.push(`limite: ${survey.responseLimit}`);
-  if (survey.timeLimit)     lines.push(`tiempo_limite: ${survey.timeLimit}`);
+  if (survey.timeLimit) {
+    // Serializar en formato legible: minutos si es divisible, mm:ss si no
+    const secs = survey.timeLimit;
+    const mins = secs / 60;
+    const wholeMinutes = Math.floor(mins);
+    const remSecs = secs % 60;
+    if (remSecs === 0) {
+      lines.push(`tiempo_limite: ${wholeMinutes} min`);
+    } else {
+      const mm = String(wholeMinutes).padStart(2, '0');
+      const ss = String(remSecs).padStart(2, '0');
+      lines.push(`tiempo_limite: ${mm}:${ss}`);
+    }
+  }
   if (survey.closeDate)     lines.push(`cierre: ${survey.closeDate}`);
   if (survey.isQuiz)        lines.push(`quiz: si`);
   if (survey.restrictedEmails?.length) lines.push(`emails_restringidos: ${survey.restrictedEmails.join(' | ')}`);
@@ -646,8 +905,11 @@ export function serializeSurvey(survey) {
     for (const r of survey.quizResults) {
       lines.push('');
       lines.push(`R: ${r.title}`);
+      // Serializar el rango: si maxScore es 99999 (infinito), omitir el límite superior
       lines.push(`desde: ${r.minScore ?? 0}`);
-      lines.push(`hasta: ${r.maxScore ?? 100}`);
+      if ((r.maxScore ?? 100) < 99999) {
+        lines.push(`hasta: ${r.maxScore}`);
+      }
       if (r.description) lines.push(`descripcion: ${r.description}`);
       if (r.color)       lines.push(`color: ${r.color}`);
       if (r.imageUrl)    lines.push(`imagen: ${r.imageUrl}`);
