@@ -5,7 +5,8 @@
 import {
   getSurveyById, getResponses, removeResponse, exportSurveyCSV,
   getSurveyFeedback, deleteSurveyFeedback, exportSurveyToExcel,
-  exportSurveyAnalyticsCSV, exportUnifiedSurveyCSV, exportResponsesToCSV
+  exportSurveyAnalyticsCSV, exportUnifiedSurveyCSV, exportResponsesToCSV,
+  getCorrectAnswersSet, isAnswerCorrect
 } from './data.js';
 import { currentUser, isAdmin } from './firebase-config.js';
 import { t } from './i18n.js';
@@ -706,13 +707,21 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
 
   // Text / Textarea / Email / Date / Time
   if (['text', 'textarea', 'email', 'date', 'time'].includes(q.type)) {
+    const correctSet = getCorrectAnswersSet(q);
+    const hasCorrect = q.hasCorrectAnswer || !!q.correctAnswer;
+    const accuracyHtml = hasCorrect ? renderAccuracyBox(q, answers) : '';
     return `
+      ${accuracyHtml}
       <div style="max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:6px">
-        ${answers.map(ans => `
-          <div style="padding:10px 14px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);font-size:14px;color:var(--text);word-break:break-word">
-            ${escapeHtml(String(ans))}
+        ${answers.map(ans => {
+          const isCorrect = hasCorrect && isAnswerCorrect(q, ans, correctSet);
+          return `
+          <div style="padding:10px 14px;background:${isCorrect ? '#F0FDF4' : 'var(--surface2)'};border-radius:var(--radius);border:1px solid ${isCorrect ? '#86EFAC' : 'var(--border)'};font-size:14px;color:var(--text);word-break:break-word;display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>${escapeHtml(String(ans))}</span>
+            ${isCorrect ? '<span style="background:#DCFCE7;color:#15803D;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:3px;flex-shrink:0"><i class="ti ti-circle-check"></i> Correcta</span>' : ''}
           </div>
-        `).join('')}
+          `;
+        }).join('')}
       </div>
     `;
   }
@@ -721,7 +730,9 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
   if (q.type === 'matrix') {
     const rows = q.matrixRows || [];
     const cols = q.matrixCols || [];
+    const accuracyHtml = q.hasCorrectAnswer ? renderAccuracyBox(q, answers) : '';
     return `
+      ${accuracyHtml}
       <div style="overflow-x:auto">
         <table class="data-table" style="width:100%;font-size:13px">
           <thead>
@@ -749,6 +760,7 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
   // Ranking
   if (q.type === 'ranking') {
     const items = q.rankingItems || [];
+    const accuracyHtml = q.hasCorrectAnswer ? renderAccuracyBox(q, answers) : '';
     const stats = items.map(item => {
       let totalRank = 0;
       let rankCount = 0;
@@ -768,6 +780,7 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
     });
     stats.sort((a, b) => (parseFloat(a.avgRank) || 999) - (parseFloat(b.avgRank) || 999));
     return `
+      ${accuracyHtml}
       <div style="overflow-x:auto">
         <table class="data-table" style="width:100%;font-size:13px">
           <thead>
@@ -796,54 +809,26 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
   return `<p class="text-muted" style="font-size:13px">${answers.length} respuestas registradas.</p>`;
 }
 
-function getCorrectAnswersSet(q) {
-  const correctSet = new Set();
-  
-  if (q.hasCorrectAnswer && Array.isArray(q.correctAnswers)) {
-    q.correctAnswers.forEach(ans => {
-      if (ans !== undefined && ans !== null && ans !== '') {
-        correctSet.add(String(ans).trim().toLowerCase());
-      }
-    });
-  }
-  
-  if (q.type === 'quiz' && Array.isArray(q.quizOpts)) {
-    q.quizOpts.forEach((opt, idx) => {
-      if (opt.isCorrect || (opt.points && opt.points > 0)) {
-        if (opt.label) correctSet.add(String(opt.label).trim().toLowerCase());
-        correctSet.add(String(idx));
-      }
-    });
-  }
+function renderAccuracyBox(q, answers) {
+  const correctSet = getCorrectAnswersSet(q);
+  const hasCorrect = q.hasCorrectAnswer || q.type === 'quiz' || !!q.correctAnswer;
+  if (!hasCorrect || !answers.length) return '';
 
-  if (q.correctAnswer) {
-    correctSet.add(String(q.correctAnswer).trim().toLowerCase());
-  }
+  const correctAnswersCount = answers.filter(ans => isAnswerCorrect(q, ans, correctSet)).length;
+  const accuracyPct = Math.round((correctAnswersCount / answers.length) * 100);
 
-  return correctSet;
-}
-
-function isAnswerCorrect(q, ans, correctSet) {
-  if (ans === undefined || ans === null || ans === '') return false;
-
-  if (q.type === 'quiz' && typeof ans === 'object') {
-    if (ans.selectedIdx !== undefined) {
-      const opt = q.quizOpts?.[ans.selectedIdx];
-      return opt?.isCorrect || (opt?.points && opt.points > 0);
-    }
-    if (Array.isArray(ans.selectedIdxs)) {
-      return ans.selectedIdxs.some(idx => {
-        const opt = q.quizOpts?.[idx];
-        return opt?.isCorrect || (opt?.points && opt.points > 0);
-      });
-    }
-  }
-
-  if (Array.isArray(ans)) {
-    return ans.some(v => correctSet.has(String(v).trim().toLowerCase()));
-  }
-
-  return correctSet.has(String(ans).trim().toLowerCase());
+  return `
+    <div style="background:linear-gradient(135deg, #F0FDF4, #DCFCE7);border:1px solid #86EFAC;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;color:#166534;font-weight:700;font-size:13px">
+        <i class="ti ti-checkup-list" style="font-size:1.2rem;color:#15803D"></i>
+        <span>${t('analysis.correctAccuracy') || 'Aciertos en opción correcta'}:</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-weight:800;font-size:14px;color:#14532D">${correctAnswersCount} / ${answers.length}</span>
+        <span style="background:#15803D;color:white;padding:2px 8px;border-radius:12px;font-weight:700;font-size:11px">${accuracyPct}%</span>
+      </div>
+    </div>
+  `;
 }
 
 function renderOptionSummaryTable(q, answers) {
@@ -910,24 +895,7 @@ function renderOptionSummaryTable(q, answers) {
   const palette = ['#C86A08', '#0C6E67', '#127336', '#AF3809', '#A90E33', '#8B48B9', '#C53372', '#5E44C4', '#D97706', '#0F766E'];
   const correctSet = getCorrectAnswersSet(q);
   const hasCorrect = correctSet.size > 0;
-
-  let accuracyBox = '';
-  if (hasCorrect && answers.length > 0) {
-    const correctAnswersCount = answers.filter(ans => isAnswerCorrect(q, ans, correctSet)).length;
-    const accuracyPct = Math.round((correctAnswersCount / answers.length) * 100);
-    accuracyBox = `
-      <div style="background:linear-gradient(135deg, #F0FDF4, #DCFCE7);border:1px solid #86EFAC;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div style="display:flex;align-items:center;gap:8px;color:#166534;font-weight:700;font-size:13px">
-          <i class="ti ti-checkup-list" style="font-size:1.2rem;color:#15803D"></i>
-          <span>${t('analysis.correctAccuracy') || 'Aciertos en opción correcta'}:</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px">
-          <span style="font-weight:800;font-size:14px;color:#14532D">${correctAnswersCount} / ${answers.length}</span>
-          <span style="background:#15803D;color:white;padding:2px 8px;border-radius:12px;font-weight:700;font-size:11px">${accuracyPct}%</span>
-        </div>
-      </div>
-    `;
-  }
+  const accuracyBox = renderAccuracyBox(q, answers);
 
   return `
     ${accuracyBox}

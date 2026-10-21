@@ -477,6 +477,135 @@ export function formatAnswerForExport(q, a) {
   return String(a);
 }
 
+// ============================================================
+// CORRECT ANSWER EVALUATION HELPERS
+// ============================================================
+export function getCorrectAnswersSet(q) {
+  const correctSet = new Set();
+  if (!q) return correctSet;
+
+  if (q.hasCorrectAnswer) {
+    if (Array.isArray(q.correctAnswers)) {
+      q.correctAnswers.forEach(ans => {
+        if (ans !== undefined && ans !== null && ans !== '') {
+          const str = String(ans);
+          if (str.includes('|')) {
+            str.split('|').forEach(sub => {
+              const trimmed = sub.trim().toLowerCase();
+              if (trimmed) correctSet.add(trimmed);
+            });
+          } else {
+            correctSet.add(str.trim().toLowerCase());
+          }
+        }
+      });
+    } else if (q.correctAnswers && typeof q.correctAnswers === 'object') {
+      Object.entries(q.correctAnswers).forEach(([r, c]) => {
+        if (c) correctSet.add(`${String(r).trim().toLowerCase()}:::${String(c).trim().toLowerCase()}`);
+      });
+    } else if (q.correctAnswers !== undefined && q.correctAnswers !== null && q.correctAnswers !== '') {
+      const str = String(q.correctAnswers);
+      if (str.includes('|')) {
+        str.split('|').forEach(sub => {
+          const trimmed = sub.trim().toLowerCase();
+          if (trimmed) correctSet.add(trimmed);
+        });
+      } else {
+        correctSet.add(str.trim().toLowerCase());
+      }
+    }
+  }
+
+  if (q.type === 'quiz' && Array.isArray(q.quizOpts)) {
+    q.quizOpts.forEach((opt, idx) => {
+      if (opt.isCorrect || (opt.points && opt.points > 0)) {
+        if (opt.label) correctSet.add(String(opt.label).trim().toLowerCase());
+        correctSet.add(String(idx));
+      }
+    });
+  }
+
+  if (q.correctAnswer) {
+    const str = String(q.correctAnswer);
+    if (str.includes('|')) {
+      str.split('|').forEach(sub => {
+        const trimmed = sub.trim().toLowerCase();
+        if (trimmed) correctSet.add(trimmed);
+      });
+    } else {
+      correctSet.add(str.trim().toLowerCase());
+    }
+  }
+
+  return correctSet;
+}
+
+export function isAnswerCorrect(q, ans, correctSet = null) {
+  if (ans === undefined || ans === null || ans === '') return false;
+  if (!correctSet) correctSet = getCorrectAnswersSet(q);
+  if (!q.hasCorrectAnswer && q.type !== 'quiz' && !q.correctAnswer) return false;
+
+  const norm = s => String(s ?? '').trim().toLowerCase();
+
+  // Quiz
+  if (q.type === 'quiz' && typeof ans === 'object') {
+    if (ans.selectedIdx !== undefined) {
+      const opt = q.quizOpts?.[ans.selectedIdx];
+      return !!(opt?.isCorrect || (opt?.points && opt.points > 0));
+    }
+    if (Array.isArray(ans.selectedIdxs)) {
+      return ans.selectedIdxs.length > 0 && ans.selectedIdxs.some(idx => {
+        const opt = q.quizOpts?.[idx];
+        return !!(opt?.isCorrect || (opt?.points && opt.points > 0));
+      });
+    }
+  }
+
+  // Ranking
+  if (q.type === 'ranking') {
+    if (!Array.isArray(ans) || !Array.isArray(q.correctAnswers) || !q.correctAnswers.length) return false;
+    if (ans.length !== q.correctAnswers.length) return false;
+    return ans.every((item, idx) => norm(item) === norm(q.correctAnswers[idx]));
+  }
+
+  // Matrix
+  if (q.type === 'matrix') {
+    const target = q.correctAnswers;
+    if (!target) return false;
+    const rows = q.matrixRows || [];
+    if (!rows.length) return false;
+    if (typeof target === 'object' && !Array.isArray(target)) {
+      return rows.every(r => {
+        const expectedCol = target[r];
+        if (!expectedCol) return false;
+        const actualCol = typeof ans === 'object' ? (ans[r] ?? (ans.row === r ? ans.col : undefined)) : undefined;
+        return norm(actualCol) === norm(expectedCol);
+      });
+    }
+    return false;
+  }
+
+  // Number & Slider
+  if (['number', 'slider'].includes(q.type)) {
+    const numAns = parseFloat(ans);
+    if (isNaN(numAns)) return false;
+    if (Array.isArray(q.correctAnswers) && q.correctAnswers.length) {
+      return q.correctAnswers.some(c => parseFloat(c) === numAns);
+    }
+    if (q.correctAnswer !== undefined) return parseFloat(q.correctAnswer) === numAns;
+    return false;
+  }
+
+  // Array of answers (multi-choice, multi image_choice)
+  if (Array.isArray(ans)) {
+    if (!ans.length) return false;
+    return ans.every(v => correctSet.has(norm(v)));
+  }
+
+  // Single-value answers (text, textarea, email, single, dropdown, yes_no, date, time, rating, nps, image_choice)
+  return correctSet.has(norm(ans));
+}
+
 export function computeSurveyAnalytics(survey, responses = [], feedbackList = []) {
   const qs = survey.questions || [];
   const total = responses.length;
@@ -612,41 +741,11 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
     const responseRate = total > 0 ? Math.round((totalAns / total) * 100) : 0;
 
     // Check correct answer set
-    const correctSet = new Set();
-    if (q.hasCorrectAnswer && Array.isArray(q.correctAnswers)) {
-      q.correctAnswers.forEach(ans => {
-        if (ans !== undefined && ans !== null && ans !== '') correctSet.add(String(ans).trim().toLowerCase());
-      });
-    }
-    if (q.type === 'quiz' && Array.isArray(q.quizOpts)) {
-      q.quizOpts.forEach((opt, oIdx) => {
-        if (opt.isCorrect || (opt.points && opt.points > 0)) {
-          if (opt.label) correctSet.add(String(opt.label).trim().toLowerCase());
-          correctSet.add(String(oIdx));
-        }
-      });
-    }
-    if (q.correctAnswer) correctSet.add(String(q.correctAnswer).trim().toLowerCase());
-
-    const hasCorrect = correctSet.size > 0;
+    const correctSet = getCorrectAnswersSet(q);
+    const hasCorrect = correctSet.size > 0 || (q.type === 'matrix' && q.hasCorrectAnswer) || (q.type === 'ranking' && q.hasCorrectAnswer);
     let correctCount = 0;
     if (hasCorrect && totalAns > 0) {
-      correctCount = answers.filter(ans => {
-        if (q.type === 'quiz' && typeof ans === 'object') {
-          if (ans.selectedIdx !== undefined) {
-            const opt = q.quizOpts?.[ans.selectedIdx];
-            return opt?.isCorrect || (opt?.points && opt.points > 0);
-          }
-          if (Array.isArray(ans.selectedIdxs)) {
-            return ans.selectedIdxs.some(i => {
-              const opt = q.quizOpts?.[i];
-              return opt?.isCorrect || (opt?.points && opt.points > 0);
-            });
-          }
-        }
-        if (Array.isArray(ans)) return ans.some(v => correctSet.has(String(v).trim().toLowerCase()));
-        return correctSet.has(String(ans).trim().toLowerCase());
-      }).length;
+      correctCount = answers.filter(ans => isAnswerCorrect(q, ans, correctSet)).length;
     }
     const accuracyPct = totalAns > 0 ? Math.round((correctCount / totalAns) * 100) : 0;
 

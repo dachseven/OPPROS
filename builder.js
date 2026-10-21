@@ -209,41 +209,47 @@ function renderQuestions() {
 }
 
 function renderQPreview(q, i) {
+  const showCorrect = q.hasCorrectAnswer;
+  const correctSet = new Set(Array.isArray(q.correctAnswers) ? q.correctAnswers.map(x => String(x).trim().toLowerCase()) : []);
+  const textCorrectBadge = (showCorrect && Array.isArray(q.correctAnswers) && q.correctAnswers.length)
+    ? `<div style="margin-top:6px;font-size:11px;color:#059669;font-weight:600;display:flex;align-items:center;gap:4px"><i class="ti ti-check"></i> Correcta: ${escapeHtml(q.correctAnswers.join(' | '))}</div>`
+    : '';
+
   switch(q.type) {
-    case 'text': return `<input class="take-input" placeholder="Respuesta corta..." disabled style="background:var(--surface2)">`;
-    case 'textarea': return `<textarea class="take-input take-textarea" placeholder="Respuesta larga..." disabled style="background:var(--surface2)"></textarea>`;
-    case 'email': return `<input class="take-input" placeholder="email@ejemplo.com" type="email" disabled style="background:var(--surface2)">`;
-    case 'number': return `<input class="take-input" placeholder="123" type="number" disabled style="background:var(--surface2)">`;
-    case 'date': return `<input class="take-input" type="date" disabled style="background:var(--surface2)">`;
-    case 'time': return `<input class="take-input" type="time" disabled style="background:var(--surface2)">`;
-    case 'yes_no': return `<div style="display:flex;gap:8px">
-      <div class="take-option" style="flex:1;justify-content:center"><input type="radio" disabled> Sí</div>
-      <div class="take-option" style="flex:1;justify-content:center"><input type="radio" disabled> No</div>
-    </div>`;
+    case 'text': return `<input class="take-input" placeholder="Respuesta corta..." disabled style="background:var(--surface2)">${textCorrectBadge}`;
+    case 'textarea': return `<textarea class="take-input take-textarea" placeholder="Respuesta larga..." disabled style="background:var(--surface2)"></textarea>${textCorrectBadge}`;
+    case 'email': return `<input class="take-input" placeholder="email@ejemplo.com" type="email" disabled style="background:var(--surface2)">${textCorrectBadge}`;
+    case 'number': return `<input class="take-input" placeholder="123" type="number" disabled style="background:var(--surface2)">${textCorrectBadge}`;
+    case 'date': return `<input class="take-input" type="date" disabled style="background:var(--surface2)">${textCorrectBadge}`;
+    case 'time': return `<input class="take-input" type="time" disabled style="background:var(--surface2)">${textCorrectBadge}`;
+    case 'yes_no': {
+      const yesCorrect = showCorrect && correctSet.has('sí');
+      const noCorrect = showCorrect && correctSet.has('no');
+      return `<div style="display:flex;gap:8px">
+        <div class="take-option" style="flex:1;justify-content:center;${yesCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}"><input type="radio" disabled> Sí ${yesCorrect ? '<span style="color:#059669;font-size:11px;font-weight:600;margin-left:4px">✓ Correcta</span>' : ''}</div>
+        <div class="take-option" style="flex:1;justify-content:center;${noCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}"><input type="radio" disabled> No ${noCorrect ? '<span style="color:#059669;font-size:11px;font-weight:600;margin-left:4px">✓ Correcta</span>' : ''}</div>
+      </div>`;
+    }
     case 'single': case 'dropdown': {
       const opts = q.options || ['Opción 1', 'Opción 2'];
-      const correctSet = new Set(q.correctAnswers || []);
-      const showCorrect = q.hasCorrectAnswer;
       if (q.type === 'dropdown') {
-        return `<select class="take-input" disabled><option>Selecciona una opción</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`
+        return `<select class="take-input" disabled><option>Selecciona una opción</option>${opts.map(o=>`<option>${escapeHtml(o)}</option>`).join('')}</select>`
           + (showCorrect && correctSet.size ? `<div style="margin-top:6px;font-size:11px;color:#059669"><i class="ti ti-check"></i> Correcta: ${[...correctSet].join(', ')}</div>` : '');
       }
       return opts.map(o => {
-        const isCorrect = showCorrect && correctSet.has(o);
+        const isCorrect = showCorrect && correctSet.has(String(o).trim().toLowerCase());
         return `<div class="take-option" style="${isCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}">
-          <input type="radio" disabled> ${o}
+          <input type="radio" disabled> ${escapeHtml(o)}
           ${isCorrect ? '<span style="margin-left:auto;font-size:11px;color:#059669;font-weight:600">✓ Correcta</span>' : ''}
         </div>`;
       }).join('');
     }
     case 'multi': {
       const opts = q.options || ['Opción 1', 'Opción 2'];
-      const correctSet = new Set(q.correctAnswers || []);
-      const showCorrect = q.hasCorrectAnswer;
       return opts.map(o => {
-        const isCorrect = showCorrect && correctSet.has(o);
+        const isCorrect = showCorrect && correctSet.has(String(o).trim().toLowerCase());
         return `<div class="take-option" style="${isCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}">
-          <input type="checkbox" disabled> ${o}
+          <input type="checkbox" disabled> ${escapeHtml(o)}
           ${isCorrect ? '<span style="margin-left:auto;font-size:11px;color:#059669;font-weight:600">✓ Correcta</span>' : ''}
         </div>`;
       }).join('');
@@ -253,39 +259,44 @@ function renderQPreview(q, i) {
       return `<div class="slider-preview">
         <input type="range" min="${min}" max="${max}" step="${step}" value="${Math.round((min+max)/2)}" disabled>
         <div class="slider-labels"><span>${q.labelLeft || min}</span><span>${q.labelRight || max}</span></div>
-      </div>`;
+      </div>${textCorrectBadge}`;
     }
     case 'rating': {
       const n = q.stars || 5;
-      return `<div class="rating-preview">${Array.from({length:n},(_,k)=>`<span class="rating-star ${k<3?'active':''}" style="font-size:20px">★</span>`).join('')}</div>`;
+      return `<div class="rating-preview">${Array.from({length:n},(_,k)=>`<span class="rating-star ${k<3?'active':''}" style="font-size:20px">★</span>`).join('')}</div>${textCorrectBadge}`;
     }
-    case 'nps': return `<div class="nps-grid">${Array.from({length:11},(_,k)=>`<button class="nps-btn" disabled>${k}</button>`).join('')}</div>`;
+    case 'nps': return `<div class="nps-grid">${Array.from({length:11},(_,k)=>`<button class="nps-btn" disabled>${k}</button>`).join('')}</div>${textCorrectBadge}`;
     case 'image_choice': {
       const opts = q.imageOpts || [{label:'Opción A',imageUrl:''},{label:'Opción B',imageUrl:''}];
       return `<div class="image-choice-grid">${opts.map(o=>{
+        const isCorrect = showCorrect && correctSet.has(String(o.label).trim().toLowerCase());
         const imgContent = o.imageUrl
-          ? `<img src="${o.imageUrl}" alt="${o.label}" style="width:100%;height:80px;object-fit:cover;">`
+          ? `<img src="${o.imageUrl}" alt="${escapeHtml(o.label || '')}" style="width:100%;height:80px;object-fit:cover;">`
           : `<div class="image-placeholder"><i class="ti ti-photo" style="font-size:24px"></i></div>`;
-        return `<div class="image-choice-item">${imgContent}<p>${o.label}</p></div>`;
+        return `<div class="image-choice-item" style="${isCorrect ? 'border:2px solid #10B981;background:#ECFDF5' : ''}">${imgContent}<p>${escapeHtml(o.label || '')} ${isCorrect ? '<span style="color:#059669;font-weight:700">✓</span>' : ''}</p></div>`;
       }).join('')}</div>`;
     }
     case 'matrix': {
       const rows = q.matrixRows || ['Fila 1'], cols = q.matrixCols || ['Col 1','Col 2'];
-      return `<table class="matrix-table"><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr><td style="text-align:left">${r}</td>${cols.map(()=>`<td><input type="radio" disabled></td>`).join('')}</tr>`).join('')}</table>`;
+      const matBadge = (showCorrect && q.correctAnswers && typeof q.correctAnswers === 'object' && Object.keys(q.correctAnswers).length)
+        ? `<div style="margin-top:6px;font-size:11px;color:#059669;font-weight:600"><i class="ti ti-check"></i> Respuestas correctas configuradas (${Object.keys(q.correctAnswers).length} filas)</div>`
+        : '';
+      return `<table class="matrix-table"><tr><th></th>${cols.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr>${rows.map(r=>`<tr><td style="text-align:left">${escapeHtml(r)}</td>${cols.map(()=>`<td><input type="radio" disabled></td>`).join('')}</tr>`).join('')}</table>${matBadge}`;
     }
     case 'ranking': {
       const items = q.rankingItems || ['Elemento 1','Elemento 2','Elemento 3'];
-      return `<div>${items.map((item,k)=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;font-size:13px"><span style="color:var(--text3)">${k+1}.</span> ${item}</div>`).join('')}</div>`;
+      const rankBadge = (showCorrect && Array.isArray(q.correctAnswers) && q.correctAnswers.length)
+        ? `<div style="margin-top:6px;font-size:11px;color:#059669;font-weight:600"><i class="ti ti-check"></i> Orden correcto: ${escapeHtml(q.correctAnswers.join(' → '))}</div>`
+        : '';
+      return `<div>${items.map((item,k)=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;margin-bottom:4px;font-size:13px"><span style="color:var(--text3)">${k+1}.</span> ${escapeHtml(item)}</div>`).join('')}</div>${rankBadge}`;
     }
     case 'quiz': {
       const opts = q.quizOpts || [{label:'Opción A',points:0},{label:'Opción B',points:1}];
       const multi = q.quizMulti;
-      const correctSet = new Set(q.correctAnswers || []);
-      const showCorrect = q.hasCorrectAnswer;
       return opts.map((o,k) => {
-        const isCorrect = showCorrect && correctSet.has(o.label);
+        const isCorrect = showCorrect && correctSet.has(String(o.label).trim().toLowerCase());
         return `<div class="take-option" style="justify-content:space-between;${isCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}">
-          <span><input type="${multi?'checkbox':'radio'}" disabled> ${o.label}</span>
+          <span><input type="${multi?'checkbox':'radio'}" disabled> ${escapeHtml(o.label || '')}</span>
           <span style="display:flex;gap:4px;align-items:center">
             ${isCorrect ? '<span style="font-size:11px;color:#059669;font-weight:600">✓</span>' : ''}
             <span class="q-type-tag" style="background:#EEF2FF;color:#4F46E5">${o.points} pts</span>
@@ -412,43 +423,172 @@ function updateSettingsPanel() {
 // ============================================================
 // CORRECT ANSWER PANEL
 // ============================================================
-const CORRECT_ANSWER_TYPES = ['single', 'multi', 'dropdown', 'quiz', 'yes_no'];
-
 function renderCorrectAnswerPanel(q) {
-  // Find or create the correct-answer section in the settings panel
   let panel = document.getElementById('correct-answer-section');
   if (!panel) return;
 
-  const supported = CORRECT_ANSWER_TYPES.includes(q.type);
-  if (!supported) {
-    panel.style.display = 'none';
-    return;
-  }
   panel.style.display = 'block';
 
   const enabled = !!q.hasCorrectAnswer;
-  const correctSet = new Set(q.correctAnswers || []);
+  const correctSet = new Set(Array.isArray(q.correctAnswers) ? q.correctAnswers.map(x => String(x).trim().toLowerCase()) : []);
+  const rawCorrectList = Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
 
-  // Get options depending on type
-  let opts = [];
-  if (q.type === 'yes_no') opts = ['Sí', 'No'];
-  else if (q.type === 'quiz') opts = (q.quizOpts || []).map(o => o.label);
-  else opts = q.options || [];
+  let inputHtml = '';
+  if (enabled) {
+    if (['single', 'multi', 'dropdown', 'quiz', 'yes_no', 'image_choice'].includes(q.type)) {
+      let opts = [];
+      if (q.type === 'yes_no') opts = ['Sí', 'No'];
+      else if (q.type === 'quiz') opts = (q.quizOpts || []).map(o => o.label || 'Opción');
+      else if (q.type === 'image_choice') opts = (q.imageOpts || []).map(o => o.label || 'Opción');
+      else opts = q.options || [];
 
-  const optsHtml = enabled && opts.length ? `
-    <div style="margin-top:10px">
-      <label class="form-label">Marcar opción(es) correcta(s):</label>
-      ${opts.map(o => `
-        <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;margin-bottom:4px;border:1px solid ${correctSet.has(o) ? '#6EE7B7' : 'var(--border)'};background:${correctSet.has(o) ? '#ECFDF5' : 'transparent'};font-size:13px">
-          <input type="${q.type === 'multi' || q.type === 'quiz' ? 'checkbox' : 'radio'}"
-            name="correct-opt"
-            value="${o.replace(/"/g, '&quot;')}"
-            ${correctSet.has(o) ? 'checked' : ''}
-            onchange="toggleCorrectOption('${o.replace(/'/g, "\\'")}', this.checked, ${q.type === 'multi' || q.type === 'quiz'})">
-          ${o}
-          ${correctSet.has(o) ? '<span style="margin-left:auto;color:#059669;font-size:11px;font-weight:600">✓ Correcta</span>' : ''}
-        </label>`).join('')}
-    </div>` : (enabled ? '<p class="text-muted" style="font-size:11px;margin-top:8px">Agregá opciones a la pregunta primero.</p>' : '');
+      if (!opts.length) {
+        inputHtml = '<p class="text-muted" style="font-size:11px;margin-top:8px">Agregá opciones a la pregunta primero.</p>';
+      } else {
+        inputHtml = `
+          <div style="margin-top:10px">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center">
+              <span>Marcar opción(es) correcta(s):</span>
+              <span style="font-size:11px;color:var(--text3);font-weight:400">Podés marcar varias</span>
+            </label>
+            ${opts.map(o => {
+              const isChecked = correctSet.has(String(o).trim().toLowerCase());
+              return `
+              <label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;margin-bottom:4px;border:1px solid ${isChecked ? '#6EE7B7' : 'var(--border)'};background:${isChecked ? '#ECFDF5' : 'transparent'};font-size:13px">
+                <input type="checkbox"
+                  name="correct-opt"
+                  value="${String(o).replace(/"/g, '&quot;')}"
+                  ${isChecked ? 'checked' : ''}
+                  onchange="toggleCorrectOption('${escapeJs(o)}', this.checked)">
+                <span style="flex:1">${escapeHtml(o)}</span>
+                ${isChecked ? '<span style="color:#059669;font-size:11px;font-weight:600">✓ Correcta</span>' : ''}
+              </label>`;
+            }).join('')}
+          </div>
+        `;
+      }
+    } else if (['text', 'textarea', 'email'].includes(q.type)) {
+      const valStr = rawCorrectList.join(' | ');
+      inputHtml = `
+        <div style="margin-top:10px">
+          <label class="form-label">Respuesta(s) esperada(s):</label>
+          <input type="text" class="take-input" value="${escapeHtml(valStr)}" placeholder="Ej: Buenos Aires | Bs As" oninput="setCorrectAnswersText(this.value)">
+          <span class="text-muted" style="font-size:11px;margin-top:4px;display:block">Podés separar múltiples respuestas aceptadas con <code>|</code> o comas. La corrección no distingue mayúsculas ni minúsculas.</span>
+        </div>
+      `;
+    } else if (['number', 'slider'].includes(q.type)) {
+      const val = rawCorrectList[0] !== undefined ? rawCorrectList[0] : '';
+      inputHtml = `
+        <div style="margin-top:10px">
+          <label class="form-label">Valor numérico exacto:</label>
+          <input type="number" class="take-input" value="${val}" placeholder="Ej: 42" oninput="setCorrectAnswersNumber(this.value)">
+          <span class="text-muted" style="font-size:11px;margin-top:4px;display:block">El encuestado deberá responder exactamente este valor numérico.</span>
+        </div>
+      `;
+    } else if (q.type === 'date') {
+      const val = rawCorrectList[0] || '';
+      inputHtml = `
+        <div style="margin-top:10px">
+          <label class="form-label">Fecha esperada:</label>
+          <input type="date" class="take-input" value="${val}" onchange="setCorrectAnswersText(this.value)">
+        </div>
+      `;
+    } else if (q.type === 'time') {
+      const val = rawCorrectList[0] || '';
+      inputHtml = `
+        <div style="margin-top:10px">
+          <label class="form-label">Hora esperada:</label>
+          <input type="time" class="take-input" value="${val}" onchange="setCorrectAnswersText(this.value)">
+        </div>
+      `;
+    } else if (q.type === 'rating') {
+      const maxStars = q.stars || 5;
+      inputHtml = `
+        <div style="margin-top:10px">
+          <label class="form-label">Estrellas consideradas correctas:</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${Array.from({ length: maxStars }, (_, k) => {
+              const starVal = String(k + 1);
+              const isChecked = correctSet.has(starVal);
+              return `
+                <button type="button" class="btn-sm" style="padding:6px 10px;font-size:12px;font-weight:700;border:1px solid ${isChecked ? '#10B981' : 'var(--border)'};background:${isChecked ? '#ECFDF5' : 'var(--surface2)'};color:${isChecked ? '#059669' : 'var(--text)'};cursor:pointer;border-radius:6px" onclick="toggleCorrectOption('${starVal}', ${!isChecked})">
+                  ${starVal} ★ ${isChecked ? '✓' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else if (q.type === 'nps') {
+      inputHtml = `
+        <div style="margin-top:10px">
+          <label class="form-label">Puntajes NPS considerados correctos (0 a 10):</label>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            ${Array.from({ length: 11 }, (_, k) => {
+              const valStr = String(k);
+              const isChecked = correctSet.has(valStr);
+              return `
+                <button type="button" class="btn-sm" style="padding:4px 8px;font-size:11px;font-weight:700;border:1px solid ${isChecked ? '#10B981' : 'var(--border)'};background:${isChecked ? '#ECFDF5' : 'var(--surface2)'};color:${isChecked ? '#059669' : 'var(--text)'};cursor:pointer;border-radius:4px" onclick="toggleCorrectOption('${valStr}', ${!isChecked})">
+                  ${k} ${isChecked ? '✓' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else if (q.type === 'matrix') {
+      const rows = q.matrixRows || ['Fila 1'];
+      const cols = q.matrixCols || ['Columna 1', 'Columna 2'];
+      const matAnswers = (q.correctAnswers && typeof q.correctAnswers === 'object' && !Array.isArray(q.correctAnswers)) ? q.correctAnswers : {};
+      inputHtml = `
+        <div style="margin-top:10px">
+          <label class="form-label">Seleccioná la columna correcta para cada fila:</label>
+          ${rows.map(r => {
+            const currentSelected = matAnswers[r] || '';
+            return `
+              <div style="margin-bottom:8px">
+                <span style="font-size:12px;font-weight:600;display:block;margin-bottom:2px">${escapeHtml(r)}</span>
+                <select class="take-input" onchange="setCorrectMatrixCol('${escapeJs(r)}', this.value)">
+                  <option value="">-- Sin columna correcta --</option>
+                  ${cols.map(c => `<option value="${escapeHtml(c)}" ${currentSelected === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                </select>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (q.type === 'ranking') {
+      const items = q.rankingItems || ['Elemento 1', 'Elemento 2'];
+      if (!Array.isArray(q.correctAnswers) || q.correctAnswers.length !== items.length) {
+        q.correctAnswers = [...items];
+      }
+      inputHtml = `
+        <div style="margin-top:10px">
+          <label class="form-label">Orden correcto esperado (1° al último):</label>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            ${q.correctAnswers.map((item, idx) => `
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);font-size:13px">
+                <span style="font-weight:700;color:var(--primary);width:20px">${idx + 1}.</span>
+                <span style="flex:1">${escapeHtml(item)}</span>
+                <button type="button" class="btn-sm" style="padding:2px 6px" onclick="moveCorrectRankingItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}><i class="ti ti-chevron-up"></i></button>
+                <button type="button" class="btn-sm" style="padding:2px 6px" onclick="moveCorrectRankingItem(${idx}, 1)" ${idx === q.correctAnswers.length - 1 ? 'disabled' : ''}><i class="ti ti-chevron-down"></i></button>
+              </div>
+            `).join('')}
+          </div>
+          <span class="text-muted" style="font-size:11px;margin-top:4px;display:block">Usá las flechas para definir la secuencia exacta esperada.</span>
+        </div>
+      `;
+    }
+
+    if (currentSurvey.isQuiz) {
+      inputHtml += `
+        <div class="form-group" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)">
+          <label class="form-label">Puntaje por responder correctamente:</label>
+          <input type="number" class="take-input" min="0" value="${q.points ?? 1}" oninput="setQuestionPoints(Number(this.value))">
+        </div>
+      `;
+    }
+  }
 
   panel.innerHTML = `
     <div class="panel-title"><i class="ti ti-check" style="font-size:12px;color:#059669"></i> Respuesta correcta</div>
@@ -457,34 +597,103 @@ function renderCorrectAnswerPanel(q) {
         <label class="form-label" style="margin:0">Habilitar respuesta correcta</label>
         <button class="toggle-switch ${enabled ? 'on' : ''}" onclick="toggleHasCorrectAnswer()"></button>
       </div>
-      <span class="text-muted" style="font-size:11px;margin-top:3px;display:block">Al activar esto, la encuesta no se podrá publicar hasta que marques la(s) respuesta(s) correcta(s) en cada pregunta que lo tenga habilitado.</span>
+      <span class="text-muted" style="font-size:11px;margin-top:3px;display:block">Permite evaluar y medir aciertos para esta pregunta en análisis, reportes y cuestionarios.</span>
     </div>
-    ${optsHtml}`;
+    ${inputHtml}`;
 }
 
 function toggleHasCorrectAnswer() {
   if (selectedQIdx === null) return;
   const q = currentSurvey.questions[selectedQIdx];
   q.hasCorrectAnswer = !q.hasCorrectAnswer;
-  if (!q.hasCorrectAnswer) q.correctAnswers = [];
+  if (!q.hasCorrectAnswer) {
+    q.correctAnswers = [];
+  } else {
+    if (q.type === 'ranking' && Array.isArray(q.rankingItems)) {
+      q.correctAnswers = [...q.rankingItems];
+    } else if (q.type === 'matrix') {
+      q.correctAnswers = {};
+    } else if (!Array.isArray(q.correctAnswers)) {
+      q.correctAnswers = [];
+    }
+  }
   updateSettingsPanel();
   renderQuestions();
 }
 
-function toggleCorrectOption(optLabel, checked, isMulti) {
+function toggleCorrectOption(optLabel, checked) {
   if (selectedQIdx === null) return;
   const q = currentSurvey.questions[selectedQIdx];
-  if (!q.correctAnswers) q.correctAnswers = [];
-  if (isMulti) {
-    if (checked) {
-      if (!q.correctAnswers.includes(optLabel)) q.correctAnswers.push(optLabel);
-    } else {
-      q.correctAnswers = q.correctAnswers.filter(x => x !== optLabel);
-    }
+  if (!Array.isArray(q.correctAnswers)) q.correctAnswers = [];
+  if (checked) {
+    if (!q.correctAnswers.includes(optLabel)) q.correctAnswers.push(optLabel);
   } else {
-    q.correctAnswers = checked ? [optLabel] : [];
+    q.correctAnswers = q.correctAnswers.filter(x => x !== optLabel);
   }
   updateSettingsPanel();
+  renderQuestions();
+}
+
+function setCorrectAnswersText(val) {
+  if (selectedQIdx === null) return;
+  const q = currentSurvey.questions[selectedQIdx];
+  if (!val || !val.trim()) {
+    q.correctAnswers = [];
+  } else {
+    if (val.includes('|')) {
+      q.correctAnswers = val.split('|').map(s => s.trim()).filter(Boolean);
+    } else if (val.includes(',')) {
+      q.correctAnswers = val.split(',').map(s => s.trim()).filter(Boolean);
+    } else {
+      q.correctAnswers = [val.trim()];
+    }
+  }
+  renderQuestions();
+}
+
+function setCorrectAnswersNumber(val) {
+  if (selectedQIdx === null) return;
+  const q = currentSurvey.questions[selectedQIdx];
+  if (val === '' || isNaN(Number(val))) {
+    q.correctAnswers = [];
+  } else {
+    q.correctAnswers = [Number(val)];
+  }
+  renderQuestions();
+}
+
+function setCorrectMatrixCol(row, col) {
+  if (selectedQIdx === null) return;
+  const q = currentSurvey.questions[selectedQIdx];
+  if (!q.correctAnswers || typeof q.correctAnswers !== 'object' || Array.isArray(q.correctAnswers)) {
+    q.correctAnswers = {};
+  }
+  if (col) {
+    q.correctAnswers[row] = col;
+  } else {
+    delete q.correctAnswers[row];
+  }
+  renderQuestions();
+}
+
+function moveCorrectRankingItem(fromIdx, dir) {
+  if (selectedQIdx === null) return;
+  const q = currentSurvey.questions[selectedQIdx];
+  if (!Array.isArray(q.correctAnswers)) {
+    q.correctAnswers = [...(q.rankingItems || [])];
+  }
+  const toIdx = fromIdx + dir;
+  if (toIdx < 0 || toIdx >= q.correctAnswers.length) return;
+  const [item] = q.correctAnswers.splice(fromIdx, 1);
+  q.correctAnswers.splice(toIdx, 0, item);
+  updateSettingsPanel();
+  renderQuestions();
+}
+
+function setQuestionPoints(pts) {
+  if (selectedQIdx === null) return;
+  const q = currentSurvey.questions[selectedQIdx];
+  q.points = Math.max(0, pts || 0);
   renderQuestions();
 }
 
@@ -930,11 +1139,20 @@ async function saveSurvey() {
   // Validate correct answers
   const invalidQs = (currentSurvey.questions || [])
     .map((q, i) => ({ q, i }))
-    .filter(({ q }) => q.hasCorrectAnswer && (!q.correctAnswers || q.correctAnswers.length === 0));
+    .filter(({ q }) => {
+      if (!q.hasCorrectAnswer) return false;
+      if (q.type === 'matrix') {
+        const correctObj = q.correctAnswers;
+        if (!correctObj || typeof correctObj !== 'object' || Array.isArray(correctObj)) return true;
+        const rows = q.matrixRows || [];
+        return rows.some(r => !correctObj[r]);
+      }
+      return !q.correctAnswers || (Array.isArray(q.correctAnswers) && q.correctAnswers.length === 0);
+    });
 
   if (invalidQs.length > 0) {
     const nums = invalidQs.map(({ i }) => `P${i + 1}`).join(', ');
-    alert(`⚠️ Las siguientes preguntas tienen "Respuesta correcta" activada pero no tienen ninguna opción marcada como correcta: ${nums}\n\nMarcá al menos una opción correcta en cada una antes de guardar.`);
+    alert(`⚠️ Las siguientes preguntas tienen "Respuesta correcta" activada pero no tienen configurada su respuesta correcta: ${nums}\n\nConfigurá la respuesta correcta en cada una antes de guardar.`);
     selectQuestion(invalidQs[0].i);
     return;
   }
@@ -1051,6 +1269,11 @@ window.quizResultChange = quizResultChange;
 window.quizResultDel    = quizResultDel;
 window.toggleHasCorrectAnswer = toggleHasCorrectAnswer;
 window.toggleCorrectOption    = toggleCorrectOption;
+window.setCorrectAnswersText  = setCorrectAnswersText;
+window.setCorrectAnswersNumber= setCorrectAnswersNumber;
+window.setCorrectMatrixCol    = setCorrectMatrixCol;
+window.moveCorrectRankingItem = moveCorrectRankingItem;
+window.setQuestionPoints      = setQuestionPoints;
 // Choice options (single/multi/dropdown)
 window.addChoiceOpt    = addChoiceOpt;
 window.choiceOptChange = choiceOptChange;

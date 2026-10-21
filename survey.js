@@ -2,9 +2,8 @@
 // survey.js — Responder encuestas con auth, consentimiento y anti-duplicado
 // ============================================================
 
-import { getSurveyById, getResponses, addResponse, editResponse as editResponseInDb, checkUserResponded, getSurveyClosedReason, getVisibleQuestions, uid, addSurveyFeedback } from './data.js';
+import { getSurveyById, getResponses, addResponse, editResponse as editResponseInDb, checkUserResponded, getSurveyClosedReason, getVisibleQuestions, uid, addSurveyFeedback, showScreen, getCorrectAnswersSet, isAnswerCorrect } from './data.js';
 import { currentUser, loginWithGoogle, isAdmin } from './firebase-config.js';
-import { showScreen } from './data.js';
 import { t } from './i18n.js';
 
 
@@ -52,13 +51,23 @@ function startSurveyTimer(timeLimitSeconds) {
 }
 
 function escapeHtml(str) {
-  if (typeof str !== 'string') return '';
-  return str
+  if (str === null || str === undefined) return '';
+  return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+function escapeJs(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;')
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n');
 }
 
 // ============================================================
@@ -76,7 +85,12 @@ export function detectResponseOrigin() {
   }
   const hashParams = new URLSearchParams(hashQuery);
 
-  const isIframe = window.self !== window.top;
+  let isIframe = false;
+  try {
+    isIframe = window.self !== window.top;
+  } catch (e) {
+    isIframe = true;
+  }
   const isPopup = searchParams.get('popup') === 'true' || hashParams.get('popup') === 'true' || searchParams.get('mode') === 'popup';
 
   let platform = 'app';
@@ -139,6 +153,7 @@ export async function takeSurvey(id, ownerUid = null) {
     return;
   }
   const s = takeSurveyData;
+  if (!Array.isArray(s.questions)) s.questions = [];
 
   const ownerPart = (ownerUid || s._ownerId || s.ownerId) ? `${ownerUid || s._ownerId || s.ownerId}/` : '';
   const expectedHash = `#survey/${ownerPart}${id}`;
@@ -208,7 +223,9 @@ export async function takeSurvey(id, ownerUid = null) {
 function showConsentAndLogin(survey) {
   showScreen('take-screen');
   const safeTitle = escapeHtml(survey.title || '');
-  document.getElementById('take-wrapper').innerHTML = `
+  const wrapper = document.getElementById('take-wrapper');
+  if (!wrapper) return;
+  wrapper.innerHTML = `
     <div class="thank-you" style="border-color:var(--border2);max-width:500px">
       <i class="ti ti-shield-check" style="color:#6D28D9;font-size:2.5rem"></i>
       <h2>${t('survey.loginRequiredTitle')}</h2>
@@ -238,7 +255,9 @@ function showConsentScreen(survey, onAccept) {
   const userPhoto = user?.photoURL || '';
   const surveyTitle = escapeHtml(survey.title || '');
   showScreen('take-screen');
-  document.getElementById('take-wrapper').innerHTML = `
+  const wrapper = document.getElementById('take-wrapper');
+  if (!wrapper) return;
+  wrapper.innerHTML = `
     <div class="thank-you" style="border-color:var(--border2);max-width:500px">
       ${userPhoto ? `<img src="${userPhoto}" style="width:56px;height:56px;border-radius:50%;margin-bottom:0.5rem;object-fit:cover">` : ''}
       <h2>${t('survey.helloUser', { name: userName })}</h2>
@@ -257,7 +276,8 @@ function showConsentScreen(survey, onAccept) {
       </button>
       <button class="nav-btn" onclick="appBack('#home')" style="margin-top:10px;width:100%;justify-content:center">${t('actions.cancel')}</button>
     </div>`;
-  document.getElementById('consent-accept-btn').onclick = onAccept;
+  const acceptBtn = document.getElementById('consent-accept-btn');
+  if (acceptBtn) acceptBtn.onclick = onAccept;
 }
 
 window.loginAndTakeSurvey = async function(surveyId, ownerUid = null) {
@@ -287,7 +307,9 @@ export async function editResponseMode(surveyId, responseId, ownerUid = null) {
 
 function showSurveyClosed(reason) {
   showScreen('take-screen');
-  document.getElementById('take-wrapper').innerHTML = `
+  const wrapper = document.getElementById('take-wrapper');
+  if (!wrapper) return;
+  wrapper.innerHTML = `
     <div class="thank-you" style="border-color:var(--border2)">
       <i class="ti ti-lock" style="color:var(--text3)"></i>
       <h2>${t('survey.closedTitle')}</h2>
@@ -301,7 +323,10 @@ function showSurveyClosed(reason) {
 // ============================================================
 function renderTakeSurvey(editMode = false) {
   const s = takeSurveyData;
+  if (!s) return;
+  if (!Array.isArray(s.questions)) s.questions = [];
   const wrapper = document.getElementById('take-wrapper');
+  if (!wrapper) return;
 
   const editBanner = editMode
     ? `<div style="background:#FEF9C3;border:1px solid #FDE047;border-radius:8px;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#713F12;display:flex;align-items:center;gap:8px"><i class="ti ti-edit"></i> ${t('survey.editModeNotice')}</div>`
@@ -397,6 +422,35 @@ function prefillAnswer(q, a) {
       }
       break;
     }
+    case 'quiz': {
+      if (a && typeof a === 'object') {
+        if (q.quizMulti && Array.isArray(a.selectedIdxs)) {
+          a.selectedIdxs.forEach(k => {
+            const el = document.getElementById(`quiz-${q.id}-${k}`);
+            if (el && !el.classList.contains('selected')) toggleQuizMulti(q.id, k, el);
+          });
+        } else if (a.selectedIdx !== undefined) {
+          setQuizSingle(q.id, a.selectedIdx);
+        }
+      }
+      break;
+    }
+    case 'image_choice': {
+      const opts = q.imageOpts || [];
+      if (q.imageMulti && Array.isArray(a)) {
+        a.forEach(label => {
+          const k = opts.findIndex(o => o.label === label);
+          if (k >= 0) {
+            const el = document.getElementById(`imgc-${q.id}-${k}`);
+            if (el && !el.classList.contains('selected')) toggleImageChoice(q.id, k, el);
+          }
+        });
+      } else if (typeof a === 'string') {
+        const k = opts.findIndex(o => o.label === a);
+        if (k >= 0) setImageChoice(q.id, k);
+      }
+      break;
+    }
   }
 }
 
@@ -431,10 +485,10 @@ function renderTakeQuestion(q, i) {
       </div>`;
       break;
     case 'single':
-      input = (q.options || []).map((opt, k) => `<div class="take-option" id="single-${q.id}-${k}" onclick="setSingle('${q.id}','${opt.replace(/'/g,"\\'").replace(/"/g,'&quot;')}',${k})"><input type="radio" name="${q.id}"> ${escapeHtml(opt)}</div>`).join('');
+      input = (q.options || []).map((opt, k) => `<div class="take-option" id="single-${q.id}-${k}" onclick="setSingle('${q.id}','${escapeJs(opt)}',${k})"><input type="radio" name="${q.id}"> ${escapeHtml(opt)}</div>`).join('');
       break;
     case 'multi':
-      input = (q.options || []).map((opt, k) => `<div class="take-option" id="multi-${q.id}-${k}" onclick="toggleMulti('${q.id}','${opt.replace(/'/g,"\\'").replace(/"/g,'&quot;')}',this)"><input type="checkbox" id="chk-${q.id}-${k}"> ${escapeHtml(opt)}</div>`).join('');
+      input = (q.options || []).map((opt, k) => `<div class="take-option" id="multi-${q.id}-${k}" onclick="toggleMulti('${q.id}','${escapeJs(opt)}',this)"><input type="checkbox" id="chk-${q.id}-${k}"> ${escapeHtml(opt)}</div>`).join('');
       break;
     case 'dropdown':
       input = `<select class="take-input" onchange="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()">
@@ -495,7 +549,7 @@ function renderTakeQuestion(q, i) {
                 const isChecked = rowVal === c;
                 return `
                 <td style="padding:8px;border:1px solid var(--border);text-align:center">
-                  <input type="radio" name="matrix-${q.id}-${ri}" id="matrix-${q.id}-${ri}-${ci}" ${isChecked ? 'checked' : ''} onchange="setMatrixAnswer('${q.id}','${r.replace(/'/g,"\\'")}','${c.replace(/'/g,"\\'")}',this)" style="cursor:pointer">
+                  <input type="radio" name="matrix-${q.id}-${ri}" id="matrix-${q.id}-${ri}-${ci}" ${isChecked ? 'checked' : ''} onchange="setMatrixAnswer('${q.id}','${escapeJs(r)}','${escapeJs(c)}',this)" style="cursor:pointer">
                 </td>
               `;}).join('')}
             </tr>
@@ -553,9 +607,6 @@ function renderTakeQuestion(q, i) {
 
   return `<div class="take-card" id="take-card-${q.id}">
     <h3>Pregunta <span class="q-number">${i+1}</span>. ${escapeHtml(q.text || '(sin texto)')}${required}</h3>
-    ${desc}
-    ${input}
-  </div>`;
     ${desc}
     ${input}
   </div>`;
@@ -657,7 +708,6 @@ window.toggleImageChoice = (id, optIdx, el) => {
 };
 
 // Matrix answer handler
-// Matrix answer handler
 window.setMatrixAnswer = (id, row, col, el) => {
   if (typeof takeAnswers[id] !== 'object' || takeAnswers[id] === null || takeAnswers[id].row !== undefined) {
     const prev = (takeAnswers[id] && takeAnswers[id].row) ? { [takeAnswers[id].row]: takeAnswers[id].col } : {};
@@ -671,13 +721,21 @@ window.setMatrixAnswer = (id, row, col, el) => {
 // Ranking drag-drop & mobile move handlers
 let rankingDragData = null;
 window.rankingDragStart = (e, id) => {
-  rankingDragData = { id, index: parseInt(e.target.closest('.ranking-item').id.split('-').pop()) };
-  e.target.closest('.ranking-item').style.opacity = '0.5';
+  const item = e.target.closest('.ranking-item');
+  if (!item) return;
+  rankingDragData = { id, index: parseInt(item.id.split('-').pop(), 10) };
+  if (e.dataTransfer) {
+    e.dataTransfer.setData('text/plain', String(rankingDragData.index));
+    e.dataTransfer.effectAllowed = 'move';
+  }
+  item.style.opacity = '0.5';
 };
 
 window.rankingDragOver = (e) => {
   e.preventDefault();
-  e.dataTransfer.dropEffect = 'move';
+  if (e.dataTransfer) {
+    e.dataTransfer.dropEffect = 'move';
+  }
 };
 
 function renderRankingDOM(id) {
@@ -745,7 +803,8 @@ window.rankingDrop = (e, id, dropIndex) => {
 };
 
 window.rankingDragEnd = (e) => {
-  e.target.closest('.ranking-item').style.opacity = '1';
+  const item = e.target.closest('.ranking-item');
+  if (item) item.style.opacity = '1';
   rankingDragData = null;
 };
 
@@ -816,6 +875,8 @@ window.addEventListener('online', () => {
 window.submitSurvey = async function(isAutoSubmit = false) {
   clearTakeTimer();
   const s = takeSurveyData;
+  if (!s) return;
+  if (!Array.isArray(s.questions)) s.questions = [];
   const visibleIds = getVisibleQuestions(s.questions, takeAnswers);
   const btn = document.querySelector('.submit-btn');
 
@@ -863,12 +924,18 @@ window.submitSurvey = async function(isAutoSubmit = false) {
   // Calculate quiz score if it's a quiz
   let quizScore = 0;
   if (s.isQuiz) {
-    for (const q of s.questions) {
-      if (q.type !== 'quiz') continue;
+    for (const q of (s.questions || [])) {
+      if (!visibleIds.has(q.id)) continue;
       const a = takeAnswers[q.id];
-      if (!a) continue;
-      if (q.quizMulti) quizScore += (a.points || 0);
-      else quizScore += (a.points || 0);
+      if (a === undefined || a === null || a === '') continue;
+      if (q.type === 'quiz') {
+        quizScore += (a.points || 0);
+      } else if (q.hasCorrectAnswer) {
+        const correctSet = getCorrectAnswersSet(q);
+        if (isAnswerCorrect(q, a, correctSet)) {
+          quizScore += (q.points && q.points > 0 ? q.points : 1);
+        }
+      }
     }
   }
 
@@ -930,6 +997,7 @@ window.submitSurvey = async function(isAutoSubmit = false) {
     }
 
     const wrapper = document.getElementById('take-wrapper');
+    if (!wrapper) return;
     const isEdit = !!takeEditResponseId;
 
     const feedbackBoxHtml = `
@@ -961,10 +1029,16 @@ window.submitSurvey = async function(isAutoSubmit = false) {
             <p style="color:var(--text2);font-size:14px;line-height:1.6">${matchedResult.description||''}</p>
            </div>`
         : '';
-      const totalPossible = s.questions.filter(q=>q.type==='quiz').reduce((sum,q)=>{
-        if(!q.quizOpts || !q.quizOpts.length) return sum;
-        const maxPts = Math.max(...q.quizOpts.map(o=>o.points||0));
-        return sum + (isFinite(maxPts) ? maxPts : 0);
+      const totalPossible = (s.questions || []).filter(q => visibleIds.has(q.id)).reduce((sum, q) => {
+        if (q.type === 'quiz') {
+          if (!q.quizOpts || !q.quizOpts.length) return sum;
+          const maxPts = Math.max(...q.quizOpts.map(o => o.points || 0));
+          return sum + (isFinite(maxPts) ? maxPts : 0);
+        }
+        if (q.hasCorrectAnswer) {
+          return sum + (q.points && q.points > 0 ? q.points : 1);
+        }
+        return sum;
       }, 0);
       wrapper.innerHTML = `<div class="thank-you" style="max-width:560px">
         <i class="ti ti-trophy" style="color:#F59E0B;font-size:3rem"></i>

@@ -83,6 +83,24 @@ Los 17 tipos de preguntas actualmente soportados son:
     - Respuesta guardada: `string` o `Array<string>`
 
 --------------------------------------------------------------------------------
+SISTEMA UNIVERSAL DE RESPUESTAS CORRECTAS (`hasCorrectAnswer` / `correctAnswers`)
+--------------------------------------------------------------------------------
+
+Cualquier tipo de pregunta (los 17 tipos) puede tener habilitada una respuesta correcta:
+- `q.hasCorrectAnswer`: Booleano que indica si la pregunta tiene respuesta correcta.
+- `q.correctAnswers`: Array u objeto con la respuesta correcta esperada:
+   * Selección (`single`, `dropdown`, `yes_no`, `image_choice`): Permite marcar UNA O VARIAS opciones válidas (no se restringe a elección individual obligatoria; si el usuario elige cualquiera de las opciones correctas marcadas, cuenta como acierto).
+   * Selección múltiple (`multi`, `image_choice` multi): Array de opciones correctas requeridas.
+   * Texto (`text`, `textarea`, `email`): Una o varias respuestas aceptadas separadas por `|` o comas (case-insensitive).
+   * Numéricas (`number`, `slider`): Valor numérico exacto evaluado por igualdad float.
+   * Fechas y horas (`date`, `time`): Cadena exacta en formato estándar.
+   * Escalas (`rating`, `nps`): Estrellas o puntajes aceptados como correctos.
+   * Matriz (`matrix`): Objeto `{ [fila]: columna_correcta }` verificado fila por fila.
+   * Ranking (`ranking`): Array con el orden exacto esperado de ítems.
+- Puntuación en Cuestionarios (`isQuiz`): Toda pregunta con `hasCorrectAnswer` puede otorgar puntos (`q.points || 1`) que se suman automáticamente al puntaje total del test (`quizScore` / `totalPossible`).
+- Métricas y Reportes (`analysis.js` & `data.js`): Muestra la tarjeta de aciertos (`Aciertos en opción correcta: X / Y (Z%)`) y destaca visualmente las opciones/respuestas correctas en tablas y resúmenes.
+
+--------------------------------------------------------------------------------
 3. CICLO DE VIDA DE RESPUESTA Y REGLA DE ORO DE RENDERIZADO (`survey.js`)
 --------------------------------------------------------------------------------
 
