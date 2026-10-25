@@ -266,7 +266,13 @@ VALORES PERMITIDOS:
 - categoria: educacion | tecnologia | negocios | entretenimiento | salud | opinion | ciencia | otros
 - estado: active | draft | closed
 - visibilidad: public | private_link | private_access
-- progreso / editable / login / quiz / obligatoria: si | no
+- progreso / paso_a_paso / editable / login / quiz / obligatoria: si | no
+
+MODO PASO A PASO (UNA PREGUNTA A LA VEZ):
+Para que la persona responda una sola pregunta a la vez con botón 'Siguiente' y barra de progreso:
+  paso_a_paso: si
+Alias permitidos: paso_a_paso | step_mode | una_a_la_vez | one_by_one
+Por defecto es 'no' (muestra todas las preguntas en una sola página).
 
 TIEMPO LÍMITE (AUTOENTREGA AUTOMÁTICA):
 Cuando el tiempo se agota, la encuesta se envía automáticamente con las respuestas cargadas hasta ese momento.
@@ -340,6 +346,7 @@ estado: active
 visibilidad: public
 gracias: ¡Muchas gracias por participar!
 progreso: si
+paso_a_paso: no
 editable: no
 login: no
 limite: 0

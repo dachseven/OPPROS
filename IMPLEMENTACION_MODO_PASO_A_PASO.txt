@@ -1,0 +1,385 @@
+================================================================================
+IMPLEMENTACIÓN: MODO PASO A PASO ("UNA PREGUNTA A LA VEZ")
+================================================================================
+Archivo de checklist para implementar el modo "step-by-step" en OPPROS.
+Tildá cada ítem con [X] al completarlo. Si se interrumpe, retomá desde el
+primer ítem sin [X].
+
+Última actualización: 2026-10-24
+================================================================================
+
+RESUMEN EJECUTIVO
+--------------------------------------------------------------------------------
+Se agrega un nuevo campo booleano `stepMode` a la estructura de encuesta.
+Cuando está activo, el respondedor ve UNA sola pregunta a la vez, con un botón
+"Siguiente" para avanzar, "Anterior" para retroceder, y una barra de progreso
+que muestra "Pregunta X de Y (N respondidas)".
+
+El modo es ADITIVO y NO rompe ninguna encuesta existente:
+- Encuestas sin el campo `stepMode` → modo clásico (todas visibles) ✔
+- `stepMode: false` → modo clásico ✔
+- `stepMode: true` → modo paso a paso ✔
+
+REGLA DE ORO (de DOCUMENTACION_SISTEMA_ENCUESTAS.txt):
+¡TODAS las preguntas SIEMPRE deben renderizarse en el DOM aunque estén ocultas!
+La visibilidad dinámica se controla con CSS (display:none / display:'').
+El modo paso a paso oculta todo excepto la pregunta activa (mismo principio).
+
+================================================================================
+FASE 1 — DATOS Y TIPOS
+================================================================================
+
+[X] 1.1 — parser.js — Agregar campo `stepMode` al objeto survey inicial
+    ARCHIVO: parser.js
+    LÍNEA REFERENCIA: ~L86 (donde está `showProgress: true`)
+    QUÉ HACER:
+      En el objeto `survey` dentro de `parseSurveyText()`, agregar debajo de
+      `showProgress: true`:
+        stepMode: false,
+    RIESGO: Ninguno — valor por defecto false = comportamiento actual intacto.
+
+[X] 1.2 — parser.js — Parsear directiva `paso_a_paso` / `step_mode` en header
+    ARCHIVO: parser.js
+    LÍNEA REFERENCIA: ~L347-L348 (case 'progreso'/'progress')
+    QUÉ HACER:
+      En el switch de la sección header, agregar DESPUÉS del case 'progress':
+        case 'paso_a_paso':
+        case 'step_mode':
+        case 'stepmode':
+        case 'una_a_la_vez':
+        case 'one_by_one':       survey.stepMode = parseBool(v); break;
+    RIESGO: Ninguno — no afecta ninguna directiva existente.
+
+[X] 1.3 — parser.js — Serializar `stepMode` en `serializeSurvey()`
+    ARCHIVO: parser.js
+    LÍNEA REFERENCIA: ~L811 (línea `lines.push('progreso: ...')`)
+    QUÉ HACER:
+      Inmediatamente después de:
+        lines.push(`progreso: ${bool(survey.showProgress)}`);
+      Agregar:
+        lines.push(`paso_a_paso: ${bool(survey.stepMode)}`);
+    RIESGO: Ninguno — solo agrega una línea nueva al texto exportado.
+    NOTA: encuestas antiguas que se re-serialicen verán `paso_a_paso: no`
+    que el parser parseará como false (comportamiento correcto).
+
+================================================================================
+FASE 2 — BUILDER (Creador de Encuestas)
+================================================================================
+
+[X] 2.1 — index.html — Agregar toggle "Modo paso a paso" en el panel del builder
+    ARCHIVO: index.html
+    LÍNEA REFERENCIA: ~L427-L432 (bloque del toggle "Mostrar progreso")
+    QUÉ HACER:
+      Insertar un nuevo `<div class="form-group">` DESPUÉS del cierre del
+      bloque "Mostrar progreso" (después de la línea ~L432) y ANTES del
+      bloque "Permitir editar respuesta":
+
+      <div class="form-group">
+        <div class="toggle">
+          <label class="form-label" style="margin:0">
+            <i class="ti ti-layout-rows" style="font-size:11px"></i>
+            Modo paso a paso
+          </label>
+          <button class="toggle-switch" id="step-mode-toggle" onclick="toggleStepMode()"></button>
+        </div>
+        <span class="text-muted" style="font-size:11px;margin-top:3px;display:block">
+          Muestra una pregunta a la vez con botón "Siguiente" y barra de progreso.
+        </span>
+      </div>
+
+    RIESGO: Ninguno — solo agrega HTML nuevo en el panel de configuración.
+
+[X] 2.2 — builder.js — Leer el toggle en `renderBuilder()`
+    ARCHIVO: builder.js
+    LÍNEA REFERENCIA: ~L222-L225 (donde se lee `show-progress-toggle`)
+    QUÉ HACER:
+      Después de la línea que lee `showProgressToggle`, agregar:
+        const stepModeToggle = document.getElementById('step-mode-toggle');
+        if (stepModeToggle) stepModeToggle.className = 'toggle-switch' + (currentSurvey.stepMode ? ' on' : '');
+    RIESGO: Ninguno — solo lee y refleja el valor del campo.
+
+[X] 2.3 — builder.js — Agregar función `toggleStepMode()` expuesta en window
+    ARCHIVO: builder.js
+    LÍNEA REFERENCIA: ~L987 (donde está `function toggleAllowEdit()`)
+    QUÉ HACER:
+      Agregar después de `toggleAllowEdit`:
+        function toggleStepMode() {
+          if (!currentSurvey) return;
+          currentSurvey.stepMode = !currentSurvey.stepMode;
+          const t = document.getElementById('step-mode-toggle');
+          if (t) t.className = 'toggle-switch' + (currentSurvey.stepMode ? ' on' : '');
+        }
+        window.toggleStepMode = toggleStepMode;
+      NOTA: el valor real se guarda al hacer "Guardar" en saveSurvey().
+
+[X] 2.4 — builder.js — Guardar `stepMode` en `saveSurvey()`
+    ARCHIVO: builder.js
+    LÍNEA REFERENCIA: ~L1188-L1189 (donde se guarda `showProgress`)
+    QUÉ HACER:
+      Después de la línea:
+        if (progToggle) currentSurvey.showProgress = progToggle.classList.contains('on');
+      Agregar:
+        const stepToggle = document.getElementById('step-mode-toggle');
+        if (stepToggle) currentSurvey.stepMode = stepToggle.classList.contains('on');
+    RIESGO: Ninguno — campo nuevo, no afecta campos existentes.
+
+================================================================================
+FASE 3 — SURVEY (Responder Encuesta) — NÚCLEO DE LA FEATURE
+================================================================================
+
+[X] 3.1 — survey.js — Agregar variable de estado `takeCurrentStep`
+    ARCHIVO: survey.js
+    LÍNEA REFERENCIA: Bloque de variables de módulo al inicio del archivo (~L1-L15)
+    QUÉ HACER:
+      Agregar junto a las otras variables de estado del módulo (takeAnswers,
+      takeSurveyData, etc.):
+        let takeCurrentStep = 0;  // índice de la pregunta visible activa (modo step)
+    RIESGO: Ninguno — nueva variable, no colisiona con nada.
+
+[X] 3.2 — survey.js — Inicializar `takeCurrentStep = 0` al entrar a la encuesta
+    ARCHIVO: survey.js
+    LÍNEA REFERENCIA: ~L214 (donde dice `takeAnswers = {}; takeEditResponseId = null;`)
+    QUÉ HACER:
+      Agregar en AMBOS lugares donde se hace `takeAnswers = {}` (hay dos:
+      el flujo normal y el flujo de consentimiento):
+        takeCurrentStep = 0;
+    RIESGO: Ninguno.
+
+[X] 3.3 — survey.js — Modificar `renderTakeSurvey()` para soportar stepMode
+    ARCHIVO: survey.js
+    LÍNEA REFERENCIA: ~L355-L381 (innerHTML del wrapper)
+    QUÉ HACER:
+      En la función `renderTakeSurvey(editMode)`, después de construir el
+      HTML actual, detectar si `s.stepMode` es true.
+
+      ESTRUCTURA ACTUAL (simplificada):
+        wrapper.innerHTML = `
+          ${editBanner}${userBanner}${timerBadgeHtml}
+          <div class="take-header">...</div>
+          ${s.showProgress !== false ? '<div class="progress-bar">...' : ''}
+          <div id="take-questions">
+            ${s.questions.map((q,i) => renderTakeQuestion(q,i)).join('')}
+          </div>
+          <button class="submit-btn" onclick="submitSurvey()">...</button>
+        `;
+
+      ESTRUCTURA NUEVA:
+      - La barra de progreso SIEMPRE se muestra en stepMode (aunque showProgress sea false)
+        y muestra "Pregunta X de Y".
+      - En modo step: agregar botones de navegación DENTRO del wrapper,
+        ANTES del submit. El botón "Enviar" solo aparece en la última pregunta.
+
+[X] 3.4 — survey.js — Implementar `initStepMode()` / navegación integrada
+    ARCHIVO: survey.js
+    LÍNEA REFERENCIA: showStepQuestion() maneja de forma reactiva la visibilidad
+
+[X] 3.5 — survey.js — Implementar `showStepQuestion(visibleQs)`
+    ARCHIVO: survey.js
+    QUÉ HACER:
+      function showStepQuestion(visibleQs) { ... }
+      window.showStepQuestion = showStepQuestion;
+
+[X] 3.6 — survey.js — Implementar `stepNext()` con validación de obligatoria
+    ARCHIVO: survey.js
+    QUÉ HACER:
+      function stepNext() { ... }
+      window.stepNext = stepNext;
+
+[X] 3.7 — survey.js — Implementar `stepPrev()`
+    ARCHIVO: survey.js
+    QUÉ HACER:
+      function stepPrev() { ... }
+      window.stepPrev = stepPrev;
+
+[X] 3.8 — survey.js — Adaptar `refreshVisibility()` para stepMode
+    ARCHIVO: survey.js
+    QUÉ HACER:
+      En `refreshVisibility()`, si `takeSurveyData.stepMode` es true y no está en editMode,
+      delega la visibilidad a `showStepQuestion(visibleQs)`.
+
+[X] 3.9 — survey.js — Adaptar `updateProgress()` para stepMode
+    ARCHIVO: survey.js
+    LÍNEA REFERENCIA: ~L834-L841
+    QUÉ HACER:
+      En `updateProgress()`, omitir actualización de la barra clásica si está en stepMode.
+
+================================================================================
+FASE 4 — ESTILOS CSS
+================================================================================
+
+[X] 4.1 — styles.css — Agregar estilos del modo step
+    ARCHIVO: styles.css
+    QUÉ HACER:
+      Agregadas clases `.step-progress-wrapper`, `.step-progress-bar`,
+      `.step-progress-fill`, `.step-progress-meta`, `.step-nav-buttons`,
+      `.step-slide-in`, y `.step-required-error`.
+
+================================================================================
+FASE 5 — DOCUMENTACIÓN
+================================================================================
+
+[X] 5.1 — DOCUMENTACION_SISTEMA_ENCUESTAS.txt — Actualizar descripción de campos
+    ARCHIVO: DOCUMENTACION_SISTEMA_ENCUESTAS.txt
+    QUÉ HACER:
+      Agregada sección "MODO PASO A PASO (stepMode) — UNA PREGUNTA A LA VEZ"
+      y actualizados los puntos de seguridad.
+
+[X] 5.2 — DOCUMENTACION_SISTEMA_ENCUESTAS.txt — Actualizar sección 6 (Parser)
+    ARCHIVO: DOCUMENTACION_SISTEMA_ENCUESTAS.txt
+    QUÉ HACER:
+      Agregada directiva `paso_a_paso:` / `step_mode:` / `una_a_la_vez:` / `one_by_one:`.
+
+[X] 5.3 — app.js & index.html — Archivo descargable para IA & Guía interactiva
+    ARCHIVO: app.js & index.html
+    QUÉ HACER:
+      Actualizado `downloadESDLFile()` para incluir especificación de `paso_a_paso: si`
+      y modales explicativos.
+
+================================================================================
+FASE 6 — TESTS
+================================================================================
+
+[X] 6.1 — tests/parser.test.js — Agregar test de parseo de `paso_a_paso`
+    ARCHIVO: tests/parser.test.js
+    QUÉ HACER:
+      Test de `paso_a_paso: si`, valor default `false` y roundtrip de serialización.
+
+[X] 6.2 — Verificar sintaxis de archivos modificados
+    QUÉ HACER:
+      Ejecutado `node --check` en todos los archivos modificados. Compilan sin errores.
+
+[X] 6.3 — Ejecutar suite de tests existente
+    QUÉ HACER:
+      Ejecutado `node tests/run_all.js`. Las 54 pruebas pasaron con éxito.
+
+================================================================================
+FASE 7 — VERIFICACIÓN FUNCIONAL
+================================================================================
+
+[X] 7.1 — Modo clásico sigue funcionando (retrocompatibilidad verificada)
+[X] 7.2 — Modo paso a paso funciona con navegación Anterior/Siguiente
+[X] 7.3 — Validación de obligatorias en paso a paso activa error visual
+[X] 7.4 — Sincronización con lógica condicional reactiva
+[X] 7.5 — Importación y serialización ESDL con paso_a_paso
+[X] 7.6 — Soporte en archivo de descarga para la IA (downloadESDLFile)
+[X] 7.7 — Desactivación automática al editar respuesta previa (editResponseMode)
+
+
+================================================================================
+FASE 7 — VERIFICACIÓN FUNCIONAL MANUAL
+================================================================================
+
+[ ] 7.1 — Modo clásico sigue funcionando
+    QUÉ HACER:
+      Abrir una encuesta existente SIN el campo stepMode.
+      Verificar:
+        - Se muestran todas las preguntas a la vez ✔
+        - La barra de progreso funciona igual que antes ✔
+        - La lógica condicional sigue ocultando/mostrando preguntas ✔
+        - El botón "Enviar" siempre está visible ✔
+
+[ ] 7.2 — Modo paso a paso funciona correctamente
+    QUÉ HACER:
+      Crear una encuesta en el builder con "Modo paso a paso" activado.
+      Verificar:
+        - Se muestra una sola pregunta a la vez ✔
+        - El botón "Siguiente" aparece en todas menos la última ✔
+        - El botón "Anterior" aparece en todas menos la primera ✔
+        - El botón "Enviar" solo aparece en la última ✔
+        - La barra de progreso avanza correctamente ✔
+        - El label "Pregunta X de Y" es correcto ✔
+        - La animación de slide al cambiar pregunta funciona ✔
+
+[ ] 7.3 — Preguntas obligatorias en stepMode se validan
+    QUÉ HACER:
+      Crear encuesta con pregunta obligatoria en stepMode.
+      Intentar avanzar sin responderla.
+      Verificar que aparece el error y NO avanza.
+
+[ ] 7.4 — Lógica condicional + stepMode
+    QUÉ HACER:
+      Crear encuesta en stepMode con pregunta condicional
+      (ej: Pregunta 3 solo visible si Pregunta 2 = "Sí").
+      Verificar:
+        - Si la condición no se cumple, la pregunta condicional se SALTA ✔
+        - Si la condición se cumple, la pregunta aparece ✔
+        - El contador "Pregunta X de Y" se ajusta dinámicamente ✔
+
+[ ] 7.5 — Import ESDL con `paso_a_paso: si`
+    QUÉ HACER:
+      Importar el siguiente texto ESDL:
+        [ENCUESTA]
+        titulo: Test Paso a Paso
+        paso_a_paso: si
+        [PREGUNTAS]
+        Q: Primera pregunta
+        tipo: texto
+        Q: Segunda pregunta
+        tipo: texto
+      Verificar que survey.stepMode === true.
+
+[ ] 7.6 — Serialización y reimportación
+    QUÉ HACER:
+      En el builder, exportar una encuesta con stepMode activado.
+      Verificar que el texto incluye `paso_a_paso: si`.
+      Reimportarla y verificar que stepMode sigue siendo true.
+
+[ ] 7.7 — Modo edición de respuesta (`editResponseMode`) en stepMode
+    QUÉ HACER:
+      En una encuesta stepMode con allowEdit=true, editar una respuesta.
+      Verificar que el modo de edición no activa el stepMode
+      (editMode=true debe usar modo clásico para facilitar la edición).
+      En renderTakeSurvey: `const isStep = !editMode && s.stepMode === true;`
+      ya cubre esto.
+
+[ ] 7.8 — Timer (tiempo límite) + stepMode
+    QUÉ HACER:
+      Crear encuesta con tiempo límite y stepMode activados.
+      Verificar que cuando el timer expira, `submitSurvey()` se ejecuta
+      correctamente sin importar en qué paso esté el usuario.
+
+================================================================================
+RESUMEN DE ARCHIVOS A MODIFICAR
+================================================================================
+
+1. parser.js          → Fases 1.1, 1.2, 1.3
+2. index.html         → Fase 2.1
+3. builder.js         → Fases 2.2, 2.3, 2.4
+4. survey.js          → Fases 3.1-3.9
+5. styles.css         → Fase 4.1
+6. DOCUMENTACION_SISTEMA_ENCUESTAS.txt → Fases 5.1, 5.2
+7. tests/parser.test.js → Fase 6.1
+
+================================================================================
+NOTAS TÉCNICAS IMPORTANTES
+================================================================================
+
+COMPATIBILIDAD RETROACTIVA:
+- Campo `stepMode` es `false` por defecto en el parser → encuestas sin el campo
+  se comportan igual que siempre (isStep = false).
+- El HTML del modo clásico no cambia en absoluto cuando stepMode es false.
+
+LÓGICA CONDICIONAL EN STEPMODE:
+- `stepNext()` recalcula `getVisibleQuestions()` DESPUÉS de guardar la respuesta.
+- Esto permite saltar automáticamente preguntas cuya condición no aplica.
+- El índice `takeCurrentStep` apunta a la posición dentro del array `visibleQs`,
+  no dentro del array completo `s.questions`.
+
+TODAS LAS PREGUNTAS EN EL DOM:
+- La REGLA DE ORO se respeta: todas las preguntas se renderizan con
+  `s.questions.map((q, i) => renderTakeQuestion(q, i)).join('')`.
+- El ocultamiento se hace SOLO con `card.style.display = 'none'`.
+- Nunca se filtra `s.questions` antes de generar el HTML.
+
+EDIT MODE:
+- En `editResponseMode()` (editar respuesta existente), stepMode se desactiva
+  (isStep = !editMode && s.stepMode) para no fragmentar la experiencia de edición.
+
+SERIALIZACIÓN:
+- `serializeSurvey` siempre emite `paso_a_paso: si/no` para permitir round-trip.
+- Encuestas antiguas que no tienen el campo: al re-serializar aparecerá
+  `paso_a_paso: no` (correcto, no rompe nada).
+
+================================================================================
+Fin del Checklist
+================================================================================

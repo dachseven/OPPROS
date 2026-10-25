@@ -208,6 +208,7 @@ Especificación y Soporte de Respuestas Correctas:
 - Directiva `puntos:` / `points:`: Asigna el puntaje obtenido si se responde correctamente (ej. `puntos: 10`). Si no se define, por defecto otorga 1 punto cuando hay respuesta correcta.
 - Directiva `tiempo_limite:` / `autoentrega:` / `duracion:`: Establece el tiempo límite del examen/encuesta. Al agotarse el cronómetro, la encuesta se autoentrega automáticamente con las respuestas completadas hasta ese instante.
   * Formatos aceptados: `15 min`, `1 hora`, `10:00` (mm:ss), `300 seg`, etc.
+- Directiva `paso_a_paso:` / `step_mode:` / `una_a_la_vez:` / `one_by_one:`: Activa el modo de visualización una a una (`si` / `no`). Con `si`, el usuario responde una pregunta a la vez con botón "Siguiente", botón "Anterior" y barra de progreso de preguntas. Por defecto `no`.
 - Directivas de Resultados, Rangos de Aprobación y Niveles de Fandom (`[RESULTADOS]` / `[RANGOS]` / `[APROBACION]` / `[NIVELES]`):
   * Atajo de aprobación en encabezado: `aprobacion: 60` (crea automáticamente rangos Desaprobado < 60 y Aprobado >= 60).
   * Rangos compactos de una línea: `rango: 0-3 | Fan Casual | Descripción | #F59E0B` o `R: 8-10 | Fanático Extremo | Sabés todo | #6366F1`.
@@ -216,12 +217,28 @@ Especificación y Soporte de Respuestas Correctas:
 - Serialización inversa (`serializeSurvey`): Convierte cualquier encuesta y sus configuraciones de respuestas correctas, puntajes, tiempos límite y rangos de vuelta a texto plano ESDL idéntico y portable.
 
 --------------------------------------------------------------------------------
+MODO PASO A PASO (stepMode) — UNA PREGUNTA A LA VEZ
+--------------------------------------------------------------------------------
+
+Cuando `survey.stepMode` es true:
+- En `renderTakeSurvey()`, TODAS las preguntas se renderizan en el DOM inicialmente (cumpliendo la Regla de Oro).
+- `showStepQuestion(visibleQs)` muestra únicamente la pregunta activa (`takeCurrentStep`), ocultando las demás mediante `card.style.display = 'none'`.
+- Se muestra una barra de progreso superior animada (`.step-progress-bar`) con contador: "Pregunta X de Y (Z%)".
+- La navegación incluye botón "Anterior" (oculto en la primera pregunta) y botón "Siguiente" (reemplazado por "Enviar respuestas" en la última).
+- Si la pregunta actual es obligatoria (`q.required`), `stepNext()` valida que esté contestada antes de permitir avanzar, agregando la clase `.step-required-error`.
+- Al cambiar de respuesta, `refreshVisibility()` recalcula preguntas visibles por lógica condicional y mantiene sincronizado el número total del paso a paso.
+- En `editResponseMode()` (modo edición de respuesta previa), el modo paso a paso se desactiva para permitir editar todas las preguntas libremente en vista completa.
+
+--------------------------------------------------------------------------------
 7. CHECKLIST DE SEGURIDAD Y BUENAS PRÁCTICAS PARA MANTENIMIENTO
 --------------------------------------------------------------------------------
 
 Antes de dar por completado cualquier cambio o refactorización en el módulo de encuestas, verifique lo siguiente:
 
 [ ] ¿Todas las preguntas se renderizan en el DOM en `renderTakeSurvey()` sin filtrar por visibilidad previa?
+[ ] ¿En stepMode, todas las preguntas siguen renderizándose en el DOM y se ocultan solo con display:none?
+[ ] ¿stepNext() recalcula visibleQs después de cada respuesta condicional?
+[ ] ¿refreshVisibility() sincroniza adecuadamente tanto el modo clásico como el modo stepMode?
 [ ] ¿Todos los manejadores de respuestas invocan a `refreshVisibility()` y `updateProgress()`?
 [ ] ¿El motor de visibilidad condicional actualiza correctamente la numeración `.q-number`?
 [ ] ¿Los botones de "Estadísticas" se abren en una nueva pestaña usando `window.open(url, '_blank')` y respetan el idioma `t('analysis.stats')`?

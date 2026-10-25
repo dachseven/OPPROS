@@ -203,7 +203,29 @@ rango: 8-10 | Maestro Yoda | ¡Sos una enciclopedia viviente del universo Star W
   assert.strictEqual(fanParsed.survey.quizResults[2].color, '#6366F1');
   console.log('  ✓ Rangos y títulos para test de fans parseados a la perfección');
 
-  return { passed: 11, failed: 0 };
+  // Pruebas de Modo Paso a Paso (stepMode)
+  const stepESDL = `
+[ENCUESTA]
+titulo: Encuesta Paso a Paso
+paso_a_paso: si
+[PREGUNTAS]
+Q: Primera pregunta
+tipo: texto
+`;
+  const stepParsed = parseSurveyText(stepESDL);
+  assert.strictEqual(stepParsed.survey.stepMode, true, 'paso_a_paso: si debe activar stepMode');
+
+  const defaultStepParsed = parseSurveyText(`[ENCUESTA]\ntitulo: Clásica\n[PREGUNTAS]\nQ: Pregunta\ntipo: texto`);
+  assert.strictEqual(defaultStepParsed.survey.stepMode, false, 'stepMode debe ser false por defecto');
+
+  const serializedStep = serializeSurvey(stepParsed.survey);
+  assert.ok(serializedStep.includes('paso_a_paso: si'), 'serializeSurvey debe incluir paso_a_paso: si');
+
+  const reParsedStep = parseSurveyText(serializedStep);
+  assert.strictEqual(reParsedStep.survey.stepMode, true, 'El roundtrip de serialización debe conservar stepMode');
+  console.log('  ✓ Modo paso a paso (stepMode) parseado y serializado correctamente');
+
+  return { passed: 12, failed: 0 };
 }
 
 if (process.argv[1]?.endsWith('parser.test.js')) {

@@ -4,56 +4,73 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Guía Completa & Tutorial de la App — OPPROS</title>
+  <meta name="description" content="Aprende a usar OPPROS desde cero: creación de encuestas profesionales, exámenes con corrección automática y tiempo límite, lógica condicional y widgets.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://oppros.web.app/tutorial.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://oppros.web.app/tutorial.html">
+  <meta property="og:title" content="Guía Completa & Tutorial de la App — OPPROS">
+  <meta property="og:description" content="Guía paso a paso para crear encuestas profesionales, quizzes automáticos con tiempo límite y widgets embebidos.">
+  <meta property="og:image" content="https://oppros.web.app/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <style>
     :root {
-      --primary: #C86A08;
-      --primary-hover: #A05206;
-      --primary-light: rgba(200, 106, 8, 0.12);
-      --bg: #F8FAFC;
+      --primary: #C86A08;         /* Venetian Amber Gold */
+      --primary-hover: #A15104;
+      --primary-light: #FFF6EB;
+      --accent: #0C6E67;          /* Nordic Forest Teal */
+      --success: #127336;         /* Sage Emerald */
+      --warning: #AF3809;         /* Warm Terracotta */
+      --danger: #A90E33;          /* Ruby Crimson */
+      --bg: #F7F5F0;              /* Soft Oatmeal / Sand Slate Background */
       --surface: #FFFFFF;
-      --surface2: #F1F5F9;
-      --surface3: #E2E8F0;
-      --border: #E2E8F0;
-      --border2: #CBD5E1;
-      --text: #0F172A;
-      --text2: #334155;
-      --text3: #64748B;
+      --surface2: #EFECE6;
+      --surface3: #E2DDD4;
+      --border: #E2DDD4;
+      --border2: #CCC5B7;
+      --text: #1C1917;            /* Dark Warm Espresso */
+      --text2: #44403C;
+      --text3: #78716C;
       --radius: 12px;
       --radius-sm: 8px;
       --radius-lg: 16px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08);
-      --code-bg: #0F172A;
-      --code-text: #E2E8F0;
+      --shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.07), 0 2px 6px -1px rgba(28, 25, 23, 0.04);
+      --shadow-lg: 0 12px 36px -4px rgba(28, 25, 23, 0.14);
+      --code-bg: #1C1917;
+      --code-text: #F7F5F0;
       --accent-purple: #7C3AED;
       --accent-purple-light: rgba(124, 58, 237, 0.1);
-      --accent-green: #059669;
-      --accent-green-light: rgba(5, 150, 105, 0.1);
-      --accent-blue: #2563EB;
-      --accent-blue-light: rgba(37, 99, 235, 0.1);
+      --accent-green: #127336;
+      --accent-green-light: rgba(18, 115, 54, 0.1);
+      --accent-blue: #0C6E67;
+      --accent-blue-light: rgba(12, 110, 103, 0.1);
     }
 
     [data-theme="dark"] {
-      --primary: #F59E0B;
-      --primary-hover: #D97706;
-      --primary-light: rgba(245, 158, 11, 0.15);
-      --bg: #0B0F19;
-      --surface: #111827;
-      --surface2: #1F2937;
-      --surface3: #374151;
-      --border: #1F2937;
-      --border2: #374151;
-      --text: #F8FAFC;
-      --text2: #CBD5E1;
-      --text3: #94A3B8;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
-      --code-bg: #030712;
-      --code-text: #F3F4F6;
+      --primary: #E07A0B;
+      --primary-hover: #C86A08;
+      --primary-light: #2B1D0E;
+      --accent: #18A398;
+      --success: #22A052;
+      --warning: #D94C12;
+      --danger: #D4224B;
+      --bg: #12100E;              /* Deep Warm Obsidian Onyx */
+      --surface: #1C1917;
+      --surface2: #292524;
+      --surface3: #3D3735;
+      --border: #3D3735;
+      --border2: #524B47;
+      --text: #F5F5F4;
+      --text2: #A8A29E;
+      --text3: #78716C;
+      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 12px 36px -4px rgba(0, 0, 0, 0.65);
+      --code-bg: #0B0A09;
+      --code-text: #F5F5F4;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
@@ -206,9 +223,211 @@
       align-items: start;
     }
 
+    /* Mobile Quick TOC Navigation */
+    .mobile-toc-container {
+      display: none;
+      position: sticky;
+      top: 56px;
+      z-index: 90;
+      background: var(--bg);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-toc-bar {
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .mobile-toc-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      font-family: inherit;
+    }
+    .mobile-toc-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 8px;
+      max-height: 60vh;
+      overflow-y: auto;
+      z-index: 95;
+    }
+    .mobile-toc-menu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mobile-toc-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background .15s ease;
+    }
+    .mobile-toc-menu a:active,
+    .mobile-toc-menu a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
     @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
+      .container {
+        grid-template-columns: 1fr;
+        padding: 1.5rem 1rem 4rem;
+        gap: 1.5rem;
+      }
       .sidebar { display: none; }
+      .mobile-toc-container { display: block; }
+    }
+
+    @media (max-width: 768px) {
+      .top-nav {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .nav-mobile-hide {
+        display: none !important;
+      }
+      .nav-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+        min-height: 36px;
+      }
+      .nav-txt-desktop {
+        display: none;
+      }
+      .tutorial-hero {
+        padding: 2.25rem 1rem 1.75rem;
+      }
+      .tutorial-hero h1 {
+        font-size: 1.65rem;
+        line-height: 1.25;
+      }
+      .tutorial-hero p {
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+      }
+      .hero-actions {
+        flex-direction: column;
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto;
+        gap: 10px;
+      }
+      .hero-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 11px 16px;
+        font-size: 14px;
+      }
+      .guide-card {
+        padding: 1.2rem 1rem;
+        border-radius: 14px;
+        scroll-margin-top: 110px;
+        margin-bottom: 1rem;
+      }
+      .guide-header {
+        gap: 10px;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+      }
+      .guide-header h2 {
+        font-size: 1.2rem;
+        line-height: 1.3;
+      }
+      .guide-icon-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+        border-radius: 10px;
+      }
+      .guide-desc {
+        font-size: 13.5px;
+        line-height: 1.6;
+        margin-bottom: 1.25rem;
+      }
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .item-card {
+        padding: 1rem;
+      }
+      .sub-section {
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+      }
+      .sub-section h3 {
+        font-size: 0.98rem;
+      }
+      .code-block {
+        padding: 0.85rem 0.95rem;
+        font-size: 11.5px;
+        margin: 0.75rem 0;
+        border-radius: 8px;
+      }
+      .banner-callout {
+        padding: 0.95rem 1rem;
+        flex-direction: column;
+        gap: 8px;
+        margin: 1.25rem 0;
+      }
+      .widgets-cta-box {
+        padding: 1.5rem 1.15rem;
+        flex-direction: column;
+        text-align: center;
+        gap: 1.25rem;
+      }
+      .widgets-cta-text h3 {
+        font-size: 1.3rem;
+      }
+      .widgets-cta-text p {
+        font-size: 13px;
+      }
+      .widgets-cta-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+      footer {
+        padding: 1.5rem 1rem;
+      }
+      footer > div {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.75rem;
+      }
+      footer > div > div:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      footer a {
+        margin-right: 0 !important;
+      }
     }
 
     /* Sticky Sidebar */
@@ -431,11 +650,11 @@
 
     /* Widgets Promo Box */
     .widgets-cta-box {
-      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
       color: #FFFFFF;
       border-radius: var(--radius-lg);
       padding: 2.5rem;
-      box-shadow: 0 16px 36px rgba(49, 46, 129, 0.25);
+      box-shadow: 0 16px 36px rgba(200, 106, 8, 0.25);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -449,14 +668,14 @@
       letter-spacing: -0.02em;
     }
     .widgets-cta-text p {
-      color: #C7D2FE;
+      color: rgba(255, 255, 255, 0.9);
       font-size: 14.5px;
       max-width: 600px;
       line-height: 1.6;
     }
     .widgets-cta-btn {
       background: #FFFFFF;
-      color: #312E81;
+      color: var(--primary);
       padding: 14px 28px;
       border-radius: var(--radius);
       font-weight: 800;
@@ -470,7 +689,7 @@
       white-space: nowrap;
     }
     .widgets-cta-btn:hover {
-      background: #EEF2FF;
+      background: var(--surface2);
       transform: translateY(-2px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     }
@@ -499,12 +718,12 @@
       <span>OPPROS</span>
     </a>
     <div class="nav-spacer"></div>
-    <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" class="nav-btn" style="background:linear-gradient(135deg, #FF813F 0%, #FF5A00 100%);color:white;border:none" title="Comprar un cafecito"><i class="ti ti-cup"></i> Comprar cafecito</a>
-    <a href="index.html#home" class="nav-btn"><i class="ti ti-home"></i> Inicio</a>
-    <a href="index.html#search" class="nav-btn"><i class="ti ti-search"></i> Explorar</a>
-    <a href="embed-test.html" target="_blank" class="nav-btn"><i class="ti ti-code"></i> Widgets & Sandbox ↗</a>
-    <button class="nav-btn" onclick="toggleTheme()" id="theme-btn" title="Tema claro/oscuro"><i class="ti ti-moon" id="theme-icon"></i></button>
-    <a href="index.html#builder" class="nav-btn primary"><i class="ti ti-plus"></i> Crear Encuesta</a>
+    <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" class="nav-btn nav-mobile-hide" style="background:linear-gradient(135deg, #FF813F 0%, #FF5A00 100%);color:white;border:none" title="Comprar un cafecito"><i class="ti ti-cup"></i> Comprar cafecito</a>
+    <a href="index.html#home" class="nav-btn" title="Ir al Inicio"><i class="ti ti-home"></i> Inicio</a>
+    <a href="index.html#search" class="nav-btn nav-mobile-hide" title="Explorar encuestas"><i class="ti ti-search"></i> Explorar</a>
+    <a href="embed-test.html" target="_blank" class="nav-btn nav-mobile-hide" title="Widgets & Sandbox"><i class="ti ti-code"></i> Widgets ↗</a>
+    <button class="nav-btn" onclick="toggleTheme()" id="theme-btn" title="Tema claro/oscuro" aria-label="Cambiar tema"><i class="ti ti-moon" id="theme-icon"></i></button>
+    <a href="index.html#builder" class="nav-btn primary" title="Crear encuesta"><i class="ti ti-plus"></i> Crear<span class="nav-txt-desktop"> Encuesta</span></a>
   </header>
 
   <!-- Hero -->
@@ -518,6 +737,28 @@
       <a href="embed-test.html" target="_blank" class="hero-btn secondary"><i class="ti ti-code"></i> Guía de Widgets ↗</a>
     </div>
   </section>
+
+  <!-- Mobile Quick TOC Navigation -->
+  <div class="mobile-toc-container">
+    <div class="mobile-toc-bar">
+      <button type="button" class="mobile-toc-btn" id="mobile-toc-btn" onclick="toggleMobileToc()" aria-expanded="false">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i class="ti ti-list-details" style="color:var(--primary);font-size:18px"></i>
+          <span style="font-weight:700;font-size:13px">Índice del Tutorial (7 capítulos)</span>
+        </div>
+        <i class="ti ti-chevron-down" id="mobile-toc-icon" style="transition:transform .2s"></i>
+      </button>
+      <div class="mobile-toc-menu" id="mobile-toc-menu">
+        <a href="#primeros-pasos" onclick="closeMobileToc()"><i class="ti ti-flag"></i> 1. Primeros Pasos</a>
+        <a href="#tipos-preguntas" onclick="closeMobileToc()"><i class="ti ti-list-check"></i> 2. Tipos de Preguntas</a>
+        <a href="#modo-quiz" onclick="closeMobileToc()"><i class="ti ti-trophy"></i> 3. Modo Quiz & Exámenes</a>
+        <a href="#logica-condicional" onclick="closeMobileToc()"><i class="ti ti-git-branch"></i> 4. Lógica Condicional</a>
+        <a href="#privacidad-modos" onclick="closeMobileToc()"><i class="ti ti-shield-lock"></i> 5. Privacidad & Accesos</a>
+        <a href="#plantillas-export" onclick="closeMobileToc()"><i class="ti ti-file-spreadsheet"></i> 6. Plantillas & Exportación</a>
+        <a href="#widgets-embebidos" onclick="closeMobileToc()"><i class="ti ti-device-laptop"></i> 7. Widgets en tu Web</a>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Container with Sticky Sidebar -->
   <main class="container">
@@ -931,6 +1172,31 @@ REQUERIDA: no
       if (icon) icon.className = current === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
     }
     applySavedTheme();
+
+    // Mobile Table of Contents
+    function toggleMobileToc() {
+      const menu = document.getElementById('mobile-toc-menu');
+      const icon = document.getElementById('mobile-toc-icon');
+      const btn = document.getElementById('mobile-toc-btn');
+      if (!menu) return;
+      const isOpen = menu.classList.toggle('open');
+      if (icon) icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (btn) btn.setAttribute('aria-expanded', isOpen);
+    }
+    function closeMobileToc() {
+      const menu = document.getElementById('mobile-toc-menu');
+      const icon = document.getElementById('mobile-toc-icon');
+      const btn = document.getElementById('mobile-toc-btn');
+      if (menu) menu.classList.remove('open');
+      if (icon) icon.style.transform = 'rotate(0deg)';
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+    document.addEventListener('click', (e) => {
+      const container = document.querySelector('.mobile-toc-container');
+      if (container && !container.contains(e.target)) {
+        closeMobileToc();
+      }
+    });
 
     // Mark tutorial as visited so popup doesn't prompt again
     try {

@@ -12,6 +12,7 @@ let takeAnswers = {};
 let takeEditResponseId = null;
 let takeStartTime = null;
 let takeTimerInterval = null;
+let takeCurrentStep = 0;
 
 function clearTakeTimer() {
   if (takeTimerInterval) {
@@ -204,6 +205,7 @@ export async function takeSurvey(id, ownerUid = null) {
       showConsentScreen(s, () => {
         takeAnswers = {};
         takeEditResponseId = null;
+        takeCurrentStep = 0;
         renderTakeSurvey();
         showScreen('take-screen');
       });
@@ -213,6 +215,7 @@ export async function takeSurvey(id, ownerUid = null) {
 
   takeAnswers = {};
   takeEditResponseId = null;
+  takeCurrentStep = 0;
   renderTakeSurvey();
   showScreen('take-screen');
 }
@@ -352,17 +355,45 @@ function renderTakeSurvey(editMode = false) {
        </div>`
     : '';
 
+  const isStep = !editMode && s.stepMode === true;
+
+  const progressHtml = isStep
+    ? `<div class="step-progress-wrapper" style="margin-bottom:1.5rem">
+         <div class="step-progress-bar">
+           <div class="step-progress-fill" id="take-progress-fill" style="width:0%"></div>
+         </div>
+         <div class="step-progress-meta" style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text3);font-weight:600;margin-top:6px">
+           <span id="step-progress-label">Pregunta 1 de ${s.questions.length}</span>
+           <span id="step-progress-percent">0%</span>
+         </div>
+       </div>`
+    : (s.showProgress !== false ? '<div class="progress-bar"><div class="progress-fill" id="take-progress" style="width:0%"></div></div>' : '');
+
+  const stepNavHtml = isStep
+    ? `<div class="step-nav-buttons" id="step-nav" style="display:flex;gap:12px;align-items:center;margin-top:1.5rem">
+         <button type="button" class="btn-secondary" id="step-prev-btn" onclick="stepPrev()" style="display:none;padding:12px 20px;border-radius:var(--radius);font-weight:600;align-items:center;gap:6px">
+           <i class="ti ti-arrow-left"></i> Anterior
+         </button>
+         <button type="button" class="btn-primary" id="step-next-btn" onclick="stepNext()" style="padding:12px 24px;border-radius:var(--radius);font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-left:auto">
+           Siguiente <i class="ti ti-arrow-right"></i>
+         </button>
+       </div>`
+    : '';
+
+  const submitStyle = isStep ? 'style="display:none"' : '';
+
   wrapper.innerHTML = `
     ${editBanner}${userBanner}${timerBadgeHtml}
     <div class="take-header">
       <h1>${escapeHtml(s.title || '')}</h1>
       ${s.description ? `<p>${escapeHtml(s.description)}</p>` : ''}
     </div>
-    ${s.showProgress !== false ? '<div class="progress-bar"><div class="progress-fill" id="take-progress" style="width:0%"></div></div>' : ''}
+    ${progressHtml}
     <div id="take-questions">
       ${s.questions.map((q, i) => renderTakeQuestion(q, i)).join('')}
     </div>
-    <button class="submit-btn" onclick="submitSurvey()">${editMode ? '<i class="ti ti-device-floppy" style="margin-right:6px"></i> ' + t('survey.saveChanges') : t('survey.submitAnswers') + ' <i class="ti ti-send" style="margin-left:6px"></i>'}</button>
+    ${stepNavHtml}
+    <button class="submit-btn" ${submitStyle} onclick="submitSurvey()">${editMode ? '<i class="ti ti-device-floppy" style="margin-right:6px"></i> ' + t('survey.saveChanges') : t('survey.submitAnswers') + ' <i class="ti ti-send" style="margin-left:6px"></i>'}</button>
   `;
 
   if (hasTimeLimit && !editMode) {
@@ -811,9 +842,118 @@ window.rankingDragEnd = (e) => {
   rankingDragData = null;
 };
 
+function showStepQuestion(visibleQs) {
+  if (!takeSurveyData || !visibleQs || !visibleQs.length) return;
+  if (takeCurrentStep < 0) takeCurrentStep = 0;
+  if (takeCurrentStep >= visibleQs.length) takeCurrentStep = visibleQs.length - 1;
+
+  const currentQ = visibleQs[takeCurrentStep];
+  const total = visibleQs.length;
+  const isFirst = takeCurrentStep === 0;
+  const isLast = takeCurrentStep === total - 1;
+
+  // Ocultar todas las preguntas en el DOM
+  takeSurveyData.questions.forEach(q => {
+    const card = document.getElementById(`take-card-${q.id}`);
+    if (card) card.style.display = 'none';
+  });
+
+  // Mostrar solo la pregunta activa
+  const activeCard = document.getElementById(`take-card-${currentQ.id}`);
+  if (activeCard) {
+    activeCard.style.display = '';
+    activeCard.classList.remove('step-slide-in');
+    void activeCard.offsetWidth; // Forzar reflow para reiniciar animación
+    activeCard.classList.add('step-slide-in');
+    const numSpan = activeCard.querySelector('.q-number');
+    if (numSpan) numSpan.textContent = `${takeCurrentStep + 1} de ${total}`;
+  }
+
+  // Actualizar barra de progreso y contador
+  const pct = Math.round(((takeCurrentStep + 1) / total) * 100);
+  const fill = document.getElementById('take-progress-fill');
+  if (fill) fill.style.width = pct + '%';
+  const label = document.getElementById('step-progress-label');
+  if (label) label.textContent = `Pregunta ${takeCurrentStep + 1} de ${total}`;
+  const pctLabel = document.getElementById('step-progress-percent');
+  if (pctLabel) pctLabel.textContent = pct + '%';
+
+  // Mostrar / Ocultar botones de navegación
+  const prevBtn = document.getElementById('step-prev-btn');
+  const nextBtn = document.getElementById('step-next-btn');
+  const submitBtn = document.querySelector('.submit-btn');
+
+  if (prevBtn) prevBtn.style.display = isFirst ? 'none' : 'inline-flex';
+  if (nextBtn) nextBtn.style.display = isLast ? 'none' : 'inline-flex';
+  if (submitBtn) submitBtn.style.display = isLast ? 'flex' : 'none';
+}
+window.showStepQuestion = showStepQuestion;
+
+function isQuestionAnswered(q) {
+  if (!q) return true;
+  const a = takeAnswers[q.id];
+  if (a === undefined || a === null || a === '') return false;
+  if (Array.isArray(a) && a.length === 0) return false;
+  if (q.type === 'matrix' && (typeof a !== 'object' || Object.keys(a).length === 0)) return false;
+  if (typeof a === 'object' && a !== null && a.selectedIdxs !== undefined && a.selectedIdxs.length === 0) return false;
+  return true;
+}
+
+function stepNext() {
+  if (!takeSurveyData || !takeSurveyData.stepMode) return;
+  const visibleIds = getVisibleQuestions(takeSurveyData.questions, takeAnswers);
+  const visibleQs = takeSurveyData.questions.filter(q => visibleIds.has(q.id));
+  const currentQ = visibleQs[takeCurrentStep];
+
+  // Si la pregunta actual es obligatoria y no está respondida, alertar y no avanzar
+  if (currentQ && currentQ.required && !isQuestionAnswered(currentQ)) {
+    const card = document.getElementById(`take-card-${currentQ.id}`);
+    if (card) {
+      card.classList.add('step-required-error');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => card.classList.remove('step-required-error'), 2500);
+    }
+    alert(`La pregunta "${currentQ.text || 'Pregunta'}" es obligatoria.`);
+    return;
+  }
+
+  if (takeCurrentStep < visibleQs.length - 1) {
+    takeCurrentStep++;
+    // Recalcular visibles por si una respuesta desbloqueó nuevas preguntas condicionales
+    const updatedIds = getVisibleQuestions(takeSurveyData.questions, takeAnswers);
+    const updatedQs = takeSurveyData.questions.filter(q => updatedIds.has(q.id));
+    showStepQuestion(updatedQs);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+window.stepNext = stepNext;
+
+function stepPrev() {
+  if (!takeSurveyData || !takeSurveyData.stepMode) return;
+  if (takeCurrentStep > 0) {
+    takeCurrentStep--;
+    const visibleIds = getVisibleQuestions(takeSurveyData.questions, takeAnswers);
+    const visibleQs = takeSurveyData.questions.filter(q => visibleIds.has(q.id));
+    showStepQuestion(visibleQs);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+window.stepPrev = stepPrev;
+
 function refreshVisibility() {
   if(!takeSurveyData) return;
   const visibleIds = getVisibleQuestions(takeSurveyData.questions, takeAnswers);
+
+  // En modo paso a paso (y no editando respuesta previa):
+  if (takeSurveyData.stepMode && !takeEditResponseId) {
+    const visibleQs = takeSurveyData.questions.filter(q => visibleIds.has(q.id));
+    if (takeCurrentStep >= visibleQs.length) {
+      takeCurrentStep = Math.max(0, visibleQs.length - 1);
+    }
+    showStepQuestion(visibleQs);
+    return;
+  }
+
   let visCount = 0;
   takeSurveyData.questions.forEach(q => {
     const card = document.getElementById(`take-card-${q.id}`);
@@ -833,6 +973,7 @@ window.refreshVisibility = refreshVisibility;
 
 function updateProgress() {
   if(!takeSurveyData) return;
+  if (takeSurveyData.stepMode && !takeEditResponseId) return;
   const visibleIds = getVisibleQuestions(takeSurveyData.questions, takeAnswers);
   const visible = takeSurveyData.questions.filter(q => visibleIds.has(q.id));
   const answered = visible.filter(q => { const v=takeAnswers[q.id]; return v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&v.length===0); }).length;
@@ -903,6 +1044,14 @@ window.submitSurvey = async function(isAutoSubmit = false) {
       const isQuizEmpty = typeof a === 'object' && a !== null && a.selectedIdxs !== undefined && a.selectedIdxs.length === 0;
       const isEmpty = isMatrixEmpty || a === undefined || a === null || a === '' || (Array.isArray(a) && !a.length) || isQuizEmpty;
       if(isEmpty) {
+        if (s.stepMode && !takeEditResponseId) {
+          const visibleQs = s.questions.filter(x => visibleIds.has(x.id));
+          const targetIdx = visibleQs.findIndex(x => x.id === q.id);
+          if (targetIdx >= 0) {
+            takeCurrentStep = targetIdx;
+            showStepQuestion(visibleQs);
+          }
+        }
         const card = document.getElementById(`take-card-${q.id}`);
         if(card) { card.scrollIntoView({behavior:'smooth',block:'center'}); card.style.borderColor='var(--danger)'; setTimeout(()=>card.style.borderColor='',2000); }
         alert(`La pregunta "${q.text||'Pregunta'}" es obligatoria.`);

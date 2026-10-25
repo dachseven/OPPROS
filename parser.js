@@ -84,6 +84,7 @@ export function parseSurveyText(raw) {
     visibility:    'private_link',
     thanks:        '¡Gracias por tu respuesta!',
     showProgress:  true,
+    stepMode:      false,
     allowEdit:     false,
     requireLogin:  false,
     responseLimit: 0,
@@ -346,6 +347,11 @@ export function parseSurveyText(raw) {
         case 'thanks':        survey.thanks        = sanitizeStr(v); break;
         case 'progreso':
         case 'progress':      survey.showProgress  = parseBool(v); break;
+        case 'paso_a_paso':
+        case 'step_mode':
+        case 'stepmode':
+        case 'una_a_la_vez':
+        case 'one_by_one':    survey.stepMode      = parseBool(v); break;
         case 'editable':
         case 'allowedit':     survey.allowEdit     = parseBool(v); break;
         case 'login':
@@ -809,6 +815,7 @@ export function serializeSurvey(survey) {
   lines.push(`visibilidad: ${survey.visibility || 'public'}`);
   lines.push(`gracias: ${survey.thanks || '¡Gracias!'}`);
   lines.push(`progreso: ${bool(survey.showProgress)}`);
+  lines.push(`paso_a_paso: ${bool(survey.stepMode)}`);
   lines.push(`editable: ${bool(survey.allowEdit)}`);
   lines.push(`login: ${bool(survey.requireLogin)}`);
   if (survey.responseLimit) lines.push(`limite: ${survey.responseLimit}`);

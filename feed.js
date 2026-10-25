@@ -122,7 +122,7 @@ export async function renderHomeScreen() {
       </div>
 
       <!-- MOBILE-ONLY TUTORIAL BANNER -->
-      <a href="tutorial.html" class="mobile-tutorial-banner" style="display:none;text-decoration:none;align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(135deg,var(--primary-light),rgba(245,158,11,.1));border:1.5px solid rgba(200,106,8,.25);border-radius:14px;margin-bottom:1.25rem;cursor:pointer;transition:all .15s">
+      <a href="tutorial.html" class="mobile-tutorial-banner">
         <div style="width:40px;height:40px;flex-shrink:0;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px">
           <i class="ti ti-book"></i>
         </div>
@@ -173,7 +173,7 @@ export async function renderHomeScreen() {
           <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em;">${t('features.sectionTitle')}</h2>
           <p style="color: var(--text3); font-size: 0.95rem;">${t('features.sectionSubtitle')}</p>
         </div>
-        <div class="features-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+        <div class="features-grid">
           <div class="feature-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; box-shadow: var(--shadow); display: flex; flex-direction: column;">
             <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 1.2rem;">
               <i class="ti ti-layout-grid"></i>

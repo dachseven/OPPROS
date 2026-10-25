@@ -2,11 +2,56 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2.5' y='2.5' width='19' height='19' rx='6.5' fill='%23C86A08' fill-opacity='0.2' stroke='%23C86A08' stroke-width='2'/%3E%3Cpath d='M7.5 12L10.5 15L16.5 8.5' stroke='%23C86A08' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
-<title>OPPROS Encuestario</title>
+<title>OPPROS — Plataforma Libre de Encuestas, Tests y Exámenes Online</title>
+
+<!-- SEO & META TAGS PRIMARIOS PARA GOOGLE Y BUSCADORES -->
+<meta name="description" content="Crea encuestas profesionales, cuestionarios con tiempo límite y autoentrega, exámenes con corrección automática y widgets embebidos en 1 clic. 100% gratuito y sin límites.">
+<meta name="keywords" content="encuestas online, crear encuestas gratis, exámenes online con corrección, tests con puntaje, autoentrega por tiempo, widgets embebidos, formularios web, ESDL">
+<meta name="author" content="OPPROS">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://oppros.web.app/">
+
+<!-- OPEN GRAPH (Facebook, WhatsApp, LinkedIn, Telegram) -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oppros.web.app/">
+<meta property="og:site_name" content="OPPROS">
+<meta property="og:title" content="OPPROS — Plataforma Libre de Encuestas, Tests y Exámenes Online">
+<meta property="og:description" content="Crea encuestas interactivas, quizzes con corrección automática, autoentrega con tiempo límite y widgets embebidos en 1 clic. 100% gratuito y sin límites.">
+<meta property="og:image" content="https://oppros.web.app/favicon.svg">
+<meta property="og:locale" content="es_ES">
+
+<!-- TWITTER / X CARDS -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:url" content="https://oppros.web.app/">
+<meta name="twitter:title" content="OPPROS — Plataforma Libre de Encuestas, Tests y Exámenes Online">
+<meta name="twitter:description" content="Crea encuestas profesionales, cuestionarios con tiempo límite y autoentrega, exámenes con corrección automática y widgets embebidos en 1 clic.">
+<meta name="twitter:image" content="https://oppros.web.app/favicon.svg">
+
+<!-- DATOS ESTRUCTURADOS SCHEMA.ORG (JSON-LD para Google Rich Results) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "OPPROS",
+  "url": "https://oppros.web.app/",
+  "description": "Plataforma gratuita para crear, gestionar y analizar encuestas, evaluaciones con corrección automática, tiempo límite y widgets embebidos.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "All",
+  "browserRequirements": "Requires JavaScript. Requires HTML5.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "OPPROS"
+  }
+}
+</script>
 <!-- Anti-flash: aplicar tema antes de renderizar -->
 <script>
 (function(){
@@ -81,10 +126,7 @@
     <button class="nav-btn" onclick="renderSearchScreen()" title="Explorar encuestas"><i class="ti ti-search"></i><span class="nav-txt" data-i18n="nav.search"> Explorar</span></button>
     <button class="nav-btn nav-mobile-hide" onclick="downloadGuide()" title="Guía de formato ESDL"><i class="ti ti-file-text"></i><span class="nav-txt" data-i18n="nav.importGuide"> Guía de importación</span></button>
     <button class="nav-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema claro/oscuro" style="padding:7px 9px"><i class="theme-icon ti ti-moon" id="theme-icon"></i></button>
-    <select id="lang-selector" onchange="setLanguage(this.value)" class="form-select" style="padding:4px 8px;font-size:12px;width:auto;height:32px;border-radius:6px;cursor:pointer;background:var(--surface2);border:1px solid var(--border);margin-left:2px" title="Seleccionar idioma">
-      <option value="es">🇪🇸 ES</option>
-      <option value="en">🇬🇧 EN</option>
-    </select>
+
     <div id="nav-user-area" style="display:flex;align-items:center;gap:6px;flex-shrink:0">
       <button class="nav-btn" onclick="openUserLogin()" title="Iniciar sesión"><i class="ti ti-login"></i><span class="nav-txt" data-i18n="nav.login"> Iniciar sesión</span></button>
       <button class="nav-btn primary" onclick="requireLoginThenCreate()" title="Nueva encuesta"><i class="ti ti-plus"></i><span class="nav-txt" data-i18n="nav.createSurvey"> Nueva encuesta</span></button>
@@ -159,6 +201,7 @@
     <button class="nav-btn builder-panel-toggle" id="toggle-left-panel" onclick="toggleBuilderPanel('left')" title="Tipos de pregunta"><i class="ti ti-layout-sidebar"></i></button>
     <button class="nav-btn builder-panel-toggle" id="toggle-right-panel" onclick="toggleBuilderPanel('right')" title="Configuración"><i class="ti ti-settings"></i></button>
     <button class="nav-btn nav-mobile-hide" onclick="previewSurvey()" title="Vista previa"><i class="ti ti-eye"></i><span class="nav-txt"> Vista previa</span></button>
+    <button class="nav-btn nav-mobile-hide" onclick="openImportModal()" title="Importar"><i class="ti ti-file-import"></i><span class="nav-txt"> Importar</span></button>
     <button class="nav-btn nav-mobile-hide" onclick="if(window.currentSurvey?.id) openShareModal(window.currentSurvey.id, window.currentSurvey.ownerId||window.currentSurvey._ownerId, window.currentSurvey.title)" title="Compartir y QR"><i class="ti ti-share"></i><span class="nav-txt"> Compartir</span></button>
     <button class="nav-btn" onclick="resetBuilderSurvey()" title="Borrar encuesta y empezar de cero" style="color:var(--danger, #ef4444)"><i class="ti ti-trash"></i><span class="nav-txt" data-i18n="builder.clearSurvey"> Borrar</span></button>
     <button class="nav-btn" onclick="saveSurvey()" title="Guardar"><i class="ti ti-device-floppy"></i><span class="nav-txt" data-i18n="builder.saveSurvey"> Guardar</span></button>
@@ -386,6 +429,14 @@
           <label class="form-label" style="margin:0">Mostrar progreso</label>
           <button class="toggle-switch on" id="show-progress-toggle" onclick="this.classList.toggle('on')"></button>
         </div>
+      </div>
+
+      <div class="form-group">
+        <div class="toggle">
+          <label class="form-label" style="margin:0"><i class="ti ti-layout-rows" style="font-size:11px"></i> Modo paso a paso</label>
+          <button class="toggle-switch" id="step-mode-toggle" onclick="toggleStepMode()"></button>
+        </div>
+        <span class="text-muted" style="font-size:11px;margin-top:3px;display:block">Muestra una pregunta a la vez con botón "Siguiente" y barra de progreso.</span>
       </div>
 
       <div class="form-group">
@@ -749,6 +800,16 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
         <p style="font-size:11px;color:var(--text3);margin:4px 0 0">
           Totalmente compatible con los 17 tipos de preguntas (selección, texto, matriz fila=columna, ranking en orden, numéricos, etc.).
         </p>
+      </div>
+
+      <div style="margin-bottom:1.2rem">
+        <strong><i class="ti ti-layout-rows" style="color:var(--primary)"></i> Modo Paso a Paso (una pregunta a la vez):</strong>
+        <p style="font-size:12px;color:var(--text2);margin:4px 0 6px">
+          Podés indicarle a la IA que configure la encuesta para mostrar una pregunta a la vez con botón "Siguiente" y barra de progreso:
+        </p>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:12px;font-family:monospace">
+          paso_a_paso: si
+        </div>
       </div>
 
       <div style="margin-bottom:1.2rem">

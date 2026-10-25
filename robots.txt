@@ -1,0 +1,8 @@
+# robots.txt para OPPROS (https://oppros.web.app)
+User-agent: *
+Allow: /
+Disallow: /admin.js
+Disallow: /tests/
+
+# Sitemap de rastreo
+Sitemap: https://oppros.web.app/sitemap.xml

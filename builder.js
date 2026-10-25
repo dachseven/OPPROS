@@ -221,6 +221,8 @@ function renderBuilder() {
   if (requireLoginToggle) requireLoginToggle.className = 'toggle-switch' + (currentSurvey.requireLogin ? ' on' : '');
   const showProgressToggle = document.getElementById('show-progress-toggle');
   if (showProgressToggle) showProgressToggle.className = 'toggle-switch' + (currentSurvey.showProgress !== false ? ' on' : '');
+  const stepModeToggle = document.getElementById('step-mode-toggle');
+  if (stepModeToggle) stepModeToggle.className = 'toggle-switch' + (currentSurvey.stepMode ? ' on' : '');
   const isQuizToggle = document.getElementById('is-quiz-toggle');
   if (isQuizToggle) isQuizToggle.className = 'toggle-switch' + (currentSurvey.isQuiz ? ' on' : '');
   const quizSection = document.getElementById('quiz-results-section');
@@ -990,6 +992,13 @@ function toggleAllowEdit() {
   toggle.className = 'toggle-switch' + (currentSurvey.allowEdit ? ' on' : '');
 }
 
+function toggleStepMode() {
+  if (!currentSurvey) return;
+  currentSurvey.stepMode = !currentSurvey.stepMode;
+  const toggle = document.getElementById('step-mode-toggle');
+  if (toggle) toggle.className = 'toggle-switch' + (currentSurvey.stepMode ? ' on' : '');
+}
+
 // ============================================================
 // SLIDER / RATING / MATRIX / IMAGE / RANKING SETTINGS
 // ============================================================
@@ -1187,6 +1196,8 @@ async function saveSurvey() {
   if (closeEl) currentSurvey.closeDate = closeEl.value || '';
   const progToggle = document.getElementById('show-progress-toggle');
   if (progToggle) currentSurvey.showProgress = progToggle.classList.contains('on');
+  const stepToggle = document.getElementById('step-mode-toggle');
+  if (stepToggle) currentSurvey.stepMode = stepToggle.classList.contains('on');
   const allowToggle = document.getElementById('allow-edit-toggle');
   if (allowToggle) currentSurvey.allowEdit = allowToggle.classList.contains('on');
   const quizToggle = document.getElementById('is-quiz-toggle');
@@ -1299,6 +1310,7 @@ window.deleteQ          = deleteQ;
 // Panel de settings
 window.toggleRequired   = toggleRequired;
 window.toggleAllowEdit  = toggleAllowEdit;
+window.toggleStepMode   = toggleStepMode;
 window.applySliderSettings  = applySliderSettings;
 window.applyRatingSettings  = applyRatingSettings;
 // Condicional

@@ -1,0 +1,62 @@
+================================================================================
+CHECKLIST: OPTIMIZACIÓN Y REDISEÑO MOBILE (HOME & TUTORIALES)
+================================================================================
+
+Última actualización: 2026-10-24
+Objetivo: Perfeccionar la experiencia de usuario y el diseño responsive en
+pantallas móviles (smartphones y tablets) tanto para la Página de Inicio (Home)
+como para la Guía Completa de la App (Tutoriales).
+
+================================================================================
+FASE 1 — TUTORIAL.HTML (GUÍA Y TUTORIALES)
+================================================================================
+
+[X] 1.1 — Navbar móvil en tutorial.html:
+    - Ocultar textos extensos y botones no críticos en pantallas pequeñas con .nav-mobile-hide.
+    - Mantener isotipo/logo, botón Inicio, tema claro/oscuro y Crear Encuesta compactos.
+    - Ajustar paddings y evitar desborde horizontal (overflow-x: hidden).
+
+[X] 1.2 — Selector/Índice Rápido Móvil (Mobile TOC):
+    - Agregar componente adhesivo/desplegable para móviles con los 7 capítulos.
+    - Permitir al usuario saltar directamente a cualquier sección de la guía sin scrollear toda la página.
+
+[X] 1.3 — Hero del Tutorial en móvil:
+    - Reducir paddings exagerados (de 4rem a 2rem).
+    - Tipografía fluida (clamp) y botones de acción apilados al 100% de ancho con touch target óptimo.
+
+[X] 1.4 — Contenedores y Tarjetas (.guide-card, .sub-section, .grid-2, .grid-3):
+    - Reducir padding de tarjetas (.guide-card de 2.25rem a 1.15rem) para aprovechar la pantalla.
+    - Grids en columna única (1fr) en móviles para evitar tarjetas aplastadas.
+    - Bloques de código (.code-block) y tablas con scroll horizontal suave sin romper el viewport.
+    - Banner de widgets (.widgets-cta-box) responsive con botón full width.
+
+================================================================================
+FASE 2 — PÁGINA DE INICIO (HOME / INDEX.HTML & SOCIAL.CSS & STYLES.CSS)
+================================================================================
+
+[X] 2.1 — Hero de la Home (social.css):
+    - Botones de acción (guest y logueado) adaptados al ancho del móvil en columna ordenada.
+    - Chips de estadísticas (.hero-stats): cuadrícula de 2 columnas con bordes suaves y textos ordenados.
+    - Tipografía fluida y saltos de línea optimizados para móvil.
+
+[X] 2.2 — Carrusel de encuestas públicas (#public-feed-grid):
+    - Ocultar flechas laterales flotantes en mobile (< 640px) para no tapar las tarjetas.
+    - Mantener controles claros en el header y los puntos indicadores.
+    - Tarjeta slide al 100% de ancho con touch suave.
+
+[X] 2.3 — Banner móvil del tutorial (.mobile-tutorial-banner):
+    - Rediseño con gradiente suave, esquinas redondeadas modernas y jerarquía clara.
+
+[X] 2.4 — Sección de Características (.features-grid):
+    - Cuadrícula fluida que pasa a 1 columna en móvil con padding proporcional.
+
+[X] 2.5 — Buscador y FAQ (.search-bar, .faq-section):
+    - Input de búsqueda con font-size 16px (evita auto-zoom en Safari iOS).
+    - Touch targets táctiles generosos en acordeón de preguntas frecuentes.
+
+================================================================================
+FASE 3 — COMPROBACIONES Y PRUEBAS
+================================================================================
+
+[X] 3.1 — Ejecutar tests de sintaxis y suite de pruebas para asegurar 0 regresiones.
+[X] 3.2 — Marcar checklist como completado.
