@@ -89,10 +89,11 @@ export function parseSurveyText(raw) {
     requireLogin:  false,
     responseLimit: 0,
     closeDate:     '',
-    isQuiz:        false,
-    quizResults:   [],
-    questions:     [],
-    createdAt:     Date.now(),
+    isQuiz:              false,
+    allowReviewAnswers:  false,
+    quizResults:         [],
+    questions:           [],
+    createdAt:           Date.now(),
   };
 
   let i          = 0;
@@ -103,7 +104,43 @@ export function parseSurveyText(raw) {
   const push = () => {
     if (currentQ) {
       if (!currentQ.text) errors.push(`Pregunta sin texto cerca de línea ${i}`);
-      if (currentQ.hasCorrectAnswer) {
+
+      // Adaptabilidad universal de quiz: si se especificó tipo quiz pero tiene estructura de otro tipo
+      if (currentQ.type === 'quiz') {
+        if (currentQ.matrixRows && currentQ.matrixRows.length) {
+          currentQ.type = 'matrix';
+        } else if (currentQ.rankingItems && currentQ.rankingItems.length) {
+          currentQ.type = 'ranking';
+        } else if (currentQ.sliderMin !== undefined || currentQ.sliderMax !== undefined) {
+          currentQ.type = 'slider';
+        } else if (currentQ.stars !== undefined) {
+          currentQ.type = 'rating';
+        } else if (currentQ.imageOpts && currentQ.imageOpts.length) {
+          currentQ.type = 'image_choice';
+        } else if ((!currentQ.quizOpts || !currentQ.quizOpts.length) && currentQ.options && currentQ.options.length) {
+          // Si el autor o la IA puso opciones estándar con o sin respuesta correcta:
+          const pts = (currentQ.points != null && currentQ.points > 0) ? currentQ.points : 1;
+          const correctList = Array.isArray(currentQ.correctAnswers) ? currentQ.correctAnswers.map(x => String(x).trim().toLowerCase()) : [];
+          currentQ.quizOpts = currentQ.options.map((opt, idx) => {
+            const isCor = correctList.includes(String(opt).trim().toLowerCase()) || (correctList.length === 0 && idx === 0);
+            return {
+              label: opt,
+              isCorrect: isCor,
+              points: isCor ? pts : 0
+            };
+          });
+          if (correctList.length > 1) {
+            currentQ.quizMulti = true;
+          }
+        }
+      }
+
+      if (currentQ.correctAnswers && currentQ.correctAnswers.length > 0) {
+        currentQ.hasCorrectAnswer = true;
+      }
+
+      if (currentQ.hasCorrectAnswer || currentQ.type === 'quiz' || (currentQ.points != null && currentQ.points > 0)) {
+        survey.isQuiz = true;
         if (currentQ.points == null) {
           currentQ.points = 1;
         }
@@ -387,7 +424,11 @@ export function parseSurveyText(raw) {
           break;
         }
         case 'quiz':
-        case 'isquiz':        survey.isQuiz        = parseBool(v); break;
+        case 'isquiz':        survey.isQuiz             = parseBool(v); break;
+        case 'ver_respuestas':
+        case 'review_answers':
+        case 'allow_review':
+        case 'allowreview':   survey.allowReviewAnswers = parseBool(v); break;
         case 'rango':
         case 'resultado':
         case 'nivel':
@@ -835,6 +876,7 @@ export function serializeSurvey(survey) {
   }
   if (survey.closeDate)     lines.push(`cierre: ${survey.closeDate}`);
   if (survey.isQuiz)        lines.push(`quiz: si`);
+  if (survey.allowReviewAnswers) lines.push(`ver_respuestas: si`);
   if (survey.restrictedEmails?.length) lines.push(`emails_restringidos: ${survey.restrictedEmails.join(' | ')}`);
   if (survey.category)      lines.push(`categoria: ${survey.category}`);
   if (survey.color)         lines.push(`color: ${survey.color}`);

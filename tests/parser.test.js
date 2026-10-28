@@ -225,7 +225,41 @@ tipo: texto
   assert.strictEqual(reParsedStep.survey.stepMode, true, 'El roundtrip de serialización debe conservar stepMode');
   console.log('  ✓ Modo paso a paso (stepMode) parseado y serializado correctamente');
 
-  return { passed: 12, failed: 0 };
+  // Pruebas de Quiz con cualquier tipo y adaptabilidad universal
+  const quizUniversalESDL = `
+[ENCUESTA]
+titulo: Examen Universal
+ver_respuestas: si
+[PREGUNTAS]
+Q: Pregunta tipo quiz con opciones estándar
+tipo: quiz
+opciones: Madrid | París | Berlín
+correcta: París
+puntos: 10
+
+Q: Pregunta tipo quiz que era matriz
+tipo: quiz
+filas: A | B
+columnas: 1 | 2
+correcta: A=1 | B=2
+puntos: 5
+`;
+  const quizUniversalParsed = parseSurveyText(quizUniversalESDL);
+  assert.strictEqual(quizUniversalParsed.survey.isQuiz, true, 'isQuiz debe inferirse automáticamente');
+  assert.strictEqual(quizUniversalParsed.survey.allowReviewAnswers, true, 'ver_respuestas debe parsearse correctamente');
+  
+  const qQuizConverted = quizUniversalParsed.survey.questions[0];
+  assert.ok(qQuizConverted.quizOpts && qQuizConverted.quizOpts.length === 3, 'quizOpts debe haberse autogenerado');
+  assert.strictEqual(qQuizConverted.quizOpts[1].isCorrect, true);
+  assert.strictEqual(qQuizConverted.quizOpts[1].points, 10);
+  assert.strictEqual(qQuizConverted.quizOpts[0].points, 0);
+
+  const qMatrixConverted = quizUniversalParsed.survey.questions[1];
+  assert.strictEqual(qMatrixConverted.type, 'matrix', 'tipo: quiz con filas debe adaptarse a matrix');
+  assert.strictEqual(qMatrixConverted.points, 5);
+  console.log('  ✓ Quiz universal: cualquier tipo de pregunta soportado y autoadaptado con éxito');
+
+  return { passed: 13, failed: 0 };
 }
 
 if (process.argv[1]?.endsWith('parser.test.js')) {

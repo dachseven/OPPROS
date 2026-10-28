@@ -1014,6 +1014,113 @@ window.addEventListener('online', () => {
 });
 
 // ============================================================
+// ============================================================
+// REVIEW ANSWERS (post-examen, solo lectura)
+// ============================================================
+function showAnswerReview(s, cleanAnswers, visibleIds, quizScore, totalPossible) {
+  const wrapper = document.getElementById('take-wrapper');
+  if (!wrapper) return;
+
+  const norm = (v) => String(v ?? '').trim().toLowerCase();
+
+  const questionRows = (s.questions || [])
+    .filter(q => visibleIds.has(q.id) && (q.hasCorrectAnswer || q.type === 'quiz'))
+    .map((q, idx) => {
+      const ans = cleanAnswers[q.id];
+      const correctSet = getCorrectAnswersSet(q);
+      const correct = isAnswerCorrect(q, ans, correctSet);
+
+      // Format user answer for display
+      let userAnsHtml = '';
+      if (ans === undefined || ans === null || ans === '') {
+        userAnsHtml = `<em style="color:var(--text3)">Sin responder</em>`;
+      } else if (q.type === 'quiz' && typeof ans === 'object') {
+        const opts = q.quizOpts || [];
+        if (ans.selectedIdx !== undefined) {
+          userAnsHtml = escapeHtml(opts[ans.selectedIdx]?.label ?? `Opción ${ans.selectedIdx + 1}`);
+        } else if (Array.isArray(ans.selectedIdxs)) {
+          userAnsHtml = ans.selectedIdxs.map(i => escapeHtml(opts[i]?.label ?? `Opción ${i + 1}`)).join(', ') || '<em>Ninguna</em>';
+        }
+      } else if (q.type === 'matrix' && typeof ans === 'object') {
+        userAnsHtml = Object.entries(ans).map(([r, c]) => `${escapeHtml(r)} → ${escapeHtml(c)}`).join('<br>');
+      } else if (q.type === 'ranking' && Array.isArray(ans)) {
+        userAnsHtml = ans.map((item, i) => `${i + 1}. ${escapeHtml(item)}`).join(', ');
+      } else if (Array.isArray(ans)) {
+        userAnsHtml = ans.map(a => escapeHtml(String(a))).join(', ');
+      } else {
+        userAnsHtml = escapeHtml(String(ans));
+      }
+
+      // Format correct answer for display
+      let correctAnsHtml = '';
+      if (q.type === 'quiz') {
+        const opts = q.quizOpts || [];
+        const correctOpts = opts.filter(o => o.isCorrect || (o.points && o.points > 0));
+        correctAnsHtml = correctOpts.map(o => escapeHtml(o.label || '')).join(', ') || '—';
+      } else if (q.type === 'matrix' && typeof q.correctAnswers === 'object' && !Array.isArray(q.correctAnswers)) {
+        correctAnsHtml = Object.entries(q.correctAnswers).map(([r, c]) => `${escapeHtml(r)} → ${escapeHtml(c)}`).join('<br>');
+      } else if (q.type === 'ranking' && Array.isArray(q.correctAnswers)) {
+        correctAnsHtml = q.correctAnswers.map((item, i) => `${i + 1}. ${escapeHtml(item)}`).join(', ');
+      } else if (Array.isArray(q.correctAnswers)) {
+        correctAnsHtml = q.correctAnswers.map(a => escapeHtml(String(a))).join(', ');
+      } else if (q.correctAnswers) {
+        correctAnsHtml = escapeHtml(String(q.correctAnswers));
+      }
+
+      const pts = q.type === 'quiz'
+        ? (correct ? Math.max(...(q.quizOpts || []).map(o => o.points || 0)) : 0)
+        : (q.points && q.points > 0 ? q.points : 1);
+
+      const statusIcon = correct
+        ? `<span style="color:var(--success,#127336);font-weight:700"><i class="ti ti-circle-check"></i> Correcto</span>`
+        : `<span style="color:var(--danger,#A90E33);font-weight:700"><i class="ti ti-circle-x"></i> Incorrecto</span>`;
+
+      return `
+        <div style="
+          border:1px solid ${correct ? 'var(--success,#127336)' : 'var(--danger,#A90E33)'};
+          background:${correct ? 'rgba(18,115,54,0.06)' : 'rgba(169,14,51,0.06)'};
+          border-radius:var(--radius-lg,12px);
+          padding:1rem 1.25rem;
+          margin-bottom:0.75rem;
+        ">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
+            <div style="font-weight:600;font-size:14px;color:var(--text);line-height:1.4">
+              <span style="color:var(--text3);font-size:12px;font-weight:400">P${idx + 1}. </span>${escapeHtml(q.text || '')}
+            </div>
+            <div style="flex-shrink:0;font-size:12px">${statusIcon}</div>
+          </div>
+          <div style="font-size:13px;color:var(--text2);display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+            <div>
+              <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Tu respuesta</div>
+              <div style="color:var(--text)">${userAnsHtml}</div>
+            </div>
+            ${!correct && correctAnsHtml ? `<div>
+              <div style="font-size:11px;font-weight:600;color:var(--success,#127336);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Respuesta correcta</div>
+              <div style="color:var(--text)">${correctAnsHtml}</div>
+            </div>` : '<div></div>'}
+          </div>
+          <div style="text-align:right;font-size:12px;color:var(--text3);margin-top:6px">
+            ${correct ? `+${pts} pt${pts !== 1 ? 's' : ''}` : `0 / ${pts} pt${pts !== 1 ? 's' : ''}`}
+          </div>
+        </div>`;
+    });
+
+  wrapper.innerHTML = `
+    <div class="thank-you" style="max-width:640px;text-align:left">
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <i class="ti ti-clipboard-check" style="color:var(--primary);font-size:3rem"></i>
+        <h2 style="margin:0.5rem 0">Revisión de respuestas</h2>
+        <div style="font-size:1.5rem;font-weight:700;color:var(--primary)">${quizScore} <span style="font-size:1rem;color:var(--text3);font-weight:400">/ ${totalPossible} pts</span></div>
+      </div>
+      ${questionRows.length ? questionRows.join('') : '<p style="color:var(--text3);text-align:center">No hay preguntas con respuestas correctas configuradas.</p>'}
+      <div style="text-align:center;margin-top:1.5rem">
+        <button class="submit-btn" onclick="appBack('#home')" style="max-width:300px">${t('survey.backHome')}</button>
+      </div>
+    </div>`;
+}
+window._showAnswerReview = showAnswerReview;
+
+// ============================================================
 // SUBMIT
 // ============================================================
 window.submitSurvey = async function(isAutoSubmit = false) {
@@ -1107,6 +1214,13 @@ window.submitSurvey = async function(isAutoSubmit = false) {
     }
   });
 
+  // Store review data for post-submission answer review
+  if (s.allowReviewAnswers) {
+    window._reviewSurvey = s;
+    window._reviewAnswers = JSON.parse(JSON.stringify(cleanAnswers));
+    window._reviewVisibleIds = visibleIds;
+  }
+
   try {
     const originInfo = detectResponseOrigin();
     const responseData = {
@@ -1172,6 +1286,18 @@ window.submitSurvey = async function(isAutoSubmit = false) {
     `;
 
     // Show quiz result screen (aprobación, escalas de evaluación, tests de fans)
+    const totalPossible = hasQuizEvaluation ? (s.questions || []).filter(q => visibleIds.has(q.id)).reduce((sum, q) => {
+      if (q.type === 'quiz') {
+        if (!q.quizOpts || !q.quizOpts.length) return sum;
+        const maxPts = Math.max(...q.quizOpts.map(o => o.points || 0));
+        return sum + (isFinite(maxPts) ? maxPts : 0);
+      }
+      if (q.hasCorrectAnswer) {
+        return sum + (q.points && q.points > 0 ? q.points : 1);
+      }
+      return sum;
+    }, 0) : 0;
+
     if (hasQuizEvaluation && !isEdit && s.quizResults && s.quizResults.length > 0) {
       let matchedResult = s.quizResults
         .find(r => quizScore >= (r.minScore ?? 0) && quizScore <= (r.maxScore ?? Infinity));
@@ -1194,17 +1320,6 @@ window.submitSurvey = async function(isAutoSubmit = false) {
             <div style="margin-top:0.5rem;font-size:12px;color:var(--text3)">${matchedResult.minScore ?? 0}–${(matchedResult.maxScore ?? Infinity) >= 99999 ? '∞' : (matchedResult.maxScore ?? '?')} pts</div>
            </div>`
         : '';
-      const totalPossible = (s.questions || []).filter(q => visibleIds.has(q.id)).reduce((sum, q) => {
-        if (q.type === 'quiz') {
-          if (!q.quizOpts || !q.quizOpts.length) return sum;
-          const maxPts = Math.max(...q.quizOpts.map(o => o.points || 0));
-          return sum + (isFinite(maxPts) ? maxPts : 0);
-        }
-        if (q.hasCorrectAnswer) {
-          return sum + (q.points && q.points > 0 ? q.points : 1);
-        }
-        return sum;
-      }, 0);
       wrapper.innerHTML = `<div class="thank-you" style="max-width:560px">
         <i class="ti ti-trophy" style="color:#F59E0B;font-size:3rem"></i>
         <h2>${t('survey.testCompleted')}</h2>
@@ -1212,7 +1327,8 @@ window.submitSurvey = async function(isAutoSubmit = false) {
         ${resultHtml}
         ${feedbackBoxHtml}
         <p style="color:var(--text3);font-size:13px;margin-top:1rem">${s.thanks || t('survey.thankYou')}</p>
-        <button class="submit-btn" onclick="appBack('#home')" style="margin-top:1.5rem;max-width:300px">${t('survey.backHome')}</button>
+        ${s.allowReviewAnswers ? `<button class="btn-secondary" onclick="window._showAnswerReview(window._reviewSurvey, window._reviewAnswers, window._reviewVisibleIds, ${quizScore}, ${totalPossible})" style="margin-top:1rem;max-width:300px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px"><i class="ti ti-eye-check"></i> Ver mis respuestas</button>` : ''}
+        <button class="submit-btn" onclick="appBack('#home')" style="margin-top:0.75rem;max-width:300px">${t('survey.backHome')}</button>
       </div>`;
       return;
     }
@@ -1222,7 +1338,8 @@ window.submitSurvey = async function(isAutoSubmit = false) {
       <h2>${isEdit ? '¡Respuesta actualizada!' : (s.thanks || t('survey.thankYou'))}</h2>
       <p>${isEdit ? 'Los cambios han sido guardados correctamente.' : 'Tus respuestas han sido guardadas correctamente.'}</p>
       ${!isEdit ? feedbackBoxHtml : ''}
-      <button class="submit-btn" onclick="appBack('#home')" style="margin-top:1.5rem;max-width:300px">${isEdit ? t('survey.backPanel') : t('survey.backHome')}</button>
+      ${!isEdit && s.allowReviewAnswers && hasQuizEvaluation ? `<button class="btn-secondary" onclick="window._showAnswerReview(window._reviewSurvey, window._reviewAnswers, window._reviewVisibleIds, ${quizScore}, ${totalPossible})" style="margin-top:1rem;max-width:300px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px"><i class="ti ti-eye-check"></i> Ver mis respuestas</button>` : ''}
+      <button class="submit-btn" onclick="appBack('#home')" style="margin-top:0.75rem;max-width:300px">${isEdit ? t('survey.backPanel') : t('survey.backHome')}</button>
     </div>`;
   } catch(e) {
     if(btn) { btn.disabled=false; btn.textContent='Enviar respuestas'; }

@@ -63,6 +63,7 @@ export async function newSurvey() {
     closeDate: '',
     createdAt: Date.now(),
     isQuiz: false,
+    allowReviewAnswers: false,
     quizResults: [],
     ownerId: user ? user.uid : null,
     ownerName: user ? (user.displayName || user.email) : null
@@ -103,6 +104,7 @@ export function resetBuilderSurvey() {
     closeDate: '',
     createdAt: Date.now(),
     isQuiz: false,
+    allowReviewAnswers: false,
     quizResults: [],
     ownerId: user ? user.uid : null,
     ownerName: user ? (user.displayName || user.email) : null
@@ -225,6 +227,8 @@ function renderBuilder() {
   if (stepModeToggle) stepModeToggle.className = 'toggle-switch' + (currentSurvey.stepMode ? ' on' : '');
   const isQuizToggle = document.getElementById('is-quiz-toggle');
   if (isQuizToggle) isQuizToggle.className = 'toggle-switch' + (currentSurvey.isQuiz ? ' on' : '');
+  const allowReviewToggle = document.getElementById('allow-review-toggle');
+  if (allowReviewToggle) allowReviewToggle.className = 'toggle-switch' + (currentSurvey.allowReviewAnswers ? ' on' : '');
   const quizSection = document.getElementById('quiz-results-section');
   if (quizSection) quizSection.style.display = currentSurvey.isQuiz ? 'block' : 'none';
   renderQuizResultsEditor();
@@ -651,14 +655,13 @@ function renderCorrectAnswerPanel(q) {
       `;
     }
 
-    if (currentSurvey.isQuiz) {
-      inputHtml += `
-        <div class="form-group" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)">
-          <label class="form-label">Puntaje por responder correctamente:</label>
-          <input type="number" class="take-input" min="0" value="${q.points ?? 1}" oninput="setQuestionPoints(Number(this.value))">
-        </div>
-      `;
-    }
+    inputHtml += `
+      <div class="form-group" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)">
+        <label class="form-label">Puntaje por responder correctamente:</label>
+        <input type="number" class="take-input" min="0" value="${q.points ?? 1}" oninput="setQuestionPoints(Number(this.value))">
+        <span class="text-muted" style="font-size:11px;margin-top:3px;display:block">Puntos que suma esta pregunta en el examen/quiz.</span>
+      </div>
+    `;
   }
 
   panel.innerHTML = `
@@ -999,6 +1002,14 @@ function toggleStepMode() {
   if (toggle) toggle.className = 'toggle-switch' + (currentSurvey.stepMode ? ' on' : '');
 }
 
+function toggleAllowReview() {
+  if (!currentSurvey) return;
+  currentSurvey.allowReviewAnswers = !currentSurvey.allowReviewAnswers;
+  const toggle = document.getElementById('allow-review-toggle');
+  if (toggle) toggle.className = 'toggle-switch' + (currentSurvey.allowReviewAnswers ? ' on' : '');
+}
+window.toggleAllowReview = toggleAllowReview;
+
 // ============================================================
 // SLIDER / RATING / MATRIX / IMAGE / RANKING SETTINGS
 // ============================================================
@@ -1202,6 +1213,8 @@ async function saveSurvey() {
   if (allowToggle) currentSurvey.allowEdit = allowToggle.classList.contains('on');
   const quizToggle = document.getElementById('is-quiz-toggle');
   if (quizToggle) currentSurvey.isQuiz = quizToggle.classList.contains('on');
+  const allowReviewToggle = document.getElementById('allow-review-toggle');
+  if (allowReviewToggle) currentSurvey.allowReviewAnswers = allowReviewToggle.classList.contains('on');
   const visEl = document.getElementById('survey-visibility');
   if (visEl) currentSurvey.visibility = visEl.value || 'public';
   const reqToggle = document.getElementById('require-login-toggle');

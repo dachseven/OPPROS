@@ -1,0 +1,38 @@
+CHECKLIST: Review Answers + ESDL Improvements
+===============================================
+Creado: 2026-10-27 | Completado: 2026-10-27 | Quiz Universal: 2026-10-28
+
+FEATURE 1: "Ver respuestas" post-examen (allowReviewAnswers)
+=============================================================
+[x] 1. parser.js - Agregar campo `allowReviewAnswers: false` al objeto survey inicial
+[x] 2. parser.js - Parsear 'ver_respuestas' / 'review_answers' / 'allow_review' / 'allowreview'
+[x] 3. parser.js - serializeSurvey: emitir `ver_respuestas: si` si está activo
+[x] 4. builder.js - Agregar `allowReviewAnswers: false` al defaultSurvey (en newSurvey y resetBuilderSurvey)
+[x] 5. builder.js - renderBuilder(): leer el toggle `allow-review-toggle` y aplicar clase
+[x] 6. builder.js - Agregar función `toggleAllowReview()` expuesta en window
+[x] 7. builder.js - saveSurvey() persiste `allowReviewAnswers`
+[x] 8. index.html - Toggle UI en panel derecho del builder con descripción
+[x] 9. survey.js - En submitSurvey(), hoisted `totalPossible` fuera de ramas condicionales
+[x] 10. survey.js - Guardar datos de revisión en window._reviewSurvey/Answers/VisibleIds
+[x] 11. survey.js - Botón "Ver mis respuestas" en pantallas de resultado (quiz + normal)
+[x] 12. survey.js - Función `showAnswerReview()` renderiza todas las preguntas en modo solo lectura con:
+        - Verde/rojo por acierto/error
+        - Respuesta del usuario vs respuesta correcta
+        - Puntos obtenidos vs posibles por pregunta
+        - Puntaje total al inicio
+[x] 13. styles.css - Clase `.btn-secondary` (botón de contorno ámbar)
+
+FEATURE 2: Quiz Universal con Cualquier Tipo de Pregunta
+=========================================================
+[x] 14. parser.js - Si una pregunta viene con tipo `quiz` pero define opciones estándar, autogenerar `quizOpts` con puntos y acierto.
+[x] 15. parser.js - Si una pregunta viene con tipo `quiz` pero contiene `filas:` (matriz), `elementos:` (ranking), `sliderMin` (slider), `stars` (rating) o `imagenes:` (imagen), autoadaptar el tipo manteniendo puntos y respuesta correcta.
+[x] 16. parser.js - Activar automáticamente `survey.isQuiz = true` si hay preguntas con respuestas correctas o puntaje.
+[x] 17. builder.js - Campo "Puntaje por responder correctamente" visible para CUALQUIER tipo de pregunta cuando tiene respuesta correcta habilitada.
+[x] 18. DOCUMENTACION_SISTEMA_ENCUESTAS.txt:
+        - Eliminada toda mención restrictiva de que quiz es "solo esa" o "solo para puntos variables".
+        - Explicado en detalle que un Quiz es un MODO GLOBAL activable con `quiz: si`.
+        - CUALQUIER tipo de pregunta (las 17) puede ser parte del Quiz, otorgar puntos y evaluarse.
+        - Guía paso a paso para IAs para generar exámenes con variedad (si_no, multiple, ranking, matriz, numero, texto, etc.).
+[x] 19. Tests: 55/55 pruebas pasando con éxito en 0.72s.
+
+ESTADO: COMPLETADO Y VERIFICADO ✅

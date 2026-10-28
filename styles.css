@@ -695,6 +695,24 @@ nav {
   transition: background 0.15s;
 }
 .submit-btn:hover { background: var(--primary-dark); }
+.btn-secondary {
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-secondary:hover { background: var(--primary-light); }
 .thank-you {
   text-align: center;
   padding: 4rem 2rem;

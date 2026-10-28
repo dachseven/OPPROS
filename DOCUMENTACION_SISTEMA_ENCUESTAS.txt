@@ -5,6 +5,15 @@ DOCUMENTACIÓN TÉCNICA Y GUÍA DE MANTENIMIENTO DEL SISTEMA DE ENCUESTAS (OPPRO
 Este documento detalla la arquitectura completa del módulo de encuestas de la aplicación OPPROS.
 Fue diseñado especialmente para servir como guía de referencia estricta tanto para desarrolladores humanos como para agentes de Inteligencia Artificial (IA) que necesiten modificar, corregir, expandir o realizar mantenimiento al sistema sin alterar el funcionamiento existente ni romper la interfaz o lógica del negocio.
 
+IMPORTANTE PARA IAs Y CREADORES DE EXÁMENES (PRINCIPIO FUNDAMENTAL):
+UN QUIZ / EXAMEN NO ES UN TIPO DE PREGUNTA AISLADO. ES UN MODO GLOBAL DE EVALUACIÓN DONDE CUALQUIER TIPO DE PREGUNTA PUEDE SER PARTE DEL QUIZ.
+Cuando un usuario pida crear un examen, quiz o test:
+- NUNCA te limites a un solo tipo de pregunta ni asumas que "quiz" es un tipo rígido.
+- En OPPROS, un Quiz/Examen se activa con `quiz: si` en el encabezado [ENCUESTA].
+- ¡CUALQUIERA de los tipos de preguntas disponibles (una opcion, multiple, si_no, texto, numero, desplegable, matriz, ranking, deslizable, calificacion, imagen, quiz) puede tener `correcta:` y `puntos:`!
+- En un examen variado, combiná al menos 4 o 5 tipos de preguntas distintos según el tema.
+- Ver la sección "GUÍA PARA IAs: CREAR EXAMENES VARIADOS" al final de este documento.
+
 --------------------------------------------------------------------------------
 1. MAPA DE ARCHIVOS Y RESPONSABILIDADES
 --------------------------------------------------------------------------------
@@ -39,48 +48,107 @@ Los 17 tipos de preguntas actualmente soportados son:
 
 1. `text`: Texto corto de una línea.
    - Respuesta guardada: `string`
+   - ESDL: tipo: texto
+   - Útil para: nombre, ciudad, palabra clave, concepto corto.
+
 2. `textarea`: Texto largo multilínea.
    - Respuesta guardada: `string`
+   - ESDL: tipo: texto largo
+   - Útil para: justificaciones, explicaciones, respuestas de desarrollo, ensayos cortos.
+
 3. `email`: Dirección de correo electrónico.
    - Respuesta guardada: `string`
+   - ESDL: tipo: email
+   - Útil para: formularios de registro, contacto.
+
 4. `number`: Número entero o decimal.
    - Respuesta guardada: `number` | `string`
+   - ESDL: tipo: numero
+   - Útil para: cálculos, respuestas numéricas exactas, resultados matemáticos.
+
 5. `date`: Selección de fecha (AAAA-MM-DD).
    - Respuesta guardada: `string`
+   - ESDL: tipo: fecha
+   - Útil para: nacimiento, eventos, plazos.
+
 6. `time`: Selección de hora (HH:MM).
    - Respuesta guardada: `string`
+   - ESDL: tipo: hora
+   - Útil para: horarios, eventos.
+
 7. `yes_no`: Botones binarios "Sí" / "No".
    - Respuesta guardada: `"Sí"` | `"No"`
+   - ESDL: tipo: si_no
+   - Útil para: verdadero/falso, afirmaciones, preguntas binarias de comprensión.
+   - Con respuesta correcta: `correcta: Sí` o `correcta: No`
+
 8. `single`: Selección única (Radio buttons).
    - Propiedades: `q.options` (Array de strings)
    - Respuesta guardada: `string` (Texto de la opción elegida)
+   - ESDL: tipo: una opcion
+   - Útil para: selección de una entre varias, opción múltiple con una sola respuesta.
+   - Con respuesta correcta: `correcta: Nombre de la opción correcta`
+
 9. `multi`: Selección múltiple (Checkboxes).
    - Propiedades: `q.options` (Array de strings)
    - Respuesta guardada: `Array<string>` (Lista de opciones seleccionadas)
+   - ESDL: tipo: multiple
+   - Útil para: seleccionar varias opciones válidas, identificar un conjunto de respuestas.
+   - Con respuesta correcta: `correcta: Opción A | Opción C` (todas deben marcarse)
+
 10. `dropdown`: Menú desplegable (`<select>`).
     - Propiedades: `q.options` (Array de strings)
     - Respuesta guardada: `string`
+    - ESDL: tipo: desplegable
+    - Útil para: listas largas de opciones, selección de categoría o país.
+    - Con respuesta correcta: `correcta: Opción correcta`
+
 11. `slider`: Barra deslizante numérica.
     - Propiedades: `q.sliderMin` (num), `q.sliderMax` (num), `q.sliderStep` (num), `q.labelLeft` (str), `q.labelRight` (str)
     - Respuesta guardada: `number`
+    - ESDL: tipo: deslizable
+    - Útil para: escalas de satisfacción, estimaciones numéricas con rango, velocidad, temperatura.
+    - Con respuesta correcta: `correcta: 75` (valor exacto)
+
 12. `rating`: Calificación por estrellas.
     - Propiedades: `q.stars` (num, por defecto 5)
     - Respuesta guardada: `number` (Estrellas otorgadas: 1 a N)
+    - ESDL: tipo: calificacion
+    - Útil para: calidad, satisfacción, dificultad.
+    - Con respuesta correcta: `correcta: 5` (cantidad de estrellas esperada)
+
 13. `nps`: Net Promoter Score (Escala 0 a 10).
     - Respuesta guardada: `number` (0 a 10)
-14. `quiz`: Pregunta tipo Cuestionario/Trivia con puntuación o aciertos.
+    - ESDL: tipo: nps
+    - Útil para: probabilidad de recomendación, nivel de conocimiento en escala 0-10.
+
+14. `quiz`: Pregunta de opciones con puntuación asignada (tipo trivia o ponderación por opción).
     - Propiedades: `q.quizOpts` (Array de `{ label: string, isCorrect: bool, points: number }`), `q.quizMulti` (bool)
     - Respuesta guardada Selección Única: `{ selectedIdx: number, points: number }`
     - Respuesta guardada Selección Múltiple: `{ selectedIdxs: Array<number>, points: number }`
+    - ESDL: tipo: quiz
+    - En ESDL admite tanto la sintaxis ponderada `quiz_opciones: A=10 | B=5` como la sintaxis estándar `opciones: A | B | C` con `correcta: B` y `puntos: 10`.
+    - RECORDATORIO CRÍTICO: En OPPROS un Quiz/Examen NO es solo este tipo. CUALQUIER tipo de pregunta (las 17) puede ser parte de un Quiz agregando `correcta:` y `puntos:`.
+
 15. `matrix`: Matriz de opciones por fila/columna.
     - Propiedades: `q.matrixRows` (Array<string>), `q.matrixCols` (Array<string>)
-    - Respuesta guardada: `{ row: string, col: string }`
+    - Respuesta guardada: `{ fila: columna_elegida }`
+    - ESDL: tipo: matriz
+    - Útil para: relacionar conceptos, emparejar categorías, tablas de valoración.
+    - Con respuesta correcta: `correcta: Fila1=ColA | Fila2=ColB`
+
 16. `ranking`: Lista arrastrable para ordenar ítems.
     - Propiedades: `q.rankingItems` (Array<string>)
     - Respuesta guardada: `Array<string>` (Orden resultante)
+    - ESDL: tipo: ranking
+    - Útil para: priorización, orden cronológico, secuencia de pasos.
+    - Con respuesta correcta: `correcta: Paso A | Paso B | Paso C` (orden exacto esperado)
+
 17. `image_choice`: Selección de imágenes con etiqueta.
     - Propiedades: `q.imageOpts` (Array de `{ label: string, imageUrl: string }`), `q.imageMulti` (bool)
     - Respuesta guardada: `string` o `Array<string>`
+    - ESDL: tipo: imagen
+    - Útil para: identificación visual, reconocimiento de imágenes.
 
 --------------------------------------------------------------------------------
 SISTEMA UNIVERSAL DE RESPUESTAS CORRECTAS (`hasCorrectAnswer` / `correctAnswers`)
@@ -89,23 +157,23 @@ SISTEMA UNIVERSAL DE RESPUESTAS CORRECTAS (`hasCorrectAnswer` / `correctAnswers`
 Cualquier tipo de pregunta (los 17 tipos) puede tener habilitada una respuesta correcta:
 - `q.hasCorrectAnswer`: Booleano que indica si la pregunta tiene respuesta correcta.
 - `q.correctAnswers`: Array u objeto con la respuesta correcta esperada:
-   * Selección (`single`, `dropdown`, `yes_no`, `image_choice`): Permite marcar UNA O VARIAS opciones válidas (no se restringe a elección individual obligatoria; si el usuario elige cualquiera de las opciones correctas marcadas, cuenta como acierto).
-   * Selección múltiple (`multi`, `image_choice` multi): Array de opciones correctas requeridas.
-   * Texto (`text`, `textarea`, `email`): Una o varias respuestas aceptadas separadas por `|` o comas (case-insensitive).
+   * Selección (`single`, `dropdown`, `yes_no`, `image_choice`): Una o varias opciones válidas separadas por `|`.
+   * Selección múltiple (`multi`): Array de opciones correctas requeridas (separadas por `|`).
+   * Texto (`text`, `textarea`, `email`): Una o varias respuestas aceptadas separadas por `|` (case-insensitive, sinónimos).
    * Numéricas (`number`, `slider`): Valor numérico exacto evaluado por igualdad float.
    * Fechas y horas (`date`, `time`): Cadena exacta en formato estándar.
-   * Escalas (`rating`, `nps`): Estrellas o puntajes aceptados como correctos.
-   * Matriz (`matrix`): Objeto `{ [fila]: columna_correcta }` verificado fila por fila.
+   * Escalas (`rating`, `nps`): Valor numérico esperado.
+   * Matriz (`matrix`): `correcta: Fila1=ColA | Fila2=ColB` — el parser convierte a mapa automáticamente.
    * Ranking (`ranking`): Array con el orden exacto esperado de ítems.
-- Puntuación en Cuestionarios (`isQuiz`): Toda pregunta con `hasCorrectAnswer` puede otorgar puntos (`q.points || 1`) que se suman automáticamente al puntaje total del test (`quizScore` / `totalPossible`).
-- Métricas y Reportes (`analysis.js` & `data.js`): Muestra la tarjeta de aciertos (`Aciertos en opción correcta: X / Y (Z%)`) y destaca visualmente las opciones/respuestas correctas en tablas y resúmenes.
+- Puntuación: Toda pregunta con `hasCorrectAnswer` puede otorgar puntos (`q.points || 1`) que se acumulan en `quizScore`.
+- Métricas (`analysis.js`): Muestra la tarjeta de aciertos y destaca visualmente las respuestas correctas.
 
 --------------------------------------------------------------------------------
 3. CICLO DE VIDA DE RESPUESTA Y REGLA DE ORO DE RENDERIZADO (`survey.js`)
 --------------------------------------------------------------------------------
 
 ¡REGLA DE ORO!:
-Al ejecutar `renderTakeSurvey()`, **TODAS las preguntas deben renderizarse en el HTML del DOM inicialmente** (`${s.questions.map((q, i) => renderTakeQuestion(q, i)).join('')}`).
+Al ejecutar `renderTakeSurvey()`, **TODAS las preguntas deben renderizarse en el HTML del DOM inicialmente**.
 NUNCA se debe filtrar `s.questions` antes de generar el HTML del contenedor (`#take-questions`).
 
 ¿Por qué es esto crítico?
@@ -119,12 +187,13 @@ Funcionamiento correcto de Visibilidad Dinámica:
    - Aplica `card.style.display = ''` a las preguntas visibles.
    - Re-calcula y actualiza la numeración correlativa visible (`Pregunta <span class="q-number">1</span>`, `2`, etc.).
    - Actualiza la barra de progreso llamando a `updateProgress()`.
-4. Cada vez que el usuario interactúa con cualquier opción/campo, el manejador correspondiente (`setAnswer`, `setYesNo`, `setSingle`, `toggleMulti`, etc.) actualiza `takeAnswers[id]` e invoca a `refreshVisibility()`.
+4. Cada vez que el usuario interactúa con cualquier opción/campo, el manejador correspondiente actualiza `takeAnswers[id]` e invoca a `refreshVisibility()`.
 
 Envío de Respuestas (`submitSurvey`):
 Al enviar la encuesta, `submitSurvey()` realiza:
 - Validación de campos obligatorios únicamente en las preguntas actualmente visibles (`visibleIds.has(q.id)`).
-- Filtrado de respuestas: crea `cleanAnswers` que incluye ÚNICAMENTE las preguntas que estaban visibles al momento de enviar, descartando respuestas a preguntas que quedaron ocultas.
+- Filtrado de respuestas: crea `cleanAnswers` que incluye ÚNICAMENTE las preguntas visibles al momento de enviar.
+- Si `survey.allowReviewAnswers` es true y el examen tiene evaluación (`hasQuizEvaluation`), se muestra el botón "Ver mis respuestas" que permite revisar aciertos y errores en modo solo lectura.
 
 --------------------------------------------------------------------------------
 4. MOTOR DE LÓGICA CONDICIONAL (`data.js`)
@@ -134,62 +203,51 @@ Función Principal: `getVisibleQuestions(questions, answers)`
 
 Principios de Operación:
 1. Recorre linealmente el array de preguntas.
-2. Si una pregunta no tiene reglas en `q.conditions` ni `q.condition`, se marca como visible (`visible.add(q.id)`).
+2. Si una pregunta no tiene reglas en `q.conditions` ni `q.condition`, se marca como visible.
 3. Si tiene reglas de dependencia:
-   - **Evaluación en cascada**: La pregunta fuente (`rule.questionId`) DEBE estar visible en `visible` para que la regla pueda ser evaluada. Si la fuente está oculta, la regla retorna `false`.
-   - Se procesan las reglas usando la función `checkRuleMatch(rawAnswer, operator, targetValue, sourceQ)`.
-   - Se combina el resultado según `q.conditionLogic`:
-     * `'all'` (AND): Todas las reglas deben cumplirse (`rules.every(...)`).
-     * `'any'` (OR): Al menos una regla debe cumplirse (`rules.some(...)`).
-
-Normalización de Coincidencia (`checkRuleMatch`):
-- Los textos comparados se normalizan mediante la función `norm(s)`:
-  `const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();`
-- Esto garantiza que coincidencias como `"Sí"`, `"si"`, `"SI"` funcionen correctamente sin romperse por tildes o mayúsculas.
+   - **Evaluación en cascada**: La pregunta fuente DEBE estar visible para evaluar la regla.
+   - Se procesan con `checkRuleMatch(rawAnswer, operator, targetValue, sourceQ)`.
+   - Se combina según `q.conditionLogic`: `'all'` (AND) o `'any'` (OR).
 
 Operadores soportados:
 - `equals` / `is`: Coincidencia exacta.
 - `not_equals` / `is_not`: Diferente de.
 - `contains` / `includes`: Contiene subcadena.
 - `not_contains`: No contiene subcadena.
-- `answered`: La pregunta ha sido respondida (no nula/vacía).
+- `answered`: La pregunta ha sido respondida.
 - `not_answered`: La pregunta está vacía.
-- `gt`, `gte`, `lt`, `lte`: Comparaciones numéricas (para `number`, `rating`, `nps`, `slider`).
+- `gt`, `gte`, `lt`, `lte`: Comparaciones numéricas.
 
 --------------------------------------------------------------------------------
 5. GUÍA PASO A PASO PARA AGREGAR UN NUEVO TIPO DE PREGUNTA
 --------------------------------------------------------------------------------
 
-Si en el futuro se necesita agregar un nuevo tipo de pregunta (por ejemplo, `file_upload` o `color_picker`), una IA o desarrollador debe realizar las siguientes modificaciones coordinadas:
+Si en el futuro se necesita agregar un nuevo tipo de pregunta, una IA o desarrollador debe:
 
 PASO 1: Registrar el Tipo en el Creador (`builder.js`)
-- En `builder.js`, agregar la definición y constantes visuales del tipo de pregunta en los selectores de tipo.
-- Si el tipo genera opciones discretas utilizables en reglas condicionales, actualizar `getQuestionOptionLabels(q)` en `data.js`.
+- Agregar la definición y constantes visuales del tipo de pregunta en los selectores de tipo.
+- Si genera opciones discretas, actualizar `getQuestionOptionLabels(q)` en `data.js`.
 
 PASO 2: Configurar los Campos de Edición (`builder.js`)
-- En `renderQuestions()` y `updateSettingsPanel()`, agregar la UI para editar las propiedades específicas del nuevo tipo (ej. límites, opciones, formatos).
+- En `renderQuestions()` y `updateSettingsPanel()`, agregar la UI para editar propiedades.
 
 PASO 3: Renderizar la Interfaz de Respuesta (`survey.js`)
-- En `renderTakeQuestion(q, i)`, agregar un nuevo bloque `case 'nuevo_tipo':` en el `switch (q.type)`.
-- Generar el HTML seguro utilizando interpolación de variables.
-- Asignar eventos en línea (`oninput`, `onchange`, `onclick`) que invoquen el manejador de respuesta global.
+- En `renderTakeQuestion(q, i)`, agregar un nuevo bloque `case 'nuevo_tipo':` en el `switch`.
 
 PASO 4: Crear el Manejador de Respuesta Global (`survey.js`)
-- Definir en `window.setNuevoTipo = (id, val) => { takeAnswers[id] = val; refreshVisibility(); updateProgress(); };`.
-- **SIEMPRE** invocar a `refreshVisibility()` y `updateProgress()` dentro del manejador.
+- Definir `window.setNuevoTipo = (id, val) => { takeAnswers[id] = val; refreshVisibility(); updateProgress(); };`
 
 PASO 5: Implementar Prefill para Modo Edición (`survey.js`)
-- En `prefillAnswer(q, a)`, agregar el `case 'nuevo_tipo':` para cargar el valor previo `a` en los controles HTML del DOM.
+- En `prefillAnswer(q, a)`, agregar el `case 'nuevo_tipo':`.
 
 PASO 6: Ajustar el Parser de Lógica Condicional (`data.js`)
-- En `checkRuleMatch(rawAnswer, operator, targetValue, sourceQ)`, agregar la extracción de valores para `rawAnswer` si se guarda como objeto complejo.
+- En `checkRuleMatch(...)`, agregar la extracción de valores para respuestas como objeto complejo.
 
 PASO 7: Implementar Visualización en Estadísticas (`analysis.js` & `data.js`)
-- En `analysis.js`, agregar la función de renderizado del resumen gráfico o tabla de respuestas para el nuevo tipo.
-- En `data.js` (`exportResponsesToCSV`), agregar el formateo del valor para convertir la respuesta a texto plano en el reporte CSV.
+- Agregar renderizado del resumen y formateo CSV.
 
 PASO 8: Agregar Textos de Traducción (`i18n.js`)
-- Si el tipo incluye etiquetas o mensajes en pantalla, registrar las entradas en los diccionarios `es` y `en`.
+- Registrar las entradas en los diccionarios `es` y `en`.
 
 --------------------------------------------------------------------------------
 6. PARSER E IMPORTACIÓN ESDL (`parser.js` & `app.js`)
@@ -197,37 +255,320 @@ PASO 8: Agregar Textos de Traducción (`i18n.js`)
 
 El sistema permite importar encuestas mediante el lenguaje descriptivo ESDL (*Easy Survey Description Language*).
 
-Especificación y Soporte de Respuestas Correctas:
-- Directiva `correcta:` / `correct:`: Define la(s) respuesta(s) esperada(s) para cualquier tipo de pregunta.
-  * Opciones / Desplegable / Sí-No / Imagen: `correcta: Opción esperada` (o varias separadas por `|`).
-  * Selección Múltiple: `correcta: Opción 1 | Opción 2` (el usuario debe marcar ambas).
-  * Texto / Área de texto: `correcta: Buenos Aires | CABA | Ciudad de Buenos Aires` (soporta sinónimos).
-  * Numéricos / Deslizador: `correcta: 42`.
-  * Matriz: `correcta: Fila 1=Col A | Fila 2=Col B` (el parser lo convierte automáticamente a un mapa `{ "Fila 1": "Col A", ... }`).
-  * Ranking: `correcta: Elemento 1 | Elemento 2 | Elemento 3` (secuencia estricta esperada).
-- Directiva `puntos:` / `points:`: Asigna el puntaje obtenido si se responde correctamente (ej. `puntos: 10`). Si no se define, por defecto otorga 1 punto cuando hay respuesta correcta.
-- Directiva `tiempo_limite:` / `autoentrega:` / `duracion:`: Establece el tiempo límite del examen/encuesta. Al agotarse el cronómetro, la encuesta se autoentrega automáticamente con las respuestas completadas hasta ese instante.
-  * Formatos aceptados: `15 min`, `1 hora`, `10:00` (mm:ss), `300 seg`, etc.
-- Directiva `paso_a_paso:` / `step_mode:` / `una_a_la_vez:` / `one_by_one:`: Activa el modo de visualización una a una (`si` / `no`). Con `si`, el usuario responde una pregunta a la vez con botón "Siguiente", botón "Anterior" y barra de progreso de preguntas. Por defecto `no`.
-- Directivas de Resultados, Rangos de Aprobación y Niveles de Fandom (`[RESULTADOS]` / `[RANGOS]` / `[APROBACION]` / `[NIVELES]`):
-  * Atajo de aprobación en encabezado: `aprobacion: 60` (crea automáticamente rangos Desaprobado < 60 y Aprobado >= 60).
-  * Rangos compactos de una línea: `rango: 0-3 | Fan Casual | Descripción | #F59E0B` o `R: 8-10 | Fanático Extremo | Sabés todo | #6366F1`.
-  * Bloques completos con propiedades: `R: Experto` con `desde:`, `hasta:`, `descripcion:`, `color:`, `imagen:`.
-  * Al haber rangos definidos, el sistema activa automáticamente la evaluación Quiz y muestra la tarjeta correspondiente con su título y descripción personalizada al finalizar.
-- Serialización inversa (`serializeSurvey`): Convierte cualquier encuesta y sus configuraciones de respuestas correctas, puntajes, tiempos límite y rangos de vuelta a texto plano ESDL idéntico y portable.
+== DIRECTIVAS DE ENCABEZADO ==
+
+titulo:            Título de la encuesta.
+descripcion:       Descripción general.
+estado:            draft | active | closed
+visibilidad:       publica | privada | restringida
+gracias:           Mensaje final al enviar.
+progreso:          si | no  (muestra barra de progreso)
+paso_a_paso:       si | no  (una pregunta a la vez con Siguiente/Anterior)
+editable:          si | no  (permite editar respuesta enviada)
+login:             si | no  (requiere estar logueado)
+limite:            número  (límite de respuestas totales)
+tiempo_limite:     15 min | 1 hora | 10:00 | 300 seg  (temporizador)
+cierre:            YYYY-MM-DD  (fecha de cierre automático)
+quiz:              si | no  (activa modo examen con puntaje)
+ver_respuestas:    si | no  (al finalizar el examen, el participante puede revisar sus aciertos y errores en modo solo lectura. Solo funciona si hay preguntas con respuestas correctas configuradas.)
+aprobacion:        60  (atajo: crea rangos Aprobado ≥ 60, Desaprobado < 60)
+rango:             0-5 | Nivel Básico | Descripción | #FF5722  (rango compacto de resultado)
+
+== DIRECTIVAS DE PREGUNTA (aplican a cada pregunta) ==
+
+Q: Texto de la pregunta
+tipo:              [tipo de pregunta — ver lista completa abajo]
+obligatoria:       si | no
+descripcion:       Texto de ayuda o aclaración
+
+== TIPOS DE PREGUNTA EN ESDL ==
+
+tipo: texto             → text (respuesta corta)
+tipo: texto largo       → textarea (respuesta larga, desarrollo)
+tipo: email             → email
+tipo: numero            → number
+tipo: fecha             → date
+tipo: hora              → time
+tipo: si_no             → yes_no (botones Sí / No)
+tipo: una opcion        → single (radio buttons, una sola opción)
+tipo: multiple          → multi (checkboxes, varias opciones)
+tipo: desplegable       → dropdown (menú select)
+tipo: deslizable        → slider (barra numérica)
+tipo: calificacion      → rating (estrellas)
+tipo: nps               → nps (escala 0-10)
+tipo: quiz              → quiz (opciones con puntos variables por opción)
+tipo: matriz            → matrix (asociar filas con columnas)
+tipo: ranking           → ranking (ordenar ítems arrastrando)
+tipo: imagen            → image_choice (elegir imagen)
+
+== OPCIONES Y CONFIGURACIÓN POR TIPO ==
+
+Para tipos con opciones (una opcion, multiple, desplegable):
+opciones: Opción A | Opción B | Opción C
+
+Para deslizable:
+min: 0
+max: 100
+paso: 5
+etiqueta_izq: Nada
+etiqueta_der: Mucho
+
+Para calificacion:
+estrellas: 5
+
+Para matriz:
+filas: Lunes | Martes | Miércoles
+columnas: Mañana | Tarde | Noche
+
+Para ranking:
+elementos: Paso 1 | Paso 2 | Paso 3
+
+Para quiz (puntos variables por opción):
+quiz_opciones: Respuesta A=0 | Respuesta B=5 | Respuesta C=10
+quiz_multi: si | no
+
+== RESPUESTAS CORRECTAS Y PUNTUACIÓN ==
+
+correcta:          Define la respuesta esperada (aplica a los 17 tipos):
+                   - single/dropdown/si_no/imagen: `correcta: Nombre de la opción`
+                   - multiple: `correcta: Opción A | Opción C` (todas deben marcarse)
+                   - texto/email: `correcta: Buenos Aires | CABA` (sinónimos aceptados)
+                   - numero/deslizable: `correcta: 42`
+                   - calificacion/nps: `correcta: 5`
+                   - matriz: `correcta: Lunes=Mañana | Martes=Tarde`
+                   - ranking: `correcta: Primero | Segundo | Tercero`
+puntos:            Puntos obtenidos si la respuesta es correcta (por defecto: 1)
+
+== SECCIÓN DE RESULTADOS ==
+
+[RESULTADOS]  (o [RANGOS], [APROBACION], [NIVELES], [ESCALA])
+
+R: Nombre del resultado
+desde: 0
+hasta: 59
+descripcion: Descripción del resultado
+color: #EF4444
+imagen: https://...url...
 
 --------------------------------------------------------------------------------
 MODO PASO A PASO (stepMode) — UNA PREGUNTA A LA VEZ
 --------------------------------------------------------------------------------
 
 Cuando `survey.stepMode` es true:
-- En `renderTakeSurvey()`, TODAS las preguntas se renderizan en el DOM inicialmente (cumpliendo la Regla de Oro).
-- `showStepQuestion(visibleQs)` muestra únicamente la pregunta activa (`takeCurrentStep`), ocultando las demás mediante `card.style.display = 'none'`.
-- Se muestra una barra de progreso superior animada (`.step-progress-bar`) con contador: "Pregunta X de Y (Z%)".
-- La navegación incluye botón "Anterior" (oculto en la primera pregunta) y botón "Siguiente" (reemplazado por "Enviar respuestas" en la última).
-- Si la pregunta actual es obligatoria (`q.required`), `stepNext()` valida que esté contestada antes de permitir avanzar, agregando la clase `.step-required-error`.
-- Al cambiar de respuesta, `refreshVisibility()` recalcula preguntas visibles por lógica condicional y mantiene sincronizado el número total del paso a paso.
-- En `editResponseMode()` (modo edición de respuesta previa), el modo paso a paso se desactiva para permitir editar todas las preguntas libremente en vista completa.
+- TODAS las preguntas se renderizan en el DOM inicialmente (cumpliendo la Regla de Oro).
+- `showStepQuestion(visibleQs)` muestra únicamente la pregunta activa, ocultando las demás.
+- Se muestra barra de progreso animada con contador "Pregunta X de Y (Z%)".
+- Navegación con botón "Anterior" y "Siguiente" (el último reemplaza por "Enviar respuestas").
+- Si la pregunta actual es obligatoria, `stepNext()` valida que esté contestada antes de avanzar.
+- En modo edición de respuesta previa, el modo paso a paso se desactiva automáticamente.
+
+--------------------------------------------------------------------------------
+REVISIÓN DE RESPUESTAS POST-EXAMEN (allowReviewAnswers)
+--------------------------------------------------------------------------------
+
+Cuando `survey.allowReviewAnswers` es true:
+- Al finalizar el examen, además del puntaje y resultado se muestra el botón "Ver mis respuestas".
+- Al hacer clic, el usuario puede ver cada pregunta (que tenía respuesta correcta configurada) con:
+  * Su respuesta dada (marcada en verde si correcta, rojo si incorrecta).
+  * La respuesta correcta (si falló).
+  * Los puntos obtenidos vs posibles en cada pregunta.
+  * El puntaje total al principio de la revisión.
+- La pantalla es completamente de solo lectura: no se puede modificar nada.
+- En ESDL: `ver_respuestas: si`
+- En el builder: toggle "Ver respuestas al finalizar" en el panel derecho de configuración.
+- Solo aplica si hay preguntas con respuestas correctas configuradas (`hasCorrectAnswer`).
+- No se activa en modo edición de respuesta ya enviada.
+
+--------------------------------------------------------------------------------
+GUÍA PARA IAs: CREAR EXÁMENES / QUIZZES VARIADOS
+================================================================================
+
+PRINCIPIO FUNDAMENTAL:
+EN OPPROS, UN QUIZ / EXAMEN NO ES UN TIPO DE PREGUNTA: ES UN MODO GLOBAL.
+CUALQUIER tipo de pregunta de la aplicación puede ser parte de un Quiz o Examen.
+Cuando el usuario te pida crear un examen, quiz o evaluación, NO hagas todas las preguntas de selección simple ni uses solo "una opcion". ¡Combiná múltiples tipos de preguntas!
+
+CÓMO SE CONSTRUYE UN QUIZ EN OPPROS:
+1. En el bloque [ENCUESTA], activás el modo examen con `quiz: si`.
+   (Opcional pero muy recomendado: `ver_respuestas: si`, `paso_a_paso: si`, `tiempo_limite: 20 min`, `aprobacion: 60`).
+2. En el bloque [PREGUNTAS], usás el tipo de pregunta que mejor encaje con cada concepto evaluado:
+   - Afirmaciones / Verdadero o Falso: `tipo: si_no` con `correcta: Sí` o `correcta: No` y `puntos: X`
+   - Opción múltiple con 1 respuesta: `tipo: una opcion` con `opciones: ...` y `correcta: ...` y `puntos: X`
+   - Selección de múltiples respuestas: `tipo: multiple` con `opciones: ...` y `correcta: Op1 | Op2` y `puntos: X`
+   - Concepto o término exacto: `tipo: texto` con `correcta: Término | Sinónimo` y `puntos: X`
+   - Año, cantidad o cálculo matemático: `tipo: numero` con `correcta: 1945` y `puntos: X`
+   - Menú desplegable para listas largas: `tipo: desplegable` con `opciones: ...` y `correcta: ...` y `puntos: X`
+   - Emparejamiento / Relacionar conceptos: `tipo: matriz` con `filas: ...`, `columnas: ...` y `correcta: Fila1=ColA | Fila2=ColB` y `puntos: X`
+   - Secuencia cronológica o pasos: `tipo: ranking` con `elementos: ...` y `correcta: Primero | Segundo | Tercero` y `puntos: X`
+   - Estimación numérica / Porcentaje: `tipo: deslizable` con `min: 0`, `max: 100`, `correcta: 50` y `puntos: X`
+   - Reconocimiento visual: `tipo: imagen` con `imagenes: ...` y `correcta: Etiqueta` y `puntos: X`
+   - Preguntas de trivia ponderada: `tipo: quiz` con `quiz_opciones: A=10 | B=5` o con `opciones:` y `correcta:`
+3. Cada pregunta con `correcta:` y `puntos:` suma automáticamente al puntaje total del quiz.
+4. Al finalizar, el sistema calcula el resultado contra la escala de [RESULTADOS] o [APROBACION], y si pusiste `ver_respuestas: si`, el usuario puede revisar sus aciertos (en verde) y errores con la solución correcta (en rojo) sin poder modificar su entrega.
+
+CUÁNDO USAR CADA TIPO EN UN EXAMEN:
+
+- si_no         → Verdadero/Falso, afirmaciones directas, verificación de conceptos
+- una opcion    → Preguntas con una sola opción correcta
+- multiple      → Preguntas donde se debe seleccionar un conjunto de respuestas correctas
+- texto         → Completar una palabra clave, nombre de autor, término técnico o fórmula corta
+- numero        → Resultados de ejercicios matemáticos, años históricos, cantidades exactas
+- desplegable   → Selección de país, época, categoría entre muchas alternativas
+- deslizable    → Porcentajes, escalas de magnitud o valores numéricos en barra
+- calificacion  → Nivel o grado en escala de estrellas
+- matriz        → Relacionar dos columnas (autores con obras, conceptos con definiciones, países con capitales)
+- ranking       → Ordenar cronológicamente eventos o secuenciar los pasos de un procedimiento
+- quiz          → Preguntas de trivia clásica o ponderadas donde las opciones tienen puntos asignados
+
+EJEMPLO COMPLETO: Examen de Historia con tipos variados:
+
+[ENCUESTA]
+titulo: Examen de Historia Mundial — Siglo XX
+descripcion: Evaluación sobre los principales eventos del siglo XX
+quiz: si
+ver_respuestas: si
+paso_a_paso: si
+tiempo_limite: 20 min
+aprobacion: 60
+
+[PREGUNTAS]
+
+Q: ¿La Primera Guerra Mundial comenzó en 1914?
+tipo: si_no
+obligatoria: si
+correcta: Sí
+puntos: 5
+
+Q: ¿En qué año cayó el Muro de Berlín?
+tipo: numero
+obligatoria: si
+correcta: 1989
+puntos: 5
+
+Q: ¿Cuál fue la causa principal del inicio de la Segunda Guerra Mundial?
+tipo: una opcion
+obligatoria: si
+opciones: La invasión alemana de Polonia | La Revolución Francesa | El atentado de Sarajevo | La crisis del petróleo
+correcta: La invasión alemana de Polonia
+puntos: 10
+
+Q: ¿Cuáles de los siguientes países formaron parte de los Aliados en la Segunda Guerra Mundial?
+tipo: multiple
+obligatoria: si
+opciones: Estados Unidos | Alemania | Reino Unido | Japón | Unión Soviética | Italia
+correcta: Estados Unidos | Reino Unido | Unión Soviética
+puntos: 10
+
+Q: Relacioná cada líder con su país durante la Segunda Guerra Mundial
+tipo: matriz
+obligatoria: si
+filas: Winston Churchill | Adolf Hitler | Franklin D. Roosevelt | Benito Mussolini
+columnas: Reino Unido | Alemania | Estados Unidos | Italia
+correcta: Winston Churchill=Reino Unido | Adolf Hitler=Alemania | Franklin D. Roosevelt=Estados Unidos | Benito Mussolini=Italia
+puntos: 15
+
+Q: Ordená cronológicamente los siguientes eventos del siglo XX
+tipo: ranking
+obligatoria: si
+elementos: Primera Guerra Mundial | Segunda Guerra Mundial | Guerra de Corea | Guerra de Vietnam | Caída del Muro de Berlín
+correcta: Primera Guerra Mundial | Segunda Guerra Mundial | Guerra de Corea | Guerra de Vietnam | Caída del Muro de Berlín
+puntos: 15
+
+Q: ¿Cuál fue el tratado que puso fin oficialmente a la Primera Guerra Mundial?
+tipo: desplegable
+obligatoria: si
+opciones: Tratado de Versalles | Tratado de París | Tratado de Roma | Acuerdo de Múnich | Carta del Atlántico
+correcta: Tratado de Versalles
+puntos: 10
+
+Q: En una escala del 1 al 5, ¿qué impacto tuvo la bomba atómica en el fin de la Segunda Guerra Mundial?
+tipo: calificacion
+estrellas: 5
+obligatoria: si
+correcta: 5
+puntos: 5
+
+Q: ¿Qué porcentaje aproximado de la población mundial murió en la Segunda Guerra Mundial? (estimación: 3%)
+tipo: deslizable
+min: 0
+max: 10
+paso: 1
+etiqueta_izq: 0%
+etiqueta_der: 10%
+obligatoria: si
+correcta: 3
+puntos: 5
+
+Q: Explicá en tus propias palabras qué fue la Guerra Fría y quiénes fueron sus protagonistas principales.
+tipo: texto largo
+obligatoria: si
+
+[RESULTADOS]
+
+R: Desaprobado
+desde: 0
+hasta: 59
+descripcion: No alcanzaste el puntaje mínimo. Te recomendamos repasar el material.
+color: #EF4444
+
+R: Aprobado
+desde: 60
+hasta: 79
+descripcion: ¡Aprobaste! Buen conocimiento sobre el siglo XX.
+color: #F59E0B
+
+R: Sobresaliente
+desde: 80
+hasta: 99999
+descripcion: ¡Excelente! Demostraste un dominio profundo de la historia.
+color: #10B981
+
+--------------------------------------------------------------------------------
+EJEMPLO: Encuesta de satisfacción con variedad de tipos
+--------------------------------------------------------------------------------
+
+[ENCUESTA]
+titulo: Encuesta de Satisfacción del Servicio
+descripcion: Ayudanos a mejorar respondiendo estas preguntas sobre tu experiencia
+gracias: ¡Muchas gracias por tu tiempo y feedback!
+progreso: si
+
+[PREGUNTAS]
+
+Q: ¿Cómo calificarías el servicio recibido en general?
+tipo: calificacion
+estrellas: 5
+obligatoria: si
+
+Q: ¿Recomendarías nuestro servicio a un amigo o conocido?
+tipo: nps
+obligatoria: si
+
+Q: ¿Encontraste lo que buscabas?
+tipo: si_no
+obligatoria: si
+
+Q: ¿Qué aspectos del servicio destacarías como positivos?
+tipo: multiple
+obligatoria: no
+opciones: Velocidad de atención | Amabilidad del personal | Precio justo | Calidad del producto | Facilidad de uso
+
+Q: ¿Cuál fue el principal canal por el que nos contactaste?
+tipo: desplegable
+obligatoria: si
+opciones: Teléfono | Correo electrónico | Chat en vivo | Presencial | Redes sociales | Aplicación móvil
+
+Q: En una escala del 0 al 10, ¿qué tan fácil fue resolver tu consulta?
+tipo: deslizable
+min: 0
+max: 10
+paso: 1
+etiqueta_izq: Muy difícil
+etiqueta_der: Muy fácil
+
+Q: ¿Qué mejorarías de nuestra atención?
+tipo: texto largo
+obligatoria: no
 
 --------------------------------------------------------------------------------
 7. CHECKLIST DE SEGURIDAD Y BUENAS PRÁCTICAS PARA MANTENIMIENTO
@@ -241,9 +582,9 @@ Antes de dar por completado cualquier cambio o refactorización en el módulo de
 [ ] ¿refreshVisibility() sincroniza adecuadamente tanto el modo clásico como el modo stepMode?
 [ ] ¿Todos los manejadores de respuestas invocan a `refreshVisibility()` y `updateProgress()`?
 [ ] ¿El motor de visibilidad condicional actualiza correctamente la numeración `.q-number`?
-[ ] ¿Los botones de "Estadísticas" se abren en una nueva pestaña usando `window.open(url, '_blank')` y respetan el idioma `t('analysis.stats')`?
-[ ] ¿No hay llamadas de acceso directo a propiedades de objetos nulos/indefinidos (usar opcional chaining `?.`)?
-[ ] ¿Todas las funciones de eventos inline invocadas desde HTML (`onclick="..."`) están expuestas explícitamente en el objeto `window`?
+[ ] ¿Los botones de "Estadísticas" se abren en una nueva pestaña usando `window.open(url, '_blank')`?
+[ ] ¿No hay llamadas de acceso directo a propiedades de objetos nulos/indefinidos (usar optional chaining `?.`)?
+[ ] ¿Todas las funciones de eventos inline invocadas desde HTML (`onclick="..."`) están expuestas en `window`?
 [ ] ¿Se ejecutó la verificación de sintaxis Node sin errores (`node --check <archivo>.js`)?
 
 ================================================================================
