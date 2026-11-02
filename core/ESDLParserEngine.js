@@ -3,7 +3,7 @@
 // Object-oriented interface for compiling and serializing surveys in ESDL format.
 // ============================================================
 
-import { parseSurveyText, serializeSurvey } from '../parser.js';
+import { parseSurveyText, serializeSurvey } from '../js/parser.js';
 import { Survey } from './Survey.js';
 
 export class ESDLParserEngine {

@@ -11,7 +11,9 @@ export async function runSyntaxTests() {
   const rootFiles = fs.readdirSync(rootDir).filter(f => f.endsWith('.js')).map(f => path.join(rootDir, f));
   const coreDir = path.join(rootDir, 'core');
   const coreFiles = fs.existsSync(coreDir) ? fs.readdirSync(coreDir).filter(f => f.endsWith('.js')).map(f => path.join(coreDir, f)) : [];
-  const jsFiles = [...rootFiles, ...coreFiles];
+  const jsDir = path.join(rootDir, 'js');
+  const jsSubFiles = fs.existsSync(jsDir) ? fs.readdirSync(jsDir).filter(f => f.endsWith('.js')).map(f => path.join(jsDir, f)) : [];
+  const jsFiles = [...rootFiles, ...coreFiles, ...jsSubFiles];
 
   let passed = 0;
   let failed = 0;
