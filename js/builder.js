@@ -397,6 +397,9 @@ function addQuestion(type) {
   renderQuestions();
   selectQuestion(selectedQIdx);
   document.getElementById('builder-status').textContent = 'Sin guardar';
+  if (window.innerWidth <= 768 && typeof window.closeBuilderPanels === 'function') {
+    window.closeBuilderPanels();
+  }
 }
 
 function selectQuestion(i) {

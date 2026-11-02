@@ -140,10 +140,10 @@ export async function renderHomeScreen() {
           <div style="display:flex;align-items:center;gap:10px">
             <span class="text-muted" id="feed-count"></span>
             <div style="display:flex;align-items:center;gap:6px">
-              <button type="button" class="nav-btn" style="padding:6px 10px;border-radius:8px" onclick="moveFeedCarousel(-1)" title="Anterior" aria-label="Anterior">
+              <button type="button" class="nav-btn carousel-ctrl-btn" onclick="moveFeedCarousel(-1)" title="Anterior" aria-label="Anterior">
                 <i class="ti ti-chevron-left"></i>
               </button>
-              <button type="button" class="nav-btn" style="padding:6px 10px;border-radius:8px" onclick="moveFeedCarousel(1)" title="Siguiente" aria-label="Siguiente">
+              <button type="button" class="nav-btn carousel-ctrl-btn" onclick="moveFeedCarousel(1)" title="Siguiente" aria-label="Siguiente">
                 <i class="ti ti-chevron-right"></i>
               </button>
             </div>
@@ -307,7 +307,14 @@ function getCarouselStep() {
   const track = document.getElementById('public-feed-carousel');
   if (!track || !track.children.length) return 0;
   if (track.children.length > 1) {
-    return track.children[1].offsetLeft - track.children[0].offsetLeft;
+    const c0 = track.children[0];
+    const c1 = track.children[1];
+    const step = c1.offsetLeft - c0.offsetLeft;
+    if (step > 0) return step;
+    const r0 = c0.getBoundingClientRect();
+    const r1 = c1.getBoundingClientRect();
+    const bStep = Math.abs(r1.left - r0.left);
+    if (bStep > 0) return bStep;
   }
   return track.children[0].offsetWidth;
 }
@@ -317,8 +324,13 @@ function updateCarouselPosition(animate = true) {
   if (!track || !track.children.length) return;
 
   const step = getCarouselStep();
+  if (step <= 0) {
+    requestAnimationFrame(() => updateCarouselPosition(animate));
+    return;
+  }
+
   if (animate) {
-    track.style.transition = 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)';
+    track.style.transition = 'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1)';
   } else {
     track.style.transition = 'none';
   }
@@ -382,27 +394,59 @@ function setupCarouselListeners() {
     }
   });
 
-  // Gesto táctil swipe en móviles y tablets
+  // Gesto táctil swipe mejorado en móviles y tablets
   let startX = 0;
+  let startY = 0;
+  let isSwiping = false;
+
   track.addEventListener('touchstart', (e) => {
     if (e.touches && e.touches[0]) {
       startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
     }
+    isSwiping = false;
     window.pauseFeedCarousel();
+  }, { passive: true });
+
+  track.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches[0]) {
+      const curX = e.touches[0].clientX;
+      if (Math.abs(curX - startX) > 10) {
+        isSwiping = true;
+      }
+    }
   }, { passive: true });
 
   track.addEventListener('touchend', (e) => {
     if (e.changedTouches && e.changedTouches[0]) {
       const endX = e.changedTouches[0].clientX;
-      const diff = endX - startX;
-      if (diff > 45) {
-        window.moveFeedCarousel(-1);
-      } else if (diff < -45) {
-        window.moveFeedCarousel(1);
+      const endY = e.changedTouches[0].clientY;
+      const diffX = endX - startX;
+      const diffY = endY - startY;
+
+      // Solo desplazar si el movimiento horizontal supera 35px y domina claramente sobre el vertical
+      if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY) * 1.25) {
+        if (diffX > 0) {
+          window.moveFeedCarousel(-1);
+        } else {
+          window.moveFeedCarousel(1);
+        }
       }
     }
+    // Retrasar reseteo de isSwiping para bloquear el evento 'click' sintético en móviles
+    setTimeout(() => {
+      isSwiping = false;
+    }, 120);
     window.resumeFeedCarousel();
   }, { passive: true });
+
+  // Prevenir click accidental en la encuesta si el usuario estaba deslizando (swipe)
+  track.addEventListener('click', (e) => {
+    if (isSwiping) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
 }
 
 function renderFeedCarousel(surveys) {
@@ -506,12 +550,18 @@ window.resumeFeedCarousel = function() {
   startCarouselTimer();
 };
 
-// Reajustar posición al redimensionar ventana
-window.addEventListener('resize', () => {
-  if (_carouselSurveys && _carouselSurveys.length > 1) {
-    updateCarouselPosition(false);
-  }
-});
+// Reajustar posición al redimensionar ventana u orientar móvil
+let _carouselResizeTimer = null;
+const handleCarouselResize = () => {
+  if (_carouselResizeTimer) clearTimeout(_carouselResizeTimer);
+  _carouselResizeTimer = setTimeout(() => {
+    if (_carouselSurveys && _carouselSurveys.length > 1) {
+      updateCarouselPosition(false);
+    }
+  }, 80);
+};
+window.addEventListener('resize', handleCarouselResize);
+window.addEventListener('orientationchange', handleCarouselResize);
 
 // Helper para sanitizar cadenas HTML
 function escapeHtml(str) {

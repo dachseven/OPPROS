@@ -1013,12 +1013,65 @@ nav {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.35);
+  background: rgba(0, 0, 0, 0.45);
   z-index: 150;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+/* Header visible solo en mobile dentro de los drawers del constructor */
+.drawer-header-mobile {
+  display: none;
+}
+
+#builder-screen nav {
+  z-index: 220;
 }
 
 /* ── MOBILE: drawers deslizantes ── */
 @media (max-width: 768px) {
+  .drawer-header-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .drawer-header-mobile span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .drawer-header-mobile span i {
+    font-size: 18px;
+    color: var(--primary);
+  }
+  .drawer-close-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text2);
+    line-height: 1;
+    transition: all 0.15s ease;
+  }
+  .drawer-close-btn:active {
+    background: var(--border);
+    transform: scale(0.95);
+  }
+
   .builder-layout {
     display: block !important;
     height: auto !important;
@@ -1029,22 +1082,26 @@ nav {
     padding: 1rem;
     min-height: calc(100vh - 52px);
     width: 100%;
+    box-sizing: border-box;
   }
   /* Paneles = drawers fijos */
   .builder-panel {
     position: fixed !important;
     top: 52px !important;
     bottom: 0 !important;
-    width: 290px !important;
+    width: 320px !important;
     max-width: 88vw !important;
     z-index: 200 !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     padding: 1.25rem !important;
-    box-shadow: 4px 0 24px rgba(0,0,0,0.18) !important;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.2) !important;
+    background: var(--surface) !important;
+    pointer-events: auto !important;
+    -webkit-overflow-scrolling: touch;
     /* Estado por defecto: oculto */
     transform: translateX(-110%) !important;
-    transition: transform 0.25s ease !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
   /* Panel izquierdo: entra desde la izquierda */
   #builder-panel-left {
@@ -1060,17 +1117,17 @@ nav {
     transform: translateX(110%) !important;
     border-left: 1px solid var(--border) !important;
     border-right: none !important;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.2) !important;
   }
   /* Abierto */
   .builder-panel.panel-open {
     transform: translateX(0) !important;
+    pointer-events: auto !important;
   }
-  /* Refuerzo de especificidad: el panel derecho tiene su propio
-     transform fijado por ID (#q-settings-panel), que pesa más que
-     la clase .panel-open sola. Sin esto, el panel derecho nunca
-     se desplaza a translateX(0) y queda siempre oculto. */
+  /* Refuerzo de especificidad para el panel derecho */
   #q-settings-panel.panel-open {
     transform: translateX(0) !important;
+    pointer-events: auto !important;
   }
   /* Ignorar clases de colapso desktop en mobile */
   .builder-panel.desktop-collapsed {
@@ -1498,8 +1555,17 @@ nav {
 
 @media (max-width: 640px) {
   .feed-carousel-slide {
-    flex: 0 0 100%;
-    max-width: 100%;
+    flex: 0 0 calc(100% - 24px);
+    max-width: calc(100% - 24px);
+    padding: 0;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 400px) {
+  .feed-carousel-slide {
+    flex: 0 0 calc(100% - 16px);
+    max-width: calc(100% - 16px);
   }
 }
 
@@ -1508,6 +1574,20 @@ nav {
   display: flex;
   flex-direction: column;
   margin: 0;
+}
+
+/* Botones de control del carrusel en header */
+.carousel-ctrl-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px !important;
+  font-size: 16px !important;
+  touch-action: manipulation;
+  cursor: pointer;
 }
 
 /* Flechas de navegación del carrusel */
@@ -1561,17 +1641,56 @@ nav {
   .feed-carousel-arrow {
     display: none !important;
   }
+  .feed-carousel-wrapper {
+    margin: 0.5rem 0 1.25rem 0;
+  }
   .feed-carousel-viewport {
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
     border-radius: 16px;
+    padding: 6px 2px;
   }
-  .feed-carousel-slide {
-    padding: 0 4px;
+  .feed-carousel-track {
+    gap: 12px;
   }
   .feed-carousel-pagination {
     margin-top: 0.85rem;
     gap: 6px;
+  }
+  /* Tarjetas del carrusel optimizadas para pantallas móviles */
+  .feed-carousel-slide .feed-card {
+    border-radius: 14px;
+  }
+  .feed-carousel-slide .feed-card-header {
+    height: 72px;
+    padding: 0.75rem 1rem;
+  }
+  .feed-carousel-slide .feed-card-icon {
+    font-size: 1.65rem;
+  }
+  .feed-carousel-slide .feed-card-body {
+    padding: 0.85rem 1rem;
+  }
+  .feed-carousel-slide .feed-card-title {
+    font-size: 0.95rem;
+    line-height: 1.35;
+    margin-bottom: 4px;
+  }
+  .feed-carousel-slide .feed-card-desc {
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-bottom: 8px;
+  }
+  .feed-carousel-slide .feed-card-meta {
+    font-size: 11.5px;
+    gap: 8px;
+  }
+  .feed-carousel-slide .feed-card-footer {
+    padding: 0.6rem 1rem;
+  }
+  .feed-carousel-slide .feed-card-btn {
+    padding: 7px 10px;
+    font-size: 12.5px;
   }
 }
 
@@ -1585,6 +1704,7 @@ nav {
 }
 
 .feed-carousel-dot {
+  position: relative;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1593,6 +1713,17 @@ nav {
   transition: all 0.3s ease;
   border: none;
   padding: 0;
+  touch-action: manipulation;
+}
+
+/* Hit area ampliada para dedos en móviles (mínimo 32px accesible) */
+.feed-carousel-dot::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  left: -8px;
+  right: -8px;
 }
 
 .feed-carousel-dot:hover {

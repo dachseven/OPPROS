@@ -209,8 +209,15 @@
 
   </nav>
 
+  <!-- Overlay para cerrar paneles en mobile -->
+  <div id="panel-overlay" class="panel-overlay" onclick="closeBuilderPanels()"></div>
+
   <div class="builder-layout">
     <div class="builder-panel" id="builder-panel-left" data-panel="left">
+      <div class="drawer-header-mobile">
+        <span><i class="ti ti-layout-sidebar"></i> Agregar pregunta</span>
+        <button type="button" class="drawer-close-btn" onclick="toggleBuilderPanel('left')" aria-label="Cerrar panel">&times;</button>
+      </div>
       <div class="panel-title">Agregar pregunta</div>
       <div class="q-type-grid">
         <button class="q-type-btn" onclick="addQuestion('text')"><i class="ti ti-text-size"></i>Texto corto</button>
@@ -252,6 +259,10 @@
     </div>
 
     <div class="builder-panel right" id="q-settings-panel" data-panel="right">
+      <div class="drawer-header-mobile">
+        <span><i class="ti ti-settings"></i> Configuración</span>
+        <button type="button" class="drawer-close-btn" onclick="toggleBuilderPanel('right')" aria-label="Cerrar panel">&times;</button>
+      </div>
       <div class="panel-title">Configuración de pregunta</div>
       <div id="q-settings-placeholder" class="text-muted" style="font-size:12px">
         Selecciona una pregunta para configurarla.
@@ -1818,20 +1829,18 @@ window.copyEmbedSnippet = copyEmbedSnippet;
     if (ov) return ov;
     ov = document.createElement('div');
     ov.id = 'panel-overlay';
-    ov.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:150';
-    ov.addEventListener('click', function() { closeAllPanels(); });
-    document.body.appendChild(ov);
+    ov.className = 'panel-overlay';
+    ov.style.display = 'none';
+    var bScreen = document.getElementById('builder-screen') || document.body;
+    bScreen.appendChild(ov);
     return ov;
   }
 
   function closeAllPanels() {
     var lp = getLeftPanel(), rp = getRightPanel();
-    var layout = getLayout();
     if (isMobile()) {
       if (lp) lp.classList.remove('panel-open');
       if (rp) rp.classList.remove('panel-open');
-    } else {
-      // desktop: no colapsa ambos al cerrar overlay
     }
     var ov = getOverlay();
     if (ov) ov.style.display = 'none';
@@ -1839,6 +1848,7 @@ window.copyEmbedSnippet = copyEmbedSnippet;
     if (lb) lb.classList.remove('active');
     if (rb) rb.classList.remove('active');
   }
+  window.closeBuilderPanels = closeAllPanels;
 
   window.toggleBuilderPanel = function(side) {
     var panel  = side === 'left' ? getLeftPanel() : getRightPanel();
@@ -1913,7 +1923,16 @@ window.copyEmbedSnippet = copyEmbedSnippet;
   window.addEventListener('resize', onResize);
   document.addEventListener('DOMContentLoaded', function() {
     lastMobile = isMobile();
-    createOverlay();
+    var ov = createOverlay();
+    var handleDismiss = function(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      closeAllPanels();
+    };
+    ov.addEventListener('click', handleDismiss);
+    ov.addEventListener('touchend', handleDismiss);
   });
 })();
 </script>

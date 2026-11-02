@@ -744,9 +744,7 @@ a {
 
 .screen.active {
   display: block;
-  animation: screenEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: opacity, transform;
-  transform: translateZ(0);
+  animation: screenEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes screenEnter {
@@ -756,7 +754,7 @@ a {
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
