@@ -12,4 +12,5 @@ All notable changes to this project will be documented in this file.
 - Arquitectura OOP de clases, biblioteca inmutable de funciones, blindaje anti-rotura y suite completa de tests (78 pruebas exitosas)
 
 ### Fixed
+- **css**: cerrar media query no cerrada en styles.css e inyectar inline styles para carrusel movil
 - **feed**: separar carrusel desktop y movil para 1 encuesta por vista sin bug de columna

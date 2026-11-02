@@ -188,7 +188,7 @@ export async function renderHomeScreen() {
             </div>
             <div class="feed-carousel-viewport mobile-viewport" id="mobile-carousel-viewport">
               <div id="public-feed-carousel-mobile" class="feed-carousel-track mobile-track">
-                ${renderSkeletonCards(1)}
+                ${renderSkeletonCards(1, true)}
               </div>
             </div>
             <div class="feed-carousel-pagination" id="feed-carousel-pagination-mobile"></div>
@@ -282,9 +282,10 @@ let _carouselHovered = false;
 const CAROUSEL_INTERVAL_MS = 8500; // 8.5s auto-play para lectura cÃ³moda
 
 // Skeleton placeholder para carga de tarjetas en carrusel
-export function renderSkeletonCards(count = 3) {
+export function renderSkeletonCards(count = 3, isMobile = false) {
+  const basis = isMobile ? '100%' : '33.333333%';
   return Array.from({ length: count }).map(() => `
-    <div class="feed-carousel-slide">
+    <div class="feed-carousel-slide" style="flex:0 0 ${basis} !important;width:${basis} !important;min-width:${basis} !important;max-width:${basis} !important;box-sizing:border-box !important;padding:0 4px !important;display:flex !important;">
       <div class="skeleton-feed-card" style="width:100%">
         <div class="skeleton-feed-card-header">
           <div class="skeleton-icon skeleton-shimmer"></div>
@@ -535,15 +536,27 @@ function renderFeedCarousel(surveys) {
     return;
   }
 
-  // Generar HTML de diapositivas horizontales
-  const slidesHtml = list.map(s => `
-    <div class="feed-carousel-slide">
+  // Generar HTML de diapositivas horizontales con estilos inline infalibles
+  const desktopSlidesHtml = list.map(s => `
+    <div class="feed-carousel-slide" style="flex:0 0 33.333333% !important;width:33.333333% !important;min-width:33.333333% !important;max-width:33.333333% !important;box-sizing:border-box !important;padding:0 8px !important;display:flex !important;">
       ${renderFeedCard(s)}
     </div>
   `).join('');
 
-  if (trackD) trackD.innerHTML = slidesHtml;
-  if (trackM) trackM.innerHTML = slidesHtml;
+  const mobileSlidesHtml = list.map(s => `
+    <div class="feed-carousel-slide" style="flex:0 0 100% !important;width:100% !important;min-width:100% !important;max-width:100% !important;box-sizing:border-box !important;padding:0 2px !important;display:flex !important;">
+      ${renderFeedCard(s)}
+    </div>
+  `).join('');
+
+  if (trackD) {
+    trackD.style.cssText = "display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;width:100% !important;will-change:transform;";
+    trackD.innerHTML = desktopSlidesHtml;
+  }
+  if (trackM) {
+    trackM.style.cssText = "display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;width:100% !important;will-change:transform;";
+    trackM.innerHTML = mobileSlidesHtml;
+  }
 
   _desktopIndex = 0;
   _mobileIndex = 0;

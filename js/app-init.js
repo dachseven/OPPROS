@@ -2,7 +2,7 @@
 // app-init.js — Initializes the social home on load
 // ============================================================
 import { disableDevTools } from './disable-devtools.js';
-import { renderHomeScreen } from './feed.js';
+import { renderHomeScreen } from './feed.js?v=2.1';
 import { renderNavUser, openUserLogin, closeUserLogin, doUserLogin, doUserLogout, renderProfileScreen } from './profile.js';
 import { onUserChange, currentUser } from './firebase-config.js';
 import { invalidateAllCache } from './data.js';

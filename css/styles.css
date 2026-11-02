@@ -1267,6 +1267,8 @@ nav {
 @media (min-width: 1024px) {
   .feed-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   .how-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
 /* ── EXPLORER / SEARCH SCREEN STYLES & MICRO-ANIMATIONS ── */
 .search-cat-btn {
   display: flex;

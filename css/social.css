@@ -804,3 +804,24 @@
   .privacy-grid { grid-template-columns: repeat(3, 1fr); }
   .profile-header-card { flex-wrap: nowrap; }
 }
+
+/* ============================================================
+   RESPALDO DE RESPONSIVIDAD PARA EL CARRUSEL EN SOCIAL.CSS
+   ============================================================ */
+.feed-carousel-desktop {
+  display: block;
+}
+.feed-carousel-mobile {
+  display: none !important;
+}
+@media (max-width: 768px) {
+  .feed-carousel-desktop {
+    display: none !important;
+  }
+  .feed-carousel-mobile {
+    display: block !important;
+  }
+  .feed-carousel-header-controls {
+    display: none !important;
+  }
+}
