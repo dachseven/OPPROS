@@ -7,6 +7,8 @@ import { runCorrectAnswersTests } from './correct_answers.test.js';
 import { runConditionalLogicTests } from './conditional_logic.test.js';
 import { runBuilderFlowTests } from './builder_flow.test.js';
 import { runAnalyticsTests } from './analytics.test.js';
+import { runCoreClassesTests } from './core_classes.test.js';
+import { runResilienceAndLockingTests } from './resilience_and_locking.test.js';
 
 async function main() {
   console.log('====================================================');
@@ -23,7 +25,9 @@ async function main() {
     { name: 'Respuestas Correctas (17 tipos)', fn: runCorrectAnswersTests },
     { name: 'Motor de Lógica Condicional', fn: runConditionalLogicTests },
     { name: 'Flujo y Borrador del Constructor', fn: runBuilderFlowTests },
-    { name: 'Motor de Analíticas y Reportes', fn: runAnalyticsTests }
+    { name: 'Motor de Analíticas y Reportes', fn: runAnalyticsTests },
+    { name: 'Sistema de Clases y Modelos OPPROS', fn: runCoreClassesTests },
+    { name: 'Resiliencia Anti-Rotura y Bloqueo de Funciones', fn: runResilienceAndLockingTests }
   ];
 
   for (const suite of suites) {
