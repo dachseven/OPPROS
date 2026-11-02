@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# AI Tools Cache & Internal DBs
+.functions_catalog.db
+.project_graph.json
+.project_memory.json
+
+# Firebase Cache & Logs
+.firebase/
+*-debug.log
+firebase-debug.log*
+firestore-debug.log*
+
+# Environment & OS files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

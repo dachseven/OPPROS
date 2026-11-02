@@ -4,7 +4,8 @@
   "description": "OPPROS — Plataforma y Sistema de Creación, Gestión y Análisis de Encuestas",
   "type": "module",
   "scripts": {
-    "test": "node tests/run_all.js"
+    "test": "node tests/run_all.js",
+    "deploy": "firebase deploy --only hosting"
   },
   "keywords": [
     "surveys",

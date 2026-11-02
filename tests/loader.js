@@ -6,19 +6,11 @@ import path from 'path';
 import vm from 'vm';
 
 export function loadModule(filename, injected = {}) {
-  let fullPath = path.isAbsolute(filename) ? filename : path.join(process.cwd(), filename);
+  let fullPath = path.isAbsolute(filename) ? filename : path.join(process.cwd(), 'js', path.basename(filename));
   if (!fs.existsSync(fullPath)) {
-    const jsPath = path.join(process.cwd(), 'js', path.basename(filename));
-    if (fs.existsSync(jsPath)) fullPath = jsPath;
+    fullPath = path.join(process.cwd(), filename);
   }
   let code = fs.readFileSync(fullPath, 'utf8');
-
-  // If root file is an export proxy to js/, load target implementation
-  const exportProxyMatch = code.match(/export\s+\*\s+from\s+['"]\.\/(js\/[^'"]+)['"]/);
-  if (exportProxyMatch) {
-    fullPath = path.join(process.cwd(), exportProxyMatch[1]);
-    code = fs.readFileSync(fullPath, 'utf8');
-  }
 
   // Strip all imports (browser https and relative paths)
   code = code.replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];?/g, '');
