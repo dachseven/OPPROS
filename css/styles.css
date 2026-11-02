@@ -1510,73 +1510,28 @@ nav {
 }
 
 /* ============================================================
-   FEED CAROUSEL INFINITO (20s Auto-rotate & Controles)
+   CARRUSEL DE ENCUESTAS PÃšBLICAS (Desktop y MÃ³vil Diferenciados)
    ============================================================ */
 .feed-carousel-wrapper {
   position: relative;
   width: 100%;
   margin: 1rem 0 1.5rem 0;
+  user-select: none;
 }
 
 .feed-carousel-container {
   position: relative;
   width: 100%;
-  display: flex;
-  align-items: center;
 }
 
 .feed-carousel-viewport {
   width: 100%;
   overflow: hidden;
   border-radius: var(--radius-lg, 20px);
-  padding: 8px 4px;
+  padding: 8px 0;
 }
 
-.feed-carousel-track {
-  display: flex;
-  gap: 1.25rem;
-  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform;
-}
-
-.feed-carousel-slide {
-  flex: 0 0 calc((100% - 2 * 1.25rem) / 3);
-  max-width: calc((100% - 2 * 1.25rem) / 3);
-  box-sizing: border-box;
-  display: flex;
-}
-
-@media (max-width: 992px) {
-  .feed-carousel-slide {
-    flex: 0 0 calc((100% - 1.25rem) / 2);
-    max-width: calc((100% - 1.25rem) / 2);
-  }
-}
-
-@media (max-width: 640px) {
-  .feed-carousel-slide {
-    flex: 0 0 calc(100% - 24px);
-    max-width: calc(100% - 24px);
-    padding: 0;
-    box-sizing: border-box;
-  }
-}
-
-@media (max-width: 400px) {
-  .feed-carousel-slide {
-    flex: 0 0 calc(100% - 16px);
-    max-width: calc(100% - 16px);
-  }
-}
-
-.feed-carousel-slide .feed-card {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-/* Botones de control del carrusel en header */
+/* Botones de control del carrusel en cabecera */
 .carousel-ctrl-btn {
   width: 36px;
   height: 36px;
@@ -1588,9 +1543,18 @@ nav {
   font-size: 16px !important;
   touch-action: manipulation;
   cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: all 0.2s ease;
+}
+.carousel-ctrl-btn:hover {
+  background: var(--surface2);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
-/* Flechas de navegación del carrusel */
+/* Flechas de navegaciÃ³n del carrusel en Desktop */
 .feed-carousel-arrow {
   position: absolute;
   top: 50%;
@@ -1611,90 +1575,167 @@ nav {
   transition: all 0.2s ease;
   backdrop-filter: blur(8px);
 }
-
 .feed-carousel-arrow:hover {
   background: var(--primary);
   color: #FFFFFF;
   border-color: var(--primary);
   transform: translateY(-50%) scale(1.08);
 }
-
 .feed-carousel-arrow:active {
   transform: translateY(-50%) scale(0.96);
 }
-
 .feed-carousel-arrow.prev {
   left: -20px;
 }
-
 .feed-carousel-arrow.next {
   right: -20px;
 }
 
-@media (max-width: 768px) {
-  .feed-carousel-arrow.prev { left: -6px; width: 38px; height: 38px; font-size: 18px; }
-  .feed-carousel-arrow.next { right: -6px; width: 38px; height: 38px; font-size: 18px; }
+/* â”€â”€ MODO DESKTOP (> 768px): Tandas de 3 encuestas â”€â”€ */
+.feed-carousel-desktop {
+  display: block;
+}
+.feed-carousel-mobile {
+  display: none !important;
 }
 
-@media (max-width: 640px) {
-  /* En celulares las flechas flotantes laterales se ocultan para no tapar el contenido de la tarjeta */
-  .feed-carousel-arrow {
+.desktop-track {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+}
+
+.desktop-track .feed-carousel-slide {
+  flex: 0 0 33.333333% !important;
+  min-width: 33.333333% !important;
+  max-width: 33.333333% !important;
+  box-sizing: border-box !important;
+  padding: 0 8px !important;
+  display: flex !important;
+}
+
+.feed-carousel-slide .feed-card {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* â”€â”€ MODO MÃ“VIL / CELULAR (<= 768px): Estrictamente 1 encuesta por vista (pasan las 9) â”€â”€ */
+@media (max-width: 768px) {
+  .feed-carousel-desktop {
     display: none !important;
   }
-  .feed-carousel-wrapper {
-    margin: 0.5rem 0 1.25rem 0;
+  .feed-carousel-mobile {
+    display: block !important;
   }
-  .feed-carousel-viewport {
-    touch-action: pan-y;
-    -webkit-overflow-scrolling: touch;
-    border-radius: 16px;
-    padding: 6px 2px;
-  }
-  .feed-carousel-track {
-    gap: 12px;
-  }
-  .feed-carousel-pagination {
-    margin-top: 0.85rem;
-    gap: 6px;
-  }
-  /* Tarjetas del carrusel optimizadas para pantallas móviles */
-  .feed-carousel-slide .feed-card {
-    border-radius: 14px;
-  }
-  .feed-carousel-slide .feed-card-header {
-    height: 72px;
-    padding: 0.75rem 1rem;
-  }
-  .feed-carousel-slide .feed-card-icon {
-    font-size: 1.65rem;
-  }
-  .feed-carousel-slide .feed-card-body {
-    padding: 0.85rem 1rem;
-  }
-  .feed-carousel-slide .feed-card-title {
-    font-size: 0.95rem;
-    line-height: 1.35;
-    margin-bottom: 4px;
-  }
-  .feed-carousel-slide .feed-card-desc {
-    font-size: 12.5px;
-    line-height: 1.45;
-    margin-bottom: 8px;
-  }
-  .feed-carousel-slide .feed-card-meta {
-    font-size: 11.5px;
-    gap: 8px;
-  }
-  .feed-carousel-slide .feed-card-footer {
-    padding: 0.6rem 1rem;
-  }
-  .feed-carousel-slide .feed-card-btn {
-    padding: 7px 10px;
-    font-size: 12.5px;
+  .feed-carousel-header-controls {
+    display: none !important;
   }
 }
 
-/* Indicadores de paginación / dots */
+.mobile-carousel-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 0.85rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-carousel-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+  padding: 0 2px;
+}
+
+.mobile-carousel-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(200, 106, 8, 0.12);
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mobile-carousel-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-viewport {
+  width: 100% !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  padding: 2px 0 !important;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-track {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+}
+
+.mobile-track .feed-carousel-slide {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0 2px !important;
+  display: flex !important;
+}
+
+.mobile-track .feed-card {
+  border-radius: 14px;
+}
+.mobile-track .feed-card-header {
+  height: 72px;
+  padding: 0.75rem 1rem;
+}
+.mobile-track .feed-card-icon {
+  font-size: 1.65rem;
+}
+.mobile-track .feed-card-body {
+  padding: 0.85rem 1rem;
+}
+.mobile-track .feed-card-title {
+  font-size: 0.95rem;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.mobile-track .feed-card-desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+.mobile-track .feed-card-meta {
+  font-size: 11.5px;
+  gap: 8px;
+}
+.mobile-track .feed-card-footer {
+  padding: 0.6rem 1rem;
+}
+.mobile-track .feed-card-btn {
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+
+/* Indicadores de paginaciÃ³n / dots */
 .feed-carousel-pagination {
   display: flex;
   justify-content: center;
@@ -1716,7 +1757,6 @@ nav {
   touch-action: manipulation;
 }
 
-/* Hit area ampliada para dedos en móviles (mínimo 32px accesible) */
 .feed-carousel-dot::after {
   content: '';
   position: absolute;

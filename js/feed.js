@@ -134,12 +134,14 @@ export async function renderHomeScreen() {
       </a>
 
       <!-- FEATURED / RECENT PUBLIC SURVEYS (CARRUSEL INFINITO) -->
+      <!-- FEATURED / RECENT PUBLIC SURVEYS -->
       <div class="feed-section" id="public-feed-grid">
         <div class="section-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <h2><i class="ti ti-sparkles" style="color:var(--primary);font-size:20px"></i> ${t('feed.latestSurveys') || t('feed.popularSurveys')}</h2>
           <div style="display:flex;align-items:center;gap:10px">
             <span class="text-muted" id="feed-count"></span>
-            <div style="display:flex;align-items:center;gap:6px">
+            <!-- Controles de navegaciÃ³n en cabecera para Desktop -->
+            <div class="feed-carousel-header-controls" style="display:flex;align-items:center;gap:6px">
               <button type="button" class="nav-btn carousel-ctrl-btn" onclick="moveFeedCarousel(-1)" title="Anterior" aria-label="Anterior">
                 <i class="ti ti-chevron-left"></i>
               </button>
@@ -149,21 +151,48 @@ export async function renderHomeScreen() {
             </div>
           </div>
         </div>
-        <div class="feed-carousel-wrapper" id="feed-carousel-wrapper" onmouseenter="pauseFeedCarousel()" onmouseleave="resumeFeedCarousel()">
+
+        <!-- 1. CARRUSEL DESKTOP: Pantallas medianas y grandes (tandas de 3 encuestas) -->
+        <div class="feed-carousel-wrapper feed-carousel-desktop" id="feed-carousel-wrapper-desktop" onmouseenter="pauseFeedCarousel()" onmouseleave="resumeFeedCarousel()">
           <div class="feed-carousel-container">
-            <button type="button" class="feed-carousel-arrow prev" id="feed-carousel-prev" onclick="moveFeedCarousel(-1)" aria-label="Anterior" title="Anterior">
+            <button type="button" class="feed-carousel-arrow prev" id="feed-carousel-prev-desktop" onclick="moveFeedCarousel(-1)" aria-label="Anterior" title="Anterior">
               <i class="ti ti-chevron-left"></i>
             </button>
-            <div class="feed-carousel-viewport" id="feed-carousel-viewport">
-              <div id="public-feed-carousel" class="feed-carousel-track">
-                ${_allPublicSurveys && _allPublicSurveys.length > 0 ? _allPublicSurveys.map(s => `<div class="feed-carousel-slide">${renderFeedCard(s)}</div>`).join('') : renderSkeletonCards(3)}
+            <div class="feed-carousel-viewport">
+              <div id="public-feed-carousel-desktop" class="feed-carousel-track desktop-track">
+                ${renderSkeletonCards(3)}
               </div>
             </div>
-            <button type="button" class="feed-carousel-arrow next" id="feed-carousel-next" onclick="moveFeedCarousel(1)" aria-label="Siguiente" title="Siguiente">
+            <button type="button" class="feed-carousel-arrow next" id="feed-carousel-next-desktop" onclick="moveFeedCarousel(1)" aria-label="Siguiente" title="Siguiente">
               <i class="ti ti-chevron-right"></i>
             </button>
           </div>
-          <div class="feed-carousel-pagination" id="feed-carousel-pagination"></div>
+          <div class="feed-carousel-pagination" id="feed-carousel-pagination-desktop"></div>
+        </div>
+
+        <!-- 2. CARRUSEL MÃ“VIL: Pantallas de celular (estrictamente 1 encuesta a la vez, pasan las 9) -->
+        <div class="feed-carousel-wrapper feed-carousel-mobile" id="feed-carousel-wrapper-mobile">
+          <div class="mobile-carousel-box">
+            <div class="mobile-carousel-topbar">
+              <span class="mobile-carousel-badge" id="mobile-carousel-counter">
+                <i class="ti ti-device-mobile"></i> <span id="mobile-counter-text">1 / 9</span>
+              </span>
+              <div class="mobile-carousel-actions">
+                <button type="button" class="nav-btn carousel-ctrl-btn" onclick="moveFeedCarousel(-1)" aria-label="Anterior" title="Anterior">
+                  <i class="ti ti-chevron-left"></i>
+                </button>
+                <button type="button" class="nav-btn carousel-ctrl-btn" onclick="moveFeedCarousel(1)" aria-label="Siguiente" title="Siguiente">
+                  <i class="ti ti-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="feed-carousel-viewport mobile-viewport" id="mobile-carousel-viewport">
+              <div id="public-feed-carousel-mobile" class="feed-carousel-track mobile-track">
+                ${renderSkeletonCards(1)}
+              </div>
+            </div>
+            <div class="feed-carousel-pagination" id="feed-carousel-pagination-mobile"></div>
+          </div>
         </div>
       </div>
 
@@ -238,14 +267,19 @@ export async function renderHomeScreen() {
 // PUBLIC FEED — CARRUSEL INFINITO (Últimas 9 encuestas, 20s auto-rotate)
 // ============================================================
 
+// ============================================================
+// PUBLIC FEED â€” CARRUSEL DE ENCUESTAS PÃšBLICAS
+// (Desktop: 3 por vista | Celular: 1 por vista, pasan las 9)
+// ============================================================
+
 let _rawAllPublicSurveys = [];
 let _allPublicSurveys = [];
 let _carouselSurveys = [];
-let _carouselCurrentIndex = 0;
-let _carouselCloneCount = 0;
+let _desktopIndex = 0;
+let _mobileIndex = 0;
 let _carouselTimer = null;
 let _carouselHovered = false;
-const CAROUSEL_INTERVAL_MS = 20000; // 20 segundos para que dé tiempo de leer
+const CAROUSEL_INTERVAL_MS = 8500; // 8.5s auto-play para lectura cÃ³moda
 
 // Skeleton placeholder para carga de tarjetas en carrusel
 export function renderSkeletonCards(count = 3) {
@@ -267,9 +301,24 @@ export function renderSkeletonCards(count = 3) {
   `).join('');
 }
 
+function isMobileMode() {
+  return window.innerWidth <= 768;
+}
+
+function getDesktopTotalSteps() {
+  if (!_carouselSurveys || !_carouselSurveys.length) return 0;
+  return Math.ceil(_carouselSurveys.length / 3);
+}
+
+function getMobileTotalSteps() {
+  if (!_carouselSurveys || !_carouselSurveys.length) return 0;
+  return _carouselSurveys.length;
+}
+
 async function loadPublicFeed(forceRefresh = false) {
-  const track = document.getElementById('public-feed-carousel');
-  if (!track) return;
+  const trackD = document.getElementById('public-feed-carousel-desktop');
+  const trackM = document.getElementById('public-feed-carousel-mobile');
+  if (!trackD && !trackM) return;
 
   // Stale-While-Revalidate: Si ya tenemos encuestas en memoria, actualizamos contador
   if (!forceRefresh && _allPublicSurveys && _allPublicSurveys.length > 0) {
@@ -280,7 +329,7 @@ async function loadPublicFeed(forceRefresh = false) {
 
   try {
     const surveys = await getPublicSurveys();
-    // Ordenar de forma descendente por fecha de creación (las más nuevas primero)
+    // Ordenar descendente: las mÃ¡s nuevas primero
     const sorted = [...(surveys || [])].sort((a, b) => {
       const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
@@ -288,7 +337,7 @@ async function loadPublicFeed(forceRefresh = false) {
     });
 
     _rawAllPublicSurveys = sorted;
-    // Límite: solamente las últimas 9 encuestas públicas creadas
+    // LÃ­mite estricto: solo las Ãºltimas 9 encuestas pÃºblicas
     _allPublicSurveys = sorted.slice(0, 9);
 
     const count = document.getElementById('feed-count');
@@ -296,67 +345,86 @@ async function loadPublicFeed(forceRefresh = false) {
 
     renderFeedCarousel(_allPublicSurveys);
   } catch(e) {
-    console.error('Error al cargar feed público:', e);
-    if (track && (!_allPublicSurveys || _allPublicSurveys.length === 0)) {
-      track.innerHTML = `<p class="text-muted" style="padding:2rem;text-align:center">${t('feed.emptyTitle')}</p>`;
+    console.error('Error al cargar feed pÃºblico:', e);
+    const emptyMsg = `<p class="text-muted" style="padding:2rem;text-align:center">${t('feed.emptyTitle')}</p>`;
+    if (trackD && (!_allPublicSurveys || _allPublicSurveys.length === 0)) trackD.innerHTML = emptyMsg;
+    if (trackM && (!_allPublicSurveys || _allPublicSurveys.length === 0)) trackM.innerHTML = emptyMsg;
+  }
+}
+
+function updateCarouselPosition(animate = true) {
+  // 1. Carrusel Desktop (tandas de 3)
+  const trackD = document.getElementById('public-feed-carousel-desktop');
+  const dSteps = getDesktopTotalSteps();
+  if (trackD && dSteps > 0) {
+    _desktopIndex = ((_desktopIndex % dSteps) + dSteps) % dSteps;
+    trackD.style.transition = animate ? 'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1)' : 'none';
+    trackD.style.transform = `translateX(-${_desktopIndex * 100}%)`;
+
+    const dDots = document.querySelectorAll('#feed-carousel-pagination-desktop .feed-carousel-dot');
+    dDots.forEach((dot, i) => {
+      if (i === _desktopIndex) dot.classList.add('active');
+      else dot.classList.remove('active');
+    });
+  }
+
+  // 2. Carrusel MÃ³vil (1 por 1, pasan las 9)
+  const trackM = document.getElementById('public-feed-carousel-mobile');
+  const mSteps = getMobileTotalSteps();
+  if (trackM && mSteps > 0) {
+    _mobileIndex = ((_mobileIndex % mSteps) + mSteps) % mSteps;
+    trackM.style.transition = animate ? 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)' : 'none';
+    trackM.style.transform = `translateX(-${_mobileIndex * 100}%)`;
+
+    const mDots = document.querySelectorAll('#feed-carousel-pagination-mobile .feed-carousel-dot');
+    mDots.forEach((dot, i) => {
+      if (i === _mobileIndex) dot.classList.add('active');
+      else dot.classList.remove('active');
+    });
+
+    const counterText = document.getElementById('mobile-counter-text');
+    if (counterText) {
+      counterText.textContent = `${_mobileIndex + 1} / ${mSteps}`;
     }
   }
 }
 
-function getCarouselStep() {
-  const track = document.getElementById('public-feed-carousel');
-  if (!track || !track.children.length) return 0;
-  if (track.children.length > 1) {
-    const c0 = track.children[0];
-    const c1 = track.children[1];
-    const step = c1.offsetLeft - c0.offsetLeft;
-    if (step > 0) return step;
-    const r0 = c0.getBoundingClientRect();
-    const r1 = c1.getBoundingClientRect();
-    const bStep = Math.abs(r1.left - r0.left);
-    if (bStep > 0) return bStep;
-  }
-  return track.children[0].offsetWidth;
-}
-
-function updateCarouselPosition(animate = true) {
-  const track = document.getElementById('public-feed-carousel');
-  if (!track || !track.children.length) return;
-
-  const step = getCarouselStep();
-  if (step <= 0) {
-    requestAnimationFrame(() => updateCarouselPosition(animate));
-    return;
-  }
-
-  if (animate) {
-    track.style.transition = 'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1)';
-  } else {
-    track.style.transition = 'none';
-  }
-  track.style.transform = `translateX(-${_carouselCurrentIndex * step}px)`;
-
-  updateCarouselPagination();
-}
-
 function updateCarouselPagination() {
-  const dots = document.querySelectorAll('.feed-carousel-dot');
-  if (!dots.length || !_carouselSurveys.length) return;
-  const N = _carouselSurveys.length;
-  const realIdx = ((_carouselCurrentIndex - _carouselCloneCount) % N + N) % N;
-  dots.forEach((d, i) => {
-    if (i === realIdx) d.classList.add('active');
-    else d.classList.remove('active');
-  });
+  const dSteps = getDesktopTotalSteps();
+  const mSteps = getMobileTotalSteps();
+
+  const pagD = document.getElementById('feed-carousel-pagination-desktop');
+  if (pagD) {
+    pagD.innerHTML = dSteps > 1
+      ? Array.from({ length: dSteps }).map((_, i) => `
+          <button type="button" class="feed-carousel-dot ${i === _desktopIndex ? 'active' : ''}" onclick="goToFeedSlide(${i}, 'desktop')" aria-label="Tanda ${i + 1}"></button>
+        `).join('')
+      : '';
+  }
+
+  const pagM = document.getElementById('feed-carousel-pagination-mobile');
+  if (pagM) {
+    pagM.innerHTML = mSteps > 1
+      ? Array.from({ length: mSteps }).map((_, i) => `
+          <button type="button" class="feed-carousel-dot ${i === _mobileIndex ? 'active' : ''}" onclick="goToFeedSlide(${i}, 'mobile')" aria-label="Encuesta ${i + 1}"></button>
+        `).join('')
+      : '';
+  }
+
+  const counterText = document.getElementById('mobile-counter-text');
+  if (counterText && mSteps > 0) {
+    counterText.textContent = `${_mobileIndex + 1} / ${mSteps}`;
+  }
 }
 
 function startCarouselTimer() {
   stopCarouselTimer();
-  if (_carouselHovered) return;
+  const mSteps = getMobileTotalSteps();
+  const dSteps = getDesktopTotalSteps();
+  if (_carouselHovered || (mSteps <= 1 && dSteps <= 1)) return;
+
   _carouselTimer = setInterval(() => {
-    if (_carouselSurveys && _carouselSurveys.length > 1) {
-      window.moveFeedCarousel(1);
-    }
+    window.moveFeedCarousel(1);
   }, CAROUSEL_INTERVAL_MS);
 }
 
@@ -373,95 +441,76 @@ function restartCarouselTimer() {
 }
 
 function setupCarouselListeners() {
-  const track = document.getElementById('public-feed-carousel');
-  if (!track || track._carouselInitialized) return;
-  track._carouselInitialized = true;
+  const trackM = document.getElementById('public-feed-carousel-mobile');
+  if (trackM && !trackM._carouselInitialized) {
+    trackM._carouselInitialized = true;
 
-  // Seamless infinite loop al terminar la transición
-  track.addEventListener('transitionend', () => {
-    if (!_carouselSurveys || _carouselSurveys.length <= 1 || _carouselCloneCount === 0) return;
-    const N = _carouselSurveys.length;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isSwiping = false;
 
-    // Pasó más allá del final hacia los clones
-    if (_carouselCurrentIndex >= _carouselCloneCount + N) {
-      _carouselCurrentIndex -= N;
-      updateCarouselPosition(false);
-    }
-    // Pasó más atrás del inicio hacia los clones
-    else if (_carouselCurrentIndex < _carouselCloneCount) {
-      _carouselCurrentIndex += N;
-      updateCarouselPosition(false);
-    }
-  });
-
-  // Gesto táctil swipe mejorado en móviles y tablets
-  let startX = 0;
-  let startY = 0;
-  let isSwiping = false;
-
-  track.addEventListener('touchstart', (e) => {
-    if (e.touches && e.touches[0]) {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    }
-    isSwiping = false;
-    window.pauseFeedCarousel();
-  }, { passive: true });
-
-  track.addEventListener('touchmove', (e) => {
-    if (e.touches && e.touches[0]) {
-      const curX = e.touches[0].clientX;
-      if (Math.abs(curX - startX) > 10) {
-        isSwiping = true;
+    trackM.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
       }
-    }
-  }, { passive: true });
+      isSwiping = false;
+      window.pauseFeedCarousel();
+    }, { passive: true });
 
-  track.addEventListener('touchend', (e) => {
-    if (e.changedTouches && e.changedTouches[0]) {
-      const endX = e.changedTouches[0].clientX;
-      const endY = e.changedTouches[0].clientY;
-      const diffX = endX - startX;
-      const diffY = endY - startY;
-
-      // Solo desplazar si el movimiento horizontal supera 35px y domina claramente sobre el vertical
-      if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY) * 1.25) {
-        if (diffX > 0) {
-          window.moveFeedCarousel(-1);
-        } else {
-          window.moveFeedCarousel(1);
+    trackM.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) {
+        const curX = e.touches[0].clientX;
+        if (Math.abs(curX - touchStartX) > 10) {
+          isSwiping = true;
         }
       }
-    }
-    // Retrasar reseteo de isSwiping para bloquear el evento 'click' sintético en móviles
-    setTimeout(() => {
-      isSwiping = false;
-    }, 120);
-    window.resumeFeedCarousel();
-  }, { passive: true });
+    }, { passive: true });
 
-  // Prevenir click accidental en la encuesta si el usuario estaba deslizando (swipe)
-  track.addEventListener('click', (e) => {
-    if (isSwiping) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, true);
+    trackM.addEventListener('touchend', (e) => {
+      if (e.changedTouches && e.changedTouches[0]) {
+        const endX = e.changedTouches[0].clientX;
+        const endY = e.changedTouches[0].clientY;
+        const diffX = endX - touchStartX;
+        const diffY = endY - touchStartY;
+
+        // Desplazar si el swipe horizontal supera 35px y supera al vertical
+        if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY) * 1.2) {
+          if (diffX < 0) {
+            window.moveFeedCarousel(1);
+          } else {
+            window.moveFeedCarousel(-1);
+          }
+        }
+      }
+      setTimeout(() => { isSwiping = false; }, 120);
+      window.resumeFeedCarousel();
+    }, { passive: true });
+
+    // Prevenir click accidental en tarjeta al realizar swipe
+    trackM.addEventListener('click', (e) => {
+      if (isSwiping) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
 }
 
 function renderFeedCarousel(surveys) {
-  const track = document.getElementById('public-feed-carousel');
-  const pagination = document.getElementById('feed-carousel-pagination');
-  const prevBtn = document.getElementById('feed-carousel-prev');
-  const nextBtn = document.getElementById('feed-carousel-next');
-  if (!track) return;
+  const trackD = document.getElementById('public-feed-carousel-desktop');
+  const trackM = document.getElementById('public-feed-carousel-mobile');
+  const prevBtnD = document.getElementById('feed-carousel-prev-desktop');
+  const nextBtnD = document.getElementById('feed-carousel-next-desktop');
 
   stopCarouselTimer();
 
-  if (!surveys || !surveys.length) {
-    track.style.transition = 'none';
-    track.style.transform = 'none';
-    track.innerHTML = `
+  // Limitar estrictamente a las Ãºltimas 9 encuestas pÃºblicas
+  const list = (surveys || []).slice(0, 9);
+  _carouselSurveys = list;
+
+  if (!list.length) {
+    const emptyHtml = `
       <div class="empty-state" style="width:100%;margin:2rem 0">
         <i class="ti ti-search-off"></i>
         <h3>${t('feed.emptyTitle')}</h3>
@@ -470,72 +519,72 @@ function renderFeedCarousel(surveys) {
           <i class="ti ti-plus"></i> ${t('hero.loggedCreate')}
         </button>
       </div>`;
-    if (pagination) pagination.innerHTML = '';
-    if (prevBtn) prevBtn.style.display = 'none';
-    if (nextBtn) nextBtn.style.display = 'none';
+    if (trackD) {
+      trackD.style.transition = 'none';
+      trackD.style.transform = 'none';
+      trackD.innerHTML = emptyHtml;
+    }
+    if (trackM) {
+      trackM.style.transition = 'none';
+      trackM.style.transform = 'none';
+      trackM.innerHTML = emptyHtml;
+    }
+    if (prevBtnD) prevBtnD.style.display = 'none';
+    if (nextBtnD) nextBtnD.style.display = 'none';
+    updateCarouselPagination();
     return;
   }
 
-  _carouselSurveys = surveys;
-
-  // Caso con 1 sola encuesta: vista fija centrada
-  if (surveys.length === 1) {
-    _carouselCloneCount = 0;
-    _carouselCurrentIndex = 0;
-    track.style.transition = 'none';
-    track.style.transform = 'none';
-    track.innerHTML = `<div class="feed-carousel-slide" style="max-width:380px;margin:0 auto">${renderFeedCard(surveys[0])}</div>`;
-    if (pagination) pagination.innerHTML = '';
-    if (prevBtn) prevBtn.style.display = 'none';
-    if (nextBtn) nextBtn.style.display = 'none';
-    return;
-  }
-
-  if (prevBtn) prevBtn.style.display = 'flex';
-  if (nextBtn) nextBtn.style.display = 'flex';
-
-  // Configurar clones para carrusel infinito suave (3 clones de margen)
-  const cloneCount = Math.min(3, surveys.length);
-  _carouselCloneCount = cloneCount;
-  _carouselCurrentIndex = cloneCount;
-
-  const slides = [
-    ...surveys.slice(-cloneCount),
-    ...surveys,
-    ...surveys.slice(0, cloneCount)
-  ];
-
-  track.innerHTML = slides.map(s => `
+  // Generar HTML de diapositivas horizontales
+  const slidesHtml = list.map(s => `
     <div class="feed-carousel-slide">
       ${renderFeedCard(s)}
     </div>
   `).join('');
 
-  if (pagination) {
-    pagination.innerHTML = surveys.map((_, i) => `
-      <button type="button" class="feed-carousel-dot ${i === 0 ? 'active' : ''}" onclick="goToFeedSlide(${i})" aria-label="Ir a diapositiva ${i + 1}"></button>
-    `).join('');
-  }
+  if (trackD) trackD.innerHTML = slidesHtml;
+  if (trackM) trackM.innerHTML = slidesHtml;
+
+  _desktopIndex = 0;
+  _mobileIndex = 0;
 
   setupCarouselListeners();
+  updateCarouselPagination();
+  updateCarouselPosition(false);
 
-  // Posicionar en el primer elemento real sin parpadeo
-  setTimeout(() => {
-    updateCarouselPosition(false);
+  const dSteps = getDesktopTotalSteps();
+  if (prevBtnD) prevBtnD.style.display = dSteps > 1 ? 'flex' : 'none';
+  if (nextBtnD) nextBtnD.style.display = dSteps > 1 ? 'flex' : 'none';
+
+  if (list.length > 1) {
     startCarouselTimer();
-  }, 40);
+  }
 }
 
 window.moveFeedCarousel = function(direction) {
-  if (!_carouselSurveys || _carouselSurveys.length <= 1) return;
-  _carouselCurrentIndex += direction;
+  if (isMobileMode()) {
+    const mSteps = getMobileTotalSteps();
+    if (mSteps <= 1) return;
+    _mobileIndex = (_mobileIndex + direction + mSteps) % mSteps;
+  } else {
+    const dSteps = getDesktopTotalSteps();
+    if (dSteps <= 1) return;
+    _desktopIndex = (_desktopIndex + direction + dSteps) % dSteps;
+  }
   updateCarouselPosition(true);
   restartCarouselTimer();
 };
 
-window.goToFeedSlide = function(realIdx) {
-  if (!_carouselSurveys || _carouselSurveys.length <= 1) return;
-  _carouselCurrentIndex = _carouselCloneCount + realIdx;
+window.goToFeedSlide = function(targetIdx, mode) {
+  if (mode === 'mobile' || (mode !== 'desktop' && isMobileMode())) {
+    const mSteps = getMobileTotalSteps();
+    if (mSteps <= 1) return;
+    _mobileIndex = Math.max(0, Math.min(targetIdx, mSteps - 1));
+  } else {
+    const dSteps = getDesktopTotalSteps();
+    if (dSteps <= 1) return;
+    _desktopIndex = Math.max(0, Math.min(targetIdx, dSteps - 1));
+  }
   updateCarouselPosition(true);
   restartCarouselTimer();
 };
@@ -547,21 +596,26 @@ window.pauseFeedCarousel = function() {
 
 window.resumeFeedCarousel = function() {
   _carouselHovered = false;
-  startCarouselTimer();
+  const mSteps = getMobileTotalSteps();
+  const dSteps = getDesktopTotalSteps();
+  if (mSteps > 1 || dSteps > 1) {
+    startCarouselTimer();
+  }
 };
 
-// Reajustar posición al redimensionar ventana u orientar móvil
+// Reajustar al redimensionar u orientar el dispositivo
 let _carouselResizeTimer = null;
-const handleCarouselResize = () => {
+window.addEventListener('resize', () => {
   if (_carouselResizeTimer) clearTimeout(_carouselResizeTimer);
   _carouselResizeTimer = setTimeout(() => {
-    if (_carouselSurveys && _carouselSurveys.length > 1) {
-      updateCarouselPosition(false);
-    }
-  }, 80);
-};
-window.addEventListener('resize', handleCarouselResize);
-window.addEventListener('orientationchange', handleCarouselResize);
+    updateCarouselPosition(false);
+  }, 100);
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    updateCarouselPosition(false);
+  }, 150);
+});
 
 // Helper para sanitizar cadenas HTML
 function escapeHtml(str) {
