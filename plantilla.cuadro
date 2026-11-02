@@ -1,0 +1,12 @@
+# title: Reporte Ejecutivo de Operaciones
+# subtitle: Dirección de Auditoría y Control - 2026
+# theme: ocean
+# orientation: portrait
+# widths: 15%, 30%, 25%, 15%, 15%
+
+[ID | Responsable | Área | Presupuesto ($) | Estado]
+OP-01 | María González | Ciberseguridad | $24.500 | Aprobado
+OP-02 | Julián Soria | Infraestructura | $58.000 | En Ejecución
+OP-03 | Laura Benítez | Desarrollo Cloud | $32.200 | Pendiente
+OP-04 | Carlos Rivas | Arquitectura de Datos | $41.800 | Completado
+OP-05 | Patricia Vega | Soporte y Operaciones | $18.900 | Aprobado
