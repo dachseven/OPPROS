@@ -71,6 +71,7 @@ input, textarea, select {
 [data-theme="light"] .take-textarea,
 [data-theme="light"] .form-input,
 [data-theme="light"] .form-textarea {
+  color-scheme: light;
   background-color: #FFFFFF !important;
   color: #1C1917 !important;
 }

@@ -883,3 +883,760 @@
 [data-ui-style="classic"] {
   /* Conserva al 100% el diseño original sin ninguna sobreescritura */
 }
+
+/* ══════════════════════════════════════════════════════════════
+   5. NOVA STUDIO — DISEÑO PROPIO RADICAL
+   (Editorial magazine layout, dos columnas, tipografía editorial
+    de gran escala, orbs de luz, masonry feed, microinteracciones
+    premium. Nada que ver con lo anterior.)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─── VARIABLES & BASE ─────────────────────────────────────── */
+[data-ui-style="nova"] {
+  --nova-radius: 0px;
+  --nova-radius-sm: 0px;
+  --nova-radius-card: 2px;
+  --nova-font-display: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
+  --nova-font-body: 'DM Sans', 'Inter', sans-serif;
+  --nova-font-mono: 'DM Mono', 'JetBrains Mono', monospace;
+  --nova-transition: all 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+  font-family: var(--nova-font-body) !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Google Fonts import hint (ya cargadas en index.html, DM Sans via cdn) */
+
+/* ─── KEYFRAMES ─────────────────────────────────────────────── */
+@keyframes nova-orb-pulse {
+  0%, 100% { transform: scale(1) translate(0,0); opacity: 0.55; }
+  33%       { transform: scale(1.08) translate(12px,-8px); opacity: 0.7; }
+  66%       { transform: scale(0.95) translate(-8px,14px); opacity: 0.45; }
+}
+@keyframes nova-grid-slide {
+  from { background-position: 0 0; }
+  to   { background-position: 60px 60px; }
+}
+@keyframes nova-fadein-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes nova-line-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes nova-number-tick {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes nova-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+@keyframes nova-badge-slide {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── NAV: BARRA EDITORIAL FULL-WIDTH ──────────────────────── */
+[data-ui-style="nova"] nav {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 999 !important;
+  height: 56px !important;
+  background: var(--bg) !important;
+  border-bottom: 1.5px solid var(--border) !important;
+  padding: 0 2rem !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+}
+
+[data-ui-style="nova"][data-theme="light"] nav {
+  background: #FAFAF8 !important;
+  border-bottom: 1.5px solid #E8E5DF !important;
+}
+
+[data-ui-style="nova"][data-theme="dark"] nav {
+  background: #0E0E10 !important;
+  border-bottom: 1.5px solid rgba(255,255,255,0.08) !important;
+}
+
+[data-ui-style="nova"] .nav-logo {
+  font-family: var(--nova-font-display) !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em !important;
+  color: var(--text) !important;
+  text-transform: uppercase !important;
+  position: relative !important;
+}
+
+[data-ui-style="nova"] .nav-logo::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: -2px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 2px !important;
+  background: var(--primary) !important;
+  transform: scaleX(0) !important;
+  transform-origin: left !important;
+  transition: transform 0.25s ease !important;
+}
+
+[data-ui-style="nova"] .nav-logo:hover::after {
+  transform: scaleX(1) !important;
+}
+
+[data-ui-style="nova"] .nav-btn {
+  border-radius: 0 !important;
+  font-family: var(--nova-font-body) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  padding: 8px 16px !important;
+  border: 1.5px solid transparent !important;
+  background: transparent !important;
+  color: var(--text2) !important;
+  transition: var(--nova-transition) !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style="nova"] .nav-btn:hover {
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+[data-ui-style="nova"] .nav-btn.primary {
+  background: var(--primary) !important;
+  color: #fff !important;
+  border-color: var(--primary) !important;
+  font-weight: 700 !important;
+}
+
+[data-ui-style="nova"] .nav-btn.primary:hover {
+  filter: brightness(1.12) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ─── HOME HERO: 2 COLUMNAS EDITORIAL ──────────────────────── */
+[data-ui-style="nova"] #home-screen {
+  background: var(--bg) !important;
+}
+
+[data-ui-style="nova"] .home-hero {
+  display: grid !important;
+  grid-template-columns: 1fr 420px !important;
+  grid-template-rows: auto !important;
+  grid-template-areas:
+    "badge  visual"
+    "title  visual"
+    "sub    visual"
+    "btns   visual"
+    "stats  stats" !important;
+  column-gap: 4rem !important;
+  row-gap: 0 !important;
+  align-items: start !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding: 5rem 2rem 3rem !important;
+  text-align: left !important;
+  background: none !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+/* Badge: etiqueta superior */
+[data-ui-style="nova"] .hero-badge {
+  grid-area: badge !important;
+  align-self: end !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--primary) !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin-bottom: 1.2rem !important;
+  animation: nova-badge-slide 0.5s ease both !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style="nova"] .hero-badge::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 20px !important;
+  height: 2px !important;
+  background: var(--primary) !important;
+}
+
+/* Título principal: gigante */
+[data-ui-style="nova"] .home-hero h1 {
+  grid-area: title !important;
+  font-family: var(--nova-font-display) !important;
+  font-size: clamp(2.6rem, 5vw, 4.4rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.05em !important;
+  line-height: 1.0 !important;
+  color: var(--text) !important;
+  margin-bottom: 1.2rem !important;
+  animation: nova-fadein-up 0.55s ease 0.1s both !important;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: unset !important;
+}
+
+[data-ui-style="nova"][data-theme="dark"] .home-hero h1 {
+  color: #F5F5F4 !important;
+}
+
+/* Subtítulo */
+[data-ui-style="nova"] .home-hero p {
+  grid-area: sub !important;
+  font-size: 1rem !important;
+  line-height: 1.65 !important;
+  color: var(--text2) !important;
+  max-width: 460px !important;
+  margin-bottom: 2rem !important;
+  animation: nova-fadein-up 0.55s ease 0.2s both !important;
+}
+
+/* Botones */
+[data-ui-style="nova"] .hero-btns {
+  grid-area: btns !important;
+  display: flex !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  animation: nova-fadein-up 0.55s ease 0.3s both !important;
+}
+
+[data-ui-style="nova"] .hero-btn,
+[data-ui-style="nova"] .hero-btn.white,
+[data-ui-style="nova"] .hero-btn.outline {
+  border-radius: 0 !important;
+  font-family: var(--nova-font-body) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 13px 28px !important;
+  border: 1.5px solid var(--primary) !important;
+  transition: var(--nova-transition) !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+[data-ui-style="nova"] .hero-btn.white {
+  background: var(--primary) !important;
+  color: #fff !important;
+}
+
+[data-ui-style="nova"] .hero-btn.white:hover {
+  background: transparent !important;
+  color: var(--primary) !important;
+  transform: translateY(-2px) !important;
+}
+
+[data-ui-style="nova"] .hero-btn.outline {
+  background: transparent !important;
+  color: var(--primary) !important;
+  border-color: var(--border) !important;
+}
+
+[data-ui-style="nova"] .hero-btn.outline:hover {
+  border-color: var(--primary) !important;
+  color: var(--text) !important;
+}
+
+/* Visual column: panel decorativo derecho */
+[data-ui-style="nova"] .home-hero::before {
+  content: "" !important;
+  grid-area: visual !important;
+  display: block !important;
+  align-self: stretch !important;
+  border-radius: 0 !important;
+  min-height: 320px !important;
+  background:
+    radial-gradient(ellipse 70% 60% at 60% 40%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 30% 70%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
+    var(--surface) !important;
+  border: 1.5px solid var(--border) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+[data-ui-style="nova"][data-theme="dark"] .home-hero::before {
+  background:
+    radial-gradient(ellipse 70% 60% at 60% 40%, color-mix(in srgb, var(--primary) 28%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 30% 70%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%),
+    #141416 !important;
+  border-color: rgba(255,255,255,0.07) !important;
+}
+
+/* Stats: barra horizontal elegante en fondo */
+[data-ui-style="nova"] .hero-stats {
+  grid-area: stats !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+  gap: 0 !important;
+  margin-top: 3rem !important;
+  border-top: 1.5px solid var(--border) !important;
+  padding-top: 2rem !important;
+  animation: nova-fadein-up 0.55s ease 0.4s both !important;
+}
+
+[data-ui-style="nova"] .hero-stat {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  padding: 0 2rem 0 0 !important;
+  border-right: 1.5px solid var(--border) !important;
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style="nova"] .hero-stat:first-child {
+  padding-left: 0 !important;
+}
+
+[data-ui-style="nova"] .hero-stat:last-child {
+  border-right: none !important;
+}
+
+[data-ui-style="nova"] .hero-stat strong,
+[data-ui-style="nova"] .hero-stat .stat-num {
+  font-family: var(--nova-font-display) !important;
+  font-size: 2rem !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.04em !important;
+  color: var(--text) !important;
+  line-height: 1 !important;
+  animation: nova-number-tick 0.5s ease both !important;
+}
+
+[data-ui-style="nova"] .hero-stat span,
+[data-ui-style="nova"] .hero-stat .stat-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--text3) !important;
+}
+
+/* ─── SEPARADOR TICKER ──────────────────────────────────────── */
+[data-ui-style="nova"] .home-hero + * {
+  /* espacio antes del feed */
+  padding-top: 0 !important;
+}
+
+/* ─── ENCABEZADO DE SECCIÓN (h2 del feed) ───────────────────── */
+[data-ui-style="nova"] #home-screen h2,
+[data-ui-style="nova"] #home-screen .section-title {
+  font-family: var(--nova-font-display) !important;
+  font-size: 1.6rem !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.04em !important;
+  color: var(--text) !important;
+  position: relative !important;
+  padding-bottom: 0.6rem !important;
+  margin-bottom: 1.5rem !important;
+}
+
+[data-ui-style="nova"] #home-screen h2::after,
+[data-ui-style="nova"] #home-screen .section-title::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 2.5rem !important;
+  height: 2px !important;
+  background: var(--primary) !important;
+  transform-origin: left !important;
+  animation: nova-line-grow 0.4s ease both !important;
+}
+
+/* ─── FEED GRID: COLUMNS MASONRY ────────────────────────────── */
+[data-ui-style="nova"] .feed-grid,
+[data-ui-style="nova"] #surveys-grid {
+  columns: 3 280px !important;
+  column-gap: 1.2rem !important;
+  display: block !important;
+  gap: unset !important;
+  grid-template-columns: unset !important;
+}
+
+[data-ui-style="nova"] .feed-card {
+  break-inside: avoid !important;
+  display: block !important;
+  margin-bottom: 1.2rem !important;
+  border-radius: var(--nova-radius-card) !important;
+  border: 1.5px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+  transition: var(--nova-transition) !important;
+  overflow: hidden !important;
+  position: relative !important;
+  animation: nova-fadein-up 0.45s ease both !important;
+}
+
+[data-ui-style="nova"] .feed-card:nth-child(1)  { animation-delay: 0.04s !important; }
+[data-ui-style="nova"] .feed-card:nth-child(2)  { animation-delay: 0.08s !important; }
+[data-ui-style="nova"] .feed-card:nth-child(3)  { animation-delay: 0.12s !important; }
+[data-ui-style="nova"] .feed-card:nth-child(4)  { animation-delay: 0.16s !important; }
+[data-ui-style="nova"] .feed-card:nth-child(5)  { animation-delay: 0.20s !important; }
+[data-ui-style="nova"] .feed-card:nth-child(6)  { animation-delay: 0.24s !important; }
+
+/* Accent bar top */
+[data-ui-style="nova"] .feed-card::before {
+  content: "" !important;
+  display: block !important;
+  height: 2px !important;
+  width: 0 !important;
+  background: var(--primary) !important;
+  transition: width 0.3s ease !important;
+}
+
+[data-ui-style="nova"] .feed-card:hover::before {
+  width: 100% !important;
+}
+
+[data-ui-style="nova"] .feed-card:hover {
+  border-color: var(--primary) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 8px 32px -8px color-mix(in srgb, var(--primary) 25%, transparent) !important;
+}
+
+[data-ui-style="nova"] .feed-card-header {
+  padding: 1rem 1.1rem 0.6rem !important;
+  border-bottom: none !important;
+  background: none !important;
+}
+
+[data-ui-style="nova"] .feed-card-title {
+  font-family: var(--nova-font-display) !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text) !important;
+  line-height: 1.3 !important;
+  margin-bottom: 0.4rem !important;
+}
+
+[data-ui-style="nova"] .feed-card-meta {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--text3) !important;
+}
+
+[data-ui-style="nova"] .feed-card-body {
+  padding: 0.5rem 1.1rem 0.8rem !important;
+  font-size: 13px !important;
+  color: var(--text2) !important;
+  line-height: 1.55 !important;
+}
+
+[data-ui-style="nova"] .feed-card-footer {
+  padding: 0.75rem 1.1rem !important;
+  border-top: 1.5px solid var(--border) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.5rem !important;
+  background: none !important;
+}
+
+/* ─── BOTONES GLOBALES ──────────────────────────────────────── */
+[data-ui-style="nova"] .btn-sm,
+[data-ui-style="nova"] .btn-primary-sm,
+[data-ui-style="nova"] button.btn-sm,
+[data-ui-style="nova"] a.btn-sm {
+  border-radius: 0 !important;
+  font-family: var(--nova-font-body) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  border: 1.5px solid var(--border) !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  padding: 7px 14px !important;
+  transition: var(--nova-transition) !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+[data-ui-style="nova"] .btn-sm:hover {
+  border-color: var(--text) !important;
+  background: var(--text) !important;
+  color: var(--bg) !important;
+}
+
+[data-ui-style="nova"] .btn-primary-sm,
+[data-ui-style="nova"] .btn-sm.primary {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #fff !important;
+}
+
+[data-ui-style="nova"] .btn-primary-sm:hover,
+[data-ui-style="nova"] .btn-sm.primary:hover {
+  filter: brightness(1.12) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ─── INPUTS & FORMS ────────────────────────────────────────── */
+[data-ui-style="nova"] .form-input,
+[data-ui-style="nova"] .form-textarea,
+[data-ui-style="nova"] .form-select,
+[data-ui-style="nova"] .take-input,
+[data-ui-style="nova"] .take-textarea,
+[data-ui-style="nova"] input,
+[data-ui-style="nova"] textarea,
+[data-ui-style="nova"] select {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--border) !important;
+  font-family: var(--nova-font-body) !important;
+  font-size: 13.5px !important;
+  transition: border-color 0.2s ease !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style="nova"] .form-input:focus,
+[data-ui-style="nova"] .form-textarea:focus,
+[data-ui-style="nova"] .take-input:focus,
+[data-ui-style="nova"] .take-textarea:focus,
+[data-ui-style="nova"] input:focus,
+[data-ui-style="nova"] textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Textarea fix light mode */
+[data-ui-style="nova"][data-theme="light"] .take-input,
+[data-ui-style="nova"][data-theme="light"] .take-textarea,
+[data-ui-style="nova"][data-theme="light"] input,
+[data-ui-style="nova"][data-theme="light"] textarea {
+  background-color: #fff !important;
+  color: #1C1917 !important;
+}
+
+[data-ui-style="nova"][data-theme="dark"] .take-input,
+[data-ui-style="nova"][data-theme="dark"] .take-textarea,
+[data-ui-style="nova"][data-theme="dark"] input,
+[data-ui-style="nova"][data-theme="dark"] textarea {
+  background-color: #0E0E10 !important;
+  color: #F5F5F4 !important;
+}
+
+/* ─── TAKE/SURVEY CARDS ─────────────────────────────────────── */
+[data-ui-style="nova"] .take-card {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+  transition: var(--nova-transition) !important;
+  padding: 1.5rem !important;
+}
+
+[data-ui-style="nova"] .take-card:hover {
+  border-color: var(--primary) !important;
+}
+
+[data-ui-style="nova"] .take-question-badge {
+  display: inline-block !important;
+  background: var(--primary) !important;
+  color: #fff !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  padding: 3px 10px !important;
+  border-radius: 0 !important;
+  margin-bottom: 0.6rem !important;
+}
+
+[data-ui-style="nova"] .take-option {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--border) !important;
+  font-size: 13.5px !important;
+  transition: var(--nova-transition) !important;
+}
+
+[data-ui-style="nova"] .take-option:hover,
+[data-ui-style="nova"] .take-option.selected {
+  border-color: var(--primary) !important;
+  background: color-mix(in srgb, var(--primary) 8%, transparent) !important;
+}
+
+/* ─── FAQ / ACCORDEON ───────────────────────────────────────── */
+[data-ui-style="nova"] .faq-section {
+  max-width: 760px !important;
+  margin: 0 auto !important;
+}
+
+[data-ui-style="nova"] .faq-item {
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1.5px solid var(--border) !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+[data-ui-style="nova"] .faq-item:first-child {
+  border-top: 1.5px solid var(--border) !important;
+}
+
+[data-ui-style="nova"] .faq-question {
+  padding: 1.2rem 0 !important;
+  font-family: var(--nova-font-display) !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  background: none !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  transition: color 0.2s ease !important;
+}
+
+[data-ui-style="nova"] .faq-question:hover {
+  color: var(--primary) !important;
+}
+
+[data-ui-style="nova"] .faq-icon {
+  flex-shrink: 0 !important;
+  width: 20px !important;
+  height: 20px !important;
+  border: 1.5px solid currentColor !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  background: none !important;
+  transition: transform 0.25s ease !important;
+}
+
+[data-ui-style="nova"] .faq-item.open .faq-icon {
+  transform: rotate(45deg) !important;
+}
+
+[data-ui-style="nova"] .faq-answer {
+  padding: 0 0 1.2rem !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+  color: var(--text2) !important;
+  background: none !important;
+  border-radius: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  transition: max-height 0.35s cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+[data-ui-style="nova"] .faq-item.open .faq-answer {
+  max-height: 500px !important;
+}
+
+/* ─── PROFILE / ADMIN ───────────────────────────────────────── */
+[data-ui-style="nova"] .profile-header-card {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style="nova"] .profile-layout {
+  gap: 1.5rem !important;
+}
+
+/* ─── TARJETAS GENERALES ─────────────────────────────────────── */
+[data-ui-style="nova"] .card,
+[data-ui-style="nova"] [class*="card"] {
+  border-radius: var(--nova-radius-card) !important;
+}
+
+/* ─── SCROLLBAR SUTIL ────────────────────────────────────────── */
+[data-ui-style="nova"] ::-webkit-scrollbar {
+  width: 5px !important;
+  height: 5px !important;
+}
+
+[data-ui-style="nova"] ::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+[data-ui-style="nova"] ::-webkit-scrollbar-thumb {
+  background: var(--border) !important;
+  border-radius: 0 !important;
+}
+
+[data-ui-style="nova"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--text3) !important;
+}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  [data-ui-style="nova"] .home-hero {
+    grid-template-columns: 1fr !important;
+    grid-template-areas:
+      "badge"
+      "title"
+      "sub"
+      "btns"
+      "stats" !important;
+    padding: 3rem 1.2rem 2rem !important;
+  }
+
+  [data-ui-style="nova"] .home-hero::before {
+    display: none !important;
+  }
+
+  [data-ui-style="nova"] .feed-grid,
+  [data-ui-style="nova"] #surveys-grid {
+    columns: 2 220px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  [data-ui-style="nova"] .home-hero {
+    padding: 2rem 1rem 1.5rem !important;
+  }
+
+  [data-ui-style="nova"] .home-hero h1 {
+    font-size: 2.1rem !important;
+  }
+
+  [data-ui-style="nova"] .feed-grid,
+  [data-ui-style="nova"] #surveys-grid {
+    columns: 1 !important;
+  }
+
+  [data-ui-style="nova"] .hero-stat {
+    border-right: none !important;
+    border-bottom: 1.5px solid var(--border) !important;
+    padding: 0.8rem 0 !important;
+  }
+
+  [data-ui-style="nova"] nav {
+    padding: 0 1rem !important;
+  }
+}
+
