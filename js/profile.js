@@ -268,6 +268,12 @@ export async function renderProfileScreen(targetUid) {
 
   let adminThemeTabHtml = '';
   if (isOwn) {
+    let currentSavedStyle = 'classic';
+    try {
+      const savedCfg = JSON.parse(localStorage.getItem('oppros_admin_theme') || '{}');
+      if (savedCfg.uiStyle) currentSavedStyle = savedCfg.uiStyle;
+    } catch(e) {}
+
     const presetButtonsHtml = Object.entries(ADMIN_THEME_PRESETS).map(([key, p]) => `
       <button class="theme-preset-btn" onclick="applyAdminPreset('${key}')" style="padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:transform .15s ease">
         <div style="position:relative;width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.15)">
@@ -296,6 +302,77 @@ export async function renderProfileScreen(targetUid) {
             <span style="background:var(--primary-light);color:var(--primary);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700">
               <i class="ti ti-lock"></i> Exclusivo Admin
             </span>
+          </div>
+
+          <!-- SELECTOR DE SISTEMA DE DISEÑO / ESTILOS -->
+          <div style="margin-bottom:2rem;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.25rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+              <div>
+                <label class="form-label" style="font-weight:800;font-size:14px;margin:0;display:flex;align-items:center;gap:6px;color:var(--text)">
+                  <i class="ti ti-layout-grid" style="color:var(--primary)"></i> Arquitectura Visual & Sistema de Diseño
+                </label>
+                <p class="text-muted" style="font-size:12px;margin:3px 0 0">
+                  Cambiá la apariencia del Home, botones y tarjetas para toda la plataforma con estéticas de nivel profesional.
+                </p>
+              </div>
+              <span id="adm-active-style-badge" style="background:var(--surface2);color:var(--text);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--border)">
+                Estilo activo: ${currentSavedStyle === 'linear' ? 'Linear Craft' : currentSavedStyle === 'stripe' ? 'Stripe Studio' : 'OPPROS Classic'}
+              </span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:14px" id="adm-style-cards-container">
+              <!-- Linear Craft -->
+              <div class="adm-style-card" id="style-card-linear" onclick="selectAdminUiStyle('linear')" style="border:2px solid ${currentSavedStyle === 'linear' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'linear' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'linear' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                    <i class="ti ti-terminal-2" style="color:var(--primary)"></i> Linear / Raycast Craft
+                  </span>
+                  <span class="style-card-check" style="display:${currentSavedStyle === 'linear' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+                </div>
+                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+                  Minimalismo técnico, micro-bordes reflectantes, cuadrícula sutil en el fondo y botones táctiles biselados.
+                </p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Bisel Táctil</span>
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Grid Reticular</span>
+                </div>
+              </div>
+
+              <!-- Stripe Studio -->
+              <div class="adm-style-card" id="style-card-stripe" onclick="selectAdminUiStyle('stripe')" style="border:2px solid ${currentSavedStyle === 'stripe' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'stripe' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'stripe' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                    <i class="ti ti-brand-stripe" style="color:var(--accent)"></i> Stripe Studio
+                  </span>
+                  <span class="style-card-check" style="display:${currentSavedStyle === 'stripe' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+                </div>
+                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+                  Corporativo FinTech de alta gama, gradientes mesh orgánicos, tipografía fluida y relieve físico real en botones.
+                </p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Relieve Físico</span>
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Mesh Gradient</span>
+                </div>
+              </div>
+
+              <!-- Oppros Classic -->
+              <div class="adm-style-card" id="style-card-classic" onclick="selectAdminUiStyle('classic')" style="border:2px solid ${currentSavedStyle === 'classic' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'classic' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'classic' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                    <i class="ti ti-sparkles" style="color:#AF3809"></i> OPPROS Classic
+                  </span>
+                  <span class="style-card-check" style="display:${currentSavedStyle === 'classic' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+                </div>
+                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+                  El diseño original de OPPROS con degradado diagonal a 135°, patrones geométricos y tarjetas clásicas.
+                </p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Estilo Original</span>
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Patrones SVG</span>
+                </div>
+              </div>
+            </div>
+            <input type="hidden" id="adm-selected-ui-style" value="${currentSavedStyle}">
           </div>
 
           <div style="margin-bottom:2rem">
@@ -1540,6 +1617,37 @@ window.applyAdminPreset = function(presetKey) {
   window.saveAdminCustomTheme();
 };
 
+window.selectAdminUiStyle = function(style) {
+  const input = document.getElementById('adm-selected-ui-style');
+  if (input) input.value = style;
+
+  ['linear', 'stripe', 'classic'].forEach(s => {
+    const card = document.getElementById(`style-card-${s}`);
+    if (!card) return;
+    const check = card.querySelector('.style-card-check');
+    if (s === style) {
+      card.style.borderColor = 'var(--primary)';
+      card.style.background = 'var(--surface)';
+      card.style.boxShadow = '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)';
+      if (check) check.style.display = 'inline-flex';
+    } else {
+      card.style.borderColor = 'var(--border)';
+      card.style.background = 'var(--surface2)';
+      card.style.boxShadow = 'none';
+      if (check) check.style.display = 'none';
+    }
+  });
+
+  const badge = document.getElementById('adm-active-style-badge');
+  if (badge) {
+    const names = { linear: 'Linear Craft', stripe: 'Stripe Studio', classic: 'OPPROS Classic' };
+    badge.textContent = 'Estilo activo: ' + (names[style] || style);
+  }
+
+  // Previsualización instantánea en vivo
+  document.documentElement.setAttribute('data-ui-style', style);
+};
+
 window.saveAdminCustomTheme = function() {
   const primary     = document.getElementById('adm-hex-primary')?.value || document.getElementById('adm-color-primary')?.value || '#C86A08';
   const bg          = document.getElementById('adm-hex-bg')?.value || document.getElementById('adm-color-bg')?.value || '#F7F5F0';
@@ -1550,14 +1658,15 @@ window.saveAdminCustomTheme = function() {
   const darkAccent  = document.getElementById('adm-hex-dark-accent')?.value || document.getElementById('adm-color-dark-accent')?.value || '#18A398';
 
   const heroPattern = document.getElementById('adm-hero-pattern')?.value || 'none';
+  const uiStyle     = document.getElementById('adm-selected-ui-style')?.value || 'classic';
 
-  const themeConfig = { primary, bg, accent, darkPrimary, darkBg, darkAccent, heroPattern };
+  const themeConfig = { primary, bg, accent, darkPrimary, darkBg, darkAccent, heroPattern, uiStyle };
   localStorage.setItem('oppros_admin_theme', JSON.stringify(themeConfig));
   applyGlobalThemeConfig(themeConfig);
 
   const status = document.getElementById('adm-theme-status');
   if (status) {
-    status.textContent = '✓ Tema global guardado y aplicado en modo claro/oscuro';
+    status.textContent = '✓ Tema y estilo global guardados y aplicados';
     setTimeout(() => { status.textContent = ''; }, 3500);
   }
 };
@@ -1584,6 +1693,8 @@ export function applyGlobalThemeConfig(cfg) {
   if (cfg.darkAccent)  root.style.setProperty('--theme-dark-accent', cfg.darkAccent);
 
   if (cfg.heroPattern) root.setAttribute('data-hero-pattern', cfg.heroPattern);
+  if (cfg.uiStyle) root.setAttribute('data-ui-style', cfg.uiStyle);
+  else root.setAttribute('data-ui-style', 'classic');
 }
 
 // Apply on load if saved
