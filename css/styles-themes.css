@@ -1949,17 +1949,18 @@
 }
 
 [data-ui-style="nova"] .nova-faq-answer {
-  max-height: 0 !important;
+  max-height: 0;
   overflow: hidden !important;
   font-size: 13.5px !important;
   line-height: 1.7 !important;
   color: var(--text2) !important;
   padding: 0 0 0 40px !important;
   background: none !important;
-  transition: max-height 0.4s cubic-bezier(0.23, 1, 0.32, 1) !important;
+  transition: max-height 0.4s cubic-bezier(0.23, 1, 0.32, 1), padding 0.4s ease !important;
 }
 
 [data-ui-style="nova"] .nova-faq-item.open .nova-faq-answer {
+  max-height: 800px;
   padding-bottom: 1.2rem !important;
 }
 
