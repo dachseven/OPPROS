@@ -1640,3 +1640,358 @@
   }
 }
 
+
+/* ──────────────────────────────────────────────────────────────
+   NOVA STUDIO — SECCIONES DINÁMICAS (features, FAQ, feed, search)
+   Inyectadas por injectNovaHomeLayout() en feed.js
+   ──────────────────────────────────────────────────────────────*/
+
+/* ─── SEARCH BAR NOVA ─────────────────────────────────────── */
+[data-ui-style="nova"] .nova-search-wrap .search-bar {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
+}
+
+[data-ui-style="nova"] .nova-search-wrap .search-bar input {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 14px !important;
+  background: transparent !important;
+}
+
+[data-ui-style="nova"] .nova-search-wrap {
+  padding: 2rem 2rem 0 !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+}
+
+/* ─── FEED SECTION NOVA ───────────────────────────────────── */
+[data-ui-style="nova"] .nova-feed-section {
+  padding: 2rem 2rem !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+}
+
+[data-ui-style="nova"] .nova-section-header h2 {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 1.1rem !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--text) !important;
+}
+
+[data-ui-style="nova"] .nova-section-header h2 i {
+  display: none !important;
+}
+
+/* Carrusel: quitar bordes redondeados */
+[data-ui-style="nova"] .feed-carousel-wrapper,
+[data-ui-style="nova"] .feed-carousel-container,
+[data-ui-style="nova"] .feed-carousel-viewport,
+[data-ui-style="nova"] .mobile-carousel-box {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style="nova"] .feed-carousel-arrow {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--border) !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 14px !important;
+}
+
+[data-ui-style="nova"] .feed-carousel-arrow:hover {
+  background: var(--text) !important;
+  color: var(--bg) !important;
+  border-color: var(--text) !important;
+}
+
+[data-ui-style="nova"] .feed-carousel-pagination .pagination-dot {
+  border-radius: 0 !important;
+  width: 20px !important;
+  height: 2px !important;
+  background: var(--border) !important;
+}
+
+[data-ui-style="nova"] .feed-carousel-pagination .pagination-dot.active {
+  background: var(--primary) !important;
+  width: 32px !important;
+}
+
+[data-ui-style="nova"] .carousel-ctrl-btn {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--border) !important;
+}
+
+[data-ui-style="nova"] .mobile-carousel-badge {
+  border-radius: 0 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 10px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+/* ─── FEATURES SECTION NOVA ───────────────────────────────── */
+[data-ui-style="nova"] .nova-features-section {
+  padding: 4rem 2rem !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  background: none !important;
+  border-top: 1.5px solid var(--border) !important;
+}
+
+[data-ui-style="nova"] .nova-features-label {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--primary) !important;
+  margin-bottom: 2.5rem !important;
+}
+
+[data-ui-style="nova"] .nova-features-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+[data-ui-style="nova"] .nova-feature-row {
+  display: grid !important;
+  grid-template-columns: 56px 1fr 48px !important;
+  align-items: start !important;
+  gap: 1.5rem !important;
+  padding: 1.8rem 0 !important;
+  border-bottom: 1.5px solid var(--border) !important;
+  transition: background 0.2s ease !important;
+  cursor: default !important;
+}
+
+[data-ui-style="nova"] .nova-feature-row:first-child {
+  border-top: 1.5px solid var(--border) !important;
+}
+
+[data-ui-style="nova"] .nova-feature-row:hover {
+  background: var(--surface) !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+  margin-left: -1rem !important;
+  margin-right: -1rem !important;
+}
+
+[data-ui-style="nova"] .nova-feature-num {
+  font-family: 'DM Mono', 'JetBrains Mono', monospace !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--text3) !important;
+  padding-top: 3px !important;
+  letter-spacing: 0.02em !important;
+}
+
+[data-ui-style="nova"] .nova-feature-title {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text) !important;
+  margin-bottom: 0.4rem !important;
+}
+
+[data-ui-style="nova"] .nova-feature-desc {
+  font-size: 13.5px !important;
+  color: var(--text2) !important;
+  line-height: 1.6 !important;
+}
+
+[data-ui-style="nova"] .nova-feature-link {
+  display: inline-block !important;
+  margin-top: 0.6rem !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--primary) !important;
+  text-decoration: none !important;
+  border-bottom: 1px solid var(--primary) !important;
+  padding-bottom: 1px !important;
+  transition: opacity 0.2s !important;
+}
+
+[data-ui-style="nova"] .nova-feature-link:hover {
+  opacity: 0.7 !important;
+}
+
+[data-ui-style="nova"] .nova-feature-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 22px !important;
+  color: var(--primary) !important;
+  opacity: 0.5 !important;
+  padding-top: 2px !important;
+}
+
+/* ─── FAQ SECTION NOVA ────────────────────────────────────── */
+[data-ui-style="nova"] .nova-faq-section {
+  padding: 4rem 2rem 5rem !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  border-top: 1.5px solid var(--border) !important;
+  background: none !important;
+}
+
+[data-ui-style="nova"] .nova-faq-header {
+  margin-bottom: 3rem !important;
+}
+
+[data-ui-style="nova"] .nova-faq-label {
+  display: block !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--primary) !important;
+  margin-bottom: 0.8rem !important;
+}
+
+[data-ui-style="nova"] .nova-faq-title {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: clamp(1.8rem, 3vw, 2.6rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.04em !important;
+  color: var(--text) !important;
+  line-height: 1.1 !important;
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+[data-ui-style="nova"] .nova-faq-columns {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0 3rem !important;
+  align-items: start !important;
+}
+
+[data-ui-style="nova"] .nova-faq-col {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+[data-ui-style="nova"] .nova-faq-item {
+  border-bottom: 1.5px solid var(--border) !important;
+  overflow: hidden !important;
+}
+
+[data-ui-style="nova"] .nova-faq-item:first-child {
+  border-top: 1.5px solid var(--border) !important;
+}
+
+[data-ui-style="nova"] .nova-faq-question {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: 32px 1fr 28px !important;
+  align-items: center !important;
+  gap: 0.8rem !important;
+  padding: 1.2rem 0 !important;
+  background: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  transition: color 0.2s ease !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+  font-family: 'DM Sans', sans-serif !important;
+}
+
+[data-ui-style="nova"] .nova-faq-question:hover {
+  color: var(--primary) !important;
+  background: none !important;
+}
+
+[data-ui-style="nova"] .nova-faq-q-num {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: var(--text3) !important;
+  letter-spacing: 0.04em !important;
+  align-self: start !important;
+  padding-top: 2px !important;
+}
+
+[data-ui-style="nova"] .nova-faq-q-text {
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.4 !important;
+}
+
+[data-ui-style="nova"] .nova-faq-q-icon {
+  font-size: 20px !important;
+  font-weight: 300 !important;
+  line-height: 1 !important;
+  color: var(--text3) !important;
+  text-align: center !important;
+  transition: transform 0.25s ease, color 0.2s ease !important;
+  align-self: start !important;
+  padding-top: 1px !important;
+}
+
+[data-ui-style="nova"] .nova-faq-item.open .nova-faq-q-icon {
+  color: var(--primary) !important;
+}
+
+[data-ui-style="nova"] .nova-faq-answer {
+  max-height: 0 !important;
+  overflow: hidden !important;
+  font-size: 13.5px !important;
+  line-height: 1.7 !important;
+  color: var(--text2) !important;
+  padding: 0 0 0 40px !important;
+  background: none !important;
+  transition: max-height 0.4s cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+[data-ui-style="nova"] .nova-faq-item.open .nova-faq-answer {
+  padding-bottom: 1.2rem !important;
+}
+
+/* ─── RESPONSIVE NOVA SECCIONES ───────────────────────────── */
+@media (max-width: 900px) {
+  [data-ui-style="nova"] .nova-faq-columns {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+  }
+
+  [data-ui-style="nova"] .nova-faq-col:last-child .nova-faq-item:first-child {
+    border-top: none !important;
+  }
+
+  [data-ui-style="nova"] .nova-features-section,
+  [data-ui-style="nova"] .nova-faq-section,
+  [data-ui-style="nova"] .nova-search-wrap,
+  [data-ui-style="nova"] .nova-feed-section {
+    padding-left: 1.2rem !important;
+    padding-right: 1.2rem !important;
+  }
+}
+
+@media (max-width: 600px) {
+  [data-ui-style="nova"] .nova-feature-row {
+    grid-template-columns: 40px 1fr !important;
+  }
+  [data-ui-style="nova"] .nova-feature-icon {
+    display: none !important;
+  }
+  [data-ui-style="nova"] .nova-faq-title {
+    font-size: 1.6rem !important;
+  }
+}
+

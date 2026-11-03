@@ -259,9 +259,139 @@ export async function renderHomeScreen() {
     </div>
   `;
 
+  // NOVA STUDIO: reemplaza features + FAQ con layout editorial
+  if (document.documentElement.getAttribute('data-ui-style') === 'nova') {
+    injectNovaHomeLayout(faqItems);
+  }
+
   // Load public surveys async
   loadPublicFeed();
 }
+
+// ============================================================
+// NOVA STUDIO — LAYOUT EDITORIAL ALTERNATIVO
+// Reemplaza features + FAQ con diseño de revista cuando
+// data-ui-style="nova" está activo. Solo afecta Nova.
+// ============================================================
+function injectNovaHomeLayout(faqItems) {
+  const container = document.getElementById('home-dynamic-content');
+  if (!container) return;
+
+  // ── Sección de features: 2 columnas editoriales ──────────────
+  const featuresEl = container.querySelector('.features-highlight-section');
+  if (featuresEl) {
+    featuresEl.classList.add('nova-features-section');
+    featuresEl.innerHTML = `
+      <div class="nova-features-label">— ${t('features.sectionTitle')}</div>
+      <div class="nova-features-grid">
+        <div class="nova-feature-row">
+          <div class="nova-feature-num">01</div>
+          <div class="nova-feature-body">
+            <div class="nova-feature-title">${t('features.f1Title')}</div>
+            <div class="nova-feature-desc">${t('features.f1Desc')}</div>
+          </div>
+          <div class="nova-feature-icon"><i class="ti ti-layout-grid"></i></div>
+        </div>
+        <div class="nova-feature-row">
+          <div class="nova-feature-num">02</div>
+          <div class="nova-feature-body">
+            <div class="nova-feature-title">${t('features.f2Title')}</div>
+            <div class="nova-feature-desc">${t('features.f2Desc')}</div>
+            <a href="embed-test.html" class="nova-feature-link">${t('features.seeEmbedTutorial')} →</a>
+          </div>
+          <div class="nova-feature-icon"><i class="ti ti-code"></i></div>
+        </div>
+        <div class="nova-feature-row">
+          <div class="nova-feature-num">03</div>
+          <div class="nova-feature-body">
+            <div class="nova-feature-title">${t('features.f3Title')}</div>
+            <div class="nova-feature-desc">${t('features.f3Desc')}</div>
+          </div>
+          <div class="nova-feature-icon"><i class="ti ti-chart-dots"></i></div>
+        </div>
+        <div class="nova-feature-row">
+          <div class="nova-feature-num">04</div>
+          <div class="nova-feature-body">
+            <div class="nova-feature-title">${t('features.f4Title')}</div>
+            <div class="nova-feature-desc">${t('features.f4Desc')}</div>
+          </div>
+          <div class="nova-feature-icon"><i class="ti ti-shield-check"></i></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── Sección FAQ: layout editorial de dos columnas ─────────────
+  const faqEl = container.querySelector('.faq-section');
+  if (faqEl) {
+    faqEl.classList.add('nova-faq-section');
+
+    const half = Math.ceil(faqItems.length / 2);
+    const leftItems  = faqItems.slice(0, half);
+    const rightItems = faqItems.slice(half);
+
+    const renderCol = (items, offset) => items.map((item, i) => {
+      const idx = i + offset;
+      return `
+        <div class="nova-faq-item" id="nova-faq-item-${idx}">
+          <button class="nova-faq-question" onclick="toggleNovaFaq(${idx})">
+            <span class="nova-faq-q-num">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="nova-faq-q-text">${item.q}</span>
+            <span class="nova-faq-q-icon">+</span>
+          </button>
+          <div class="nova-faq-answer" id="nova-faq-answer-${idx}">${item.a}</div>
+        </div>`;
+    }).join('');
+
+    faqEl.innerHTML = `
+      <div class="nova-faq-header">
+        <span class="nova-faq-label">— ${t('feed.faqTitle')}</span>
+        <h2 class="nova-faq-title">Todo lo que necesitás saber</h2>
+      </div>
+      <div class="nova-faq-columns">
+        <div class="nova-faq-col">${renderCol(leftItems, 0)}</div>
+        <div class="nova-faq-col">${renderCol(rightItems, half)}</div>
+      </div>
+    `;
+  }
+
+  // ── Carrusel: overlay de título editorial ─────────────────────
+  const feedSection = container.querySelector('.feed-section');
+  if (feedSection) {
+    feedSection.classList.add('nova-feed-section');
+    const header = feedSection.querySelector('.section-header');
+    if (header) header.classList.add('nova-section-header');
+  }
+
+  // ── Search bar: estilo Nova ────────────────────────────────────
+  const searchWrap = container.querySelector('.search-wrap');
+  if (searchWrap) searchWrap.classList.add('nova-search-wrap');
+}
+
+window.toggleNovaFaq = function(i) {
+  const item   = document.getElementById('nova-faq-item-' + i);
+  const answer = document.getElementById('nova-faq-answer-' + i);
+  if (!item || !answer) return;
+
+  const isOpen = item.classList.contains('open');
+
+  // cerrar todos
+  document.querySelectorAll('.nova-faq-item').forEach(el => {
+    el.classList.remove('open');
+    const a = el.querySelector('.nova-faq-answer');
+    if (a) a.style.maxHeight = '0';
+    const icon = el.querySelector('.nova-faq-q-icon');
+    if (icon) icon.textContent = '+';
+  });
+
+  if (!isOpen) {
+    item.classList.add('open');
+    answer.style.maxHeight = answer.scrollHeight + 'px';
+    const icon = item.querySelector('.nova-faq-q-icon');
+    if (icon) icon.textContent = '×';
+  }
+};
+
 
 // ============================================================
 // PUBLIC FEED — CARRUSEL INFINITO (Últimas 9 encuestas, 20s auto-rotate)
