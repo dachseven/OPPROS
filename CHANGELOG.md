@@ -16,4 +16,5 @@ All notable changes to this project will be documented in this file.
 - **feed**: separar carrusel desktop y movil para 1 encuesta por vista sin bug de columna
 
 ### Added
+- **design**: fix tema claro inputs + nuevo tema Obsidian Studio Ultra Pro con aurora, Neo-Bento y FAQ premium
 - **design**: rediseño arquitectónico radical eliminando botones redondeados y look IA con temas Linear y Stripe

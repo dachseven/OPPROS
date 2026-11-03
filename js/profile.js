@@ -316,7 +316,7 @@ export async function renderProfileScreen(targetUid) {
                 </p>
               </div>
               <span id="adm-active-style-badge" style="background:var(--surface2);color:var(--text);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--border)">
-                Estilo activo: ${currentSavedStyle === 'linear' ? 'Linear Craft' : currentSavedStyle === 'stripe' ? 'Stripe Studio' : 'OPPROS Classic'}
+                Estilo activo: ${currentSavedStyle === 'linear' ? 'Linear Craft' : currentSavedStyle === 'stripe' ? 'Stripe Studio' : currentSavedStyle === 'obsidian' ? 'Obsidian Studio' : 'OPPROS Classic'}
               </span>
             </div>
 
@@ -369,6 +369,25 @@ export async function renderProfileScreen(targetUid) {
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Estilo Original</span>
                   <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Patrones SVG</span>
+                </div>
+              </div>
+
+              <!-- Obsidian Studio ULTRA PRO -->
+              <div class="adm-style-card" id="style-card-obsidian" onclick="selectAdminUiStyle('obsidian')" style="border:2px solid ${currentSavedStyle === 'obsidian' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'obsidian' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'obsidian' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease;position:relative;overflow:hidden">
+                <div style="position:absolute;top:0;right:0;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;font-size:9px;font-weight:800;padding:2px 7px;border-radius:0 10px 0 6px;letter-spacing:0.08em;text-transform:uppercase">ULTRA PRO</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                    <i class="ti ti-galaxy" style="color:var(--accent)"></i> Obsidian Studio
+                  </span>
+                  <span class="style-card-check" style="display:${currentSavedStyle === 'obsidian' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+                </div>
+                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+                  Aurora cinemática, tipografía con degradado, tarjetas Neo-Bento con reflejo láser y FAQ de alta gama. El estilo más premium.
+                </p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Aurora Glow</span>
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Neo-Bento</span>
+                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Texto Gradiente</span>
                 </div>
               </div>
             </div>
@@ -1621,7 +1640,7 @@ window.selectAdminUiStyle = function(style) {
   const input = document.getElementById('adm-selected-ui-style');
   if (input) input.value = style;
 
-  ['linear', 'stripe', 'classic'].forEach(s => {
+  ['linear', 'stripe', 'classic', 'obsidian'].forEach(s => {
     const card = document.getElementById(`style-card-${s}`);
     if (!card) return;
     const check = card.querySelector('.style-card-check');
@@ -1640,7 +1659,7 @@ window.selectAdminUiStyle = function(style) {
 
   const badge = document.getElementById('adm-active-style-badge');
   if (badge) {
-    const names = { linear: 'Linear Craft', stripe: 'Stripe Studio', classic: 'OPPROS Classic' };
+    const names = { linear: 'Linear Craft', stripe: 'Stripe Studio', classic: 'OPPROS Classic', obsidian: 'Obsidian Studio' };
     badge.textContent = 'Estilo activo: ' + (names[style] || style);
   }
 

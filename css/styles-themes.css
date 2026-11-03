@@ -1,10 +1,11 @@
 /* ============================================================
-   OPPROS DESIGN SYSTEM ENGINE (RADICAL TRANSFORMATION)
+   OPPROS DESIGN SYSTEM ENGINE (RADICAL TRANSFORMATION V2)
    Eliminación total del look genérico de IA.
-   Estilos de diseño de autor:
+   Estilos de autor:
    1. Linear / Raycast Engineering Craft (data-ui-style="linear")
    2. Stripe Studio Executive (data-ui-style="stripe")
-   3. OPPROS Classic (data-ui-style="classic")
+   3. Obsidian Studio & Neo-Bento (data-ui-style="obsidian") [ULTRA PRO]
+   4. OPPROS Classic (data-ui-style="classic")
    ============================================================ */
 
 
@@ -78,12 +79,12 @@
   font-weight: 600 !important;
 }
 
-/* HERO ASIMÉTRICO DE INGENIERÍA (CERO ESTÉTICA DE IA) */
+/* HERO ASIMÉTRICO DE INGENIERÍA */
 [data-ui-style="linear"] .home-hero {
   background: #08090A !important;
   color: #ECEEF2 !important;
   padding: 4.5rem 2rem 3.5rem !important;
-  text-align: left !important; /* Totalmente alineado a la izquierda */
+  text-align: left !important;
   position: relative !important;
   overflow: hidden !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -95,7 +96,6 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
 }
 
-/* Cuadrícula técnica de fondo */
 [data-ui-style="linear"] .home-hero::before {
   content: '' !important;
   position: absolute !important;
@@ -115,7 +115,6 @@
     linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px) !important;
 }
 
-/* Spotlight sutil superior */
 [data-ui-style="linear"] .home-hero::after {
   content: '' !important;
   position: absolute !important;
@@ -129,7 +128,6 @@
   pointer-events: none !important;
 }
 
-/* Badge de terminal técnica */
 [data-ui-style="linear"] .hero-badge {
   display: inline-flex !important;
   align-items: center !important;
@@ -141,7 +139,7 @@
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #CBD5E1 !important;
-  border-radius: 4px !important; /* Borde recto */
+  border-radius: 4px !important;
   padding: 4px 10px !important;
   margin-bottom: 1.5rem !important;
 }
@@ -152,7 +150,6 @@
   color: #334155 !important;
 }
 
-/* Indicador LED en badge */
 [data-ui-style="linear"] .hero-badge::before {
   content: '';
   width: 6px;
@@ -163,7 +160,6 @@
   display: inline-block;
 }
 
-/* Titular Linear */
 [data-ui-style="linear"] .home-hero h1 {
   font-family: var(--font-display) !important;
   font-size: clamp(2.2rem, 5vw, 3.8rem) !important;
@@ -174,7 +170,6 @@
   max-width: 900px !important;
 }
 
-/* Subtítulo con barra vertical de ingeniería */
 [data-ui-style="linear"] .home-hero p {
   font-size: 14.5px !important;
   color: #94A3B8 !important;
@@ -189,7 +184,6 @@
   color: #475569 !important;
 }
 
-/* Botonera del Hero alineada a la izquierda */
 [data-ui-style="linear"] .hero-btns {
   justify-content: flex-start !important;
   gap: 10px !important;
@@ -200,9 +194,8 @@
   justify-content: flex-start !important;
 }
 
-/* BOTONES TÉCNICOS LINEAR: RECTANGULARES, NADA DE PÍLDORAS */
 [data-ui-style="linear"] .hero-btn {
-  border-radius: 4px !important; /* Totalmente recto */
+  border-radius: 4px !important;
   font-family: var(--font-mono) !important;
   font-size: 12.5px !important;
   font-weight: 600 !important;
@@ -242,7 +235,7 @@
   transform: translateY(-1px) !important;
 }
 
-/* BARRA DE TELEMETRÍA / STATS DE CONSOLA (CERO PASTILLAS FLOTANTES DE IA) */
+/* BARRA DE TELEMETRÍA LINEAR */
 [data-ui-style="linear"] .hero-stats {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
@@ -285,7 +278,7 @@
   font-size: 14px !important;
 }
 
-/* BOTONES GLOBALES LINEAR (TODO RECTANGULAR DE 4PX) */
+/* BOTONES GLOBALES LINEAR */
 [data-ui-style="linear"] .btn-sm,
 [data-ui-style="linear"] .btn-primary-sm,
 [data-ui-style="linear"] button.btn-sm,
@@ -305,8 +298,10 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* TARJETAS DEL FEED LINEAR (SPEC SHEET) */
-[data-ui-style="linear"] .feed-card {
+/* TARJETAS LINEAR */
+[data-ui-style="linear"] .feed-card,
+[data-ui-style="linear"] .take-card,
+[data-ui-style="linear"] .analysis-card {
   border-radius: 4px !important;
   border: 1px solid var(--border) !important;
   box-shadow: none !important;
@@ -314,56 +309,42 @@
 }
 
 [data-ui-style="linear"] .feed-card:hover {
-  transform: none !important; /* Cero saltos de plantilla */
+  transform: none !important;
   border-color: var(--primary) !important;
   box-shadow: 0 0 0 1px var(--primary) !important;
 }
 
-[data-ui-style="linear"] .feed-card-header {
-  height: 60px !important;
-  border-bottom: 1px solid var(--border) !important;
-}
-
-[data-ui-style="linear"] .feed-quiz-badge {
+[data-ui-style="linear"] .take-question-badge {
   border-radius: 2px !important;
   font-family: var(--font-mono) !important;
-  font-size: 10px !important;
+  font-size: 10.5px !important;
   text-transform: uppercase !important;
   letter-spacing: 0.05em !important;
 }
 
-[data-ui-style="linear"] .feed-card-title {
+/* FAQ LINEAR */
+[data-ui-style="linear"] .faq-item {
+  border-radius: 4px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style="linear"] .faq-question {
   font-family: var(--font-sans) !important;
   font-weight: 700 !important;
-  letter-spacing: -0.025em !important;
+  font-size: 13.5px !important;
+  letter-spacing: -0.01em !important;
+  padding: 14px 18px !important;
 }
 
-[data-ui-style="linear"] .feed-card-meta {
-  font-family: var(--font-mono) !important;
-  font-size: 11px !important;
-}
-
-/* INPUTS LINEAR */
-[data-ui-style="linear"] .form-input,
-[data-ui-style="linear"] .form-select,
-[data-ui-style="linear"] .form-textarea {
-  border-radius: 4px !important;
-  font-family: var(--font-sans) !important;
-  border: 1px solid var(--border) !important;
-}
-
-[data-ui-style="linear"] .form-input:focus,
-[data-ui-style="linear"] .form-select:focus,
-[data-ui-style="linear"] .form-textarea:focus {
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 1px var(--primary) !important; /* Borde milimétrico, no halo gigante */
+[data-ui-style="linear"] .faq-question:hover {
+  background: var(--surface2) !important;
 }
 
 
 /* ══════════════════════════════════════════════════════════════
    2. STRIPE STUDIO — CORPORATIVO FINTECH DE ALTO CALIBRE
-   (Editorial, tipografía gigante de 56px, botones de 6px
-    con relieve físico táctil y micro-sombras multicapa)
    ══════════════════════════════════════════════════════════════ */
 
 [data-ui-style="stripe"] {
@@ -374,7 +355,6 @@
   font-family: var(--font-sans);
 }
 
-/* NAVBAR STRIPE */
 [data-ui-style="stripe"] nav {
   height: 64px !important;
   background: rgba(255, 255, 255, 0.95) !important;
@@ -415,7 +395,6 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
 }
 
-/* HERO STRIPE STUDIO MESH & EDITORIAL */
 [data-ui-style="stripe"] .home-hero {
   background: 
     radial-gradient(at 0% 0%, var(--primary) 0px, transparent 55%),
@@ -432,7 +411,7 @@
   background: rgba(255, 255, 255, 0.14) !important;
   border: 1px solid rgba(255, 255, 255, 0.25) !important;
   color: #FFFFFF !important;
-  border-radius: 4px !important; /* Nada de pastilla circular gigante */
+  border-radius: 4px !important;
   padding: 5px 12px !important;
   font-size: 11.5px !important;
   font-weight: 700 !important;
@@ -459,9 +438,8 @@
   line-height: 1.6 !important;
 }
 
-/* BOTONES TÁCTILES FÍSICOS STRIPE (RECTANGULARES CON 6PX) */
 [data-ui-style="stripe"] .hero-btn {
-  border-radius: 6px !important; /* Rectángulo calibrado, no píldora */
+  border-radius: 6px !important;
   font-size: 14px !important;
   font-weight: 600 !important;
   letter-spacing: -0.01em !important;
@@ -482,11 +460,6 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.15) !important;
 }
 
-[data-ui-style="stripe"] .hero-btn.white:active {
-  transform: translateY(1px) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
-}
-
 [data-ui-style="stripe"] .hero-btn.outline {
   background: rgba(255, 255, 255, 0.1) !important;
   color: #FFFFFF !important;
@@ -495,13 +468,6 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
 }
 
-[data-ui-style="stripe"] .hero-btn.outline:hover {
-  background: rgba(255, 255, 255, 0.18) !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
-  transform: translateY(-1.5px) !important;
-}
-
-/* STATS EN BENTO GRID SATINADO */
 [data-ui-style="stripe"] .hero-stats {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
@@ -523,12 +489,6 @@
   transition: transform 0.15s ease !important;
 }
 
-[data-ui-style="stripe"] .hero-stat:hover {
-  transform: translateY(-2px) !important;
-  background: rgba(255, 255, 255, 0.12) !important;
-}
-
-/* BOTONES GLOBALES STRIPE */
 [data-ui-style="stripe"] .btn-sm,
 [data-ui-style="stripe"] .btn-primary-sm,
 [data-ui-style="stripe"] button.btn-sm,
@@ -548,54 +508,378 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
 }
 
-[data-ui-style="stripe"] .btn-primary-sm:active,
-[data-ui-style="stripe"] .btn-sm.primary:active {
-  transform: translateY(1px) scale(0.99) !important;
-}
-
-/* TARJETAS STRIPE */
-[data-ui-style="stripe"] .feed-card {
+[data-ui-style="stripe"] .feed-card,
+[data-ui-style="stripe"] .take-card,
+[data-ui-style="stripe"] .analysis-card {
   border-radius: 8px !important;
   border: 1px solid var(--border) !important;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04) !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-[data-ui-style="stripe"] .feed-card:hover {
-  transform: translateY(-3px) !important;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06), 0 16px 36px rgba(0, 0, 0, 0.08) !important;
-}
-
-[data-ui-style="stripe"] .feed-card-header {
-  height: 70px !important;
-}
-
-[data-ui-style="stripe"] .feed-quiz-badge {
-  border-radius: 4px !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-}
-
-/* INPUTS STRIPE */
-[data-ui-style="stripe"] .form-input,
-[data-ui-style="stripe"] .form-select,
-[data-ui-style="stripe"] .form-textarea {
-  border-radius: 6px !important;
+[data-ui-style="stripe"] .faq-item {
+  border-radius: 8px !important;
   border: 1px solid var(--border) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
 }
 
-[data-ui-style="stripe"] .form-input:focus,
-[data-ui-style="stripe"] .form-select:focus,
-[data-ui-style="stripe"] .form-textarea:focus {
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px rgba(var(--primary-rgb, 12, 110, 103), 0.15) !important;
+[data-ui-style="stripe"] .faq-question {
+  font-weight: 700 !important;
+  font-size: 14.5px !important;
+  padding: 16px 20px !important;
 }
 
 
 /* ══════════════════════════════════════════════════════════════
-   3. ESTILO CLÁSICO (OPPROS Classic / Origin)
+   3. OBSIDIAN STUDIO & NEO-BENTO [TEMA ULTRA PRO]
+   (Aurora cinemática, micro-bordes reflectantes,
+    acordeón FAQ de alta gama y tarjetas con relieve láser)
+   ══════════════════════════════════════════════════════════════ */
+
+[data-ui-style="obsidian"] {
+  --radius: 6px !important;
+  --radius-lg: 10px !important;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* NAVBAR OBSIDIAN */
+[data-ui-style="obsidian"] nav {
+  height: 56px !important;
+  background: rgba(3, 7, 18, 0.88) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] nav {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03) !important;
+}
+
+[data-ui-style="obsidian"] .nav-logo {
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+  font-size: 16px !important;
+  letter-spacing: -0.03em !important;
+  color: var(--text) !important;
+}
+
+[data-ui-style="obsidian"] .nav-btn {
+  border-radius: 6px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  padding: 6px 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: var(--text2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .nav-btn {
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+[data-ui-style="obsidian"] .nav-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  transform: translateY(-1px) !important;
+}
+
+[data-ui-style="obsidian"] .nav-btn.primary {
+  background: linear-gradient(180deg, var(--primary) 0%, rgba(var(--primary-rgb, 200, 106, 8), 0.88) 100%) !important;
+  border: 1px solid var(--primary) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* HERO OBSIDIAN CINEMATIC (AURORA GLOW DE ESTUDIO) */
+[data-ui-style="obsidian"] .home-hero {
+  background: #020408 !important;
+  color: #F8FAFC !important;
+  padding: 6rem 2rem 5rem !important;
+  text-align: center !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .home-hero {
+  background: #FAFAFC !important;
+  color: #0F172A !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Aurora cinemática en fondo */
+[data-ui-style="obsidian"] .home-hero::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120, 119, 198, 0.22), transparent 70%),
+    radial-gradient(circle at 15% 50%, var(--primary) 0%, transparent 45%),
+    radial-gradient(circle at 85% 50%, var(--accent) 0%, transparent 45%) !important;
+  opacity: 0.35 !important;
+  filter: blur(60px) !important;
+  display: block !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .home-hero::before {
+  background: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(var(--primary-rgb, 200,106,8), 0.12), transparent 70%),
+    radial-gradient(circle at 85% 40%, rgba(12, 110, 103, 0.08), transparent 50%) !important;
+  opacity: 0.6 !important;
+}
+
+[data-ui-style="obsidian"] .hero-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #CBD5E1 !important;
+  border-radius: 6px !important;
+  padding: 6px 14px !important;
+  margin-bottom: 1.8rem !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .hero-badge {
+  background: rgba(0, 0, 0, 0.04) !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  color: #334155 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-ui-style="obsidian"] .home-hero h1 {
+  font-family: var(--font-display) !important;
+  font-size: clamp(2.4rem, 6vw, 4.4rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.045em !important;
+  line-height: 1.05 !important;
+  margin-bottom: 1.5rem !important;
+  background: linear-gradient(180deg, #FFFFFF 20%, #94A3B8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .home-hero h1 {
+  background: linear-gradient(180deg, #0F172A 30%, #475569 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-ui-style="obsidian"] .home-hero p {
+  font-size: 1.12rem !important;
+  color: #94A3B8 !important;
+  max-width: 700px !important;
+  margin: 0 auto 2.75rem !important;
+  line-height: 1.65 !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .home-hero p {
+  color: #475569 !important;
+}
+
+/* BOTONES OBSIDIAN STUDIO (SHIMMER & TACTILE) */
+[data-ui-style="obsidian"] .hero-btn {
+  border-radius: 6px !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+  padding: 12px 24px !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+[data-ui-style="obsidian"] .hero-btn.white {
+  background: #FFFFFF !important;
+  color: #030712 !important;
+  border: 1px solid rgba(255, 255, 255, 1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 2px 10px rgba(0, 0, 0, 0.3), 0 0 24px rgba(255, 255, 255, 0.15) !important;
+}
+
+[data-ui-style="obsidian"] .hero-btn.white:hover {
+  background: #F1F5F9 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 32px rgba(255, 255, 255, 0.25) !important;
+}
+
+[data-ui-style="obsidian"] .hero-btn.outline {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(16px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .hero-btn.outline {
+  background: rgba(0, 0, 0, 0.03) !important;
+  color: #0F172A !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+}
+
+[data-ui-style="obsidian"] .hero-btn.outline:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* STATS NEO-BENTO CON REFLEJO LÁSER */
+[data-ui-style="obsidian"] .hero-stats {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  gap: 10px !important;
+  max-width: 1080px !important;
+  margin: 0 auto !important;
+}
+
+[data-ui-style="obsidian"] .hero-stat {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 6px !important;
+  padding: 13px 14px !important;
+  backdrop-filter: blur(20px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+  color: #CBD5E1 !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .hero-stat {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: #334155 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+}
+
+[data-ui-style="obsidian"] .hero-stat:hover {
+  border-color: var(--primary) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 6px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* BOTONES GLOBALES OBSIDIAN */
+[data-ui-style="obsidian"] .btn-sm,
+[data-ui-style="obsidian"] .btn-primary-sm,
+[data-ui-style="obsidian"] button.btn-sm,
+[data-ui-style="obsidian"] .survey-actions .btn-sm {
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  letter-spacing: -0.01em !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+}
+
+[data-ui-style="obsidian"] .btn-primary-sm,
+[data-ui-style="obsidian"] .btn-sm.primary {
+  border-color: var(--primary) !important;
+  background: var(--primary) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+}
+
+[data-ui-style="obsidian"] .btn-primary-sm:hover,
+[data-ui-style="obsidian"] .btn-sm.primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 14px -1px var(--primary) !important;
+}
+
+/* TARJETAS DEL FEED Y ENCUESTAS OBSIDIAN (NEO-BENTO) */
+[data-ui-style="obsidian"] .feed-card,
+[data-ui-style="obsidian"] .take-card,
+[data-ui-style="obsidian"] .analysis-card {
+  border-radius: 8px !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px -2px rgba(0, 0, 0, 0.06) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+[data-ui-style="obsidian"] .feed-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 1px var(--primary), 0 12px 32px -4px rgba(0, 0, 0, 0.15) !important;
+}
+
+[data-ui-style="obsidian"] .take-question-badge {
+  border-radius: 4px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* ACORDEÓN PREGUNTAS FRECUENTES (FAQ) DE ALTA GAMA */
+[data-ui-style="obsidian"] .faq-section {
+  max-width: 820px !important;
+  margin: 0 auto 3rem !important;
+}
+
+[data-ui-style="obsidian"] .faq-section h2 {
+  font-family: var(--font-display) !important;
+  font-size: 1.8rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+  text-align: center !important;
+  margin-bottom: 1.8rem !important;
+}
+
+[data-ui-style="obsidian"] .faq-list {
+  gap: 10px !important;
+}
+
+[data-ui-style="obsidian"] .faq-item {
+  border-radius: 8px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.02) !important;
+  transition: border-color 0.15s ease !important;
+}
+
+[data-ui-style="obsidian"] .faq-item:hover {
+  border-color: var(--border2) !important;
+}
+
+[data-ui-style="obsidian"] .faq-question {
+  padding: 16px 20px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+}
+
+[data-ui-style="obsidian"] .faq-icon {
+  background: var(--surface2) !important;
+  width: 26px !important;
+  height: 26px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  font-size: 14px !important;
+}
+
+[data-ui-style="obsidian"] .faq-answer {
+  line-height: 1.75 !important;
+  font-size: 14px !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   4. ESTILO CLÁSICO (OPPROS Classic / Origin)
    ══════════════════════════════════════════════════════════════ */
 [data-ui-style="classic"] {
-  /* No sobreescribe nada; conserva al 100% el diseño original */
+  /* Conserva al 100% el diseño original sin ninguna sobreescritura */
 }

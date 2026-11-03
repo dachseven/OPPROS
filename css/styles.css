@@ -58,11 +58,32 @@
   --correct-row-bg: rgba(16, 185, 129, 0.16);
 }
 
-/* Inputs y selects en modo oscuro */
+/* Inputs y selects según modo */
+input, textarea, select {
+  color-scheme: light dark;
+  background-color: var(--surface);
+  color: var(--text);
+}
+[data-theme="light"] input,
+[data-theme="light"] textarea,
+[data-theme="light"] select,
+[data-theme="light"] .take-input,
+[data-theme="light"] .take-textarea,
+[data-theme="light"] .form-input,
+[data-theme="light"] .form-textarea {
+  background-color: #FFFFFF !important;
+  color: #1C1917 !important;
+}
 [data-theme="dark"] input,
 [data-theme="dark"] textarea,
-[data-theme="dark"] select {
+[data-theme="dark"] select,
+[data-theme="dark"] .take-input,
+[data-theme="dark"] .take-textarea,
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .form-textarea {
   color-scheme: dark;
+  background-color: #292524 !important;
+  color: #F5F5F4 !important;
 }
 
 /* Scrollbar en modo oscuro */
@@ -608,6 +629,18 @@ nav {
 .take-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 0.3rem; }
 .take-card .required { color: var(--danger); margin-left: 2px; }
 .take-card .desc { color: var(--text3); font-size: 13px; margin-bottom: 1rem; }
+.take-question-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 11px;
+  border-radius: var(--radius);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
 .take-input {
   width: 100%;
   padding: 10px 12px;
@@ -615,12 +648,13 @@ nav {
   border-radius: var(--radius);
   font-size: 14px;
   font-family: inherit;
+  background-color: var(--surface);
   color: var(--text);
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .take-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
-.take-textarea { min-height: 100px; resize: vertical; }
+.take-textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
 .take-option {
   display: flex;
   align-items: center;

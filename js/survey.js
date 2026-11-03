@@ -640,7 +640,11 @@ function renderTakeQuestion(q, i) {
   }
 
   return `<div class="take-card" id="take-card-${q.id}">
-    <h3>Pregunta <span class="q-number">${i+1}</span>. ${escapeHtml(q.text || '(sin texto)')}${required}</h3>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span class="take-question-badge">Pregunta ${i+1}</span>
+      ${required}
+    </div>
+    <h3 class="take-question-text" style="font-size:16px;font-weight:700;line-height:1.4;margin:0 0 10px;color:var(--text)">${escapeHtml(q.text || '(sin texto)')}</h3>
     ${desc}
     ${input}
   </div>`;
