@@ -1165,21 +1165,17 @@
   display: block !important;
   align-self: stretch !important;
   border-radius: 0 !important;
-  min-height: 320px !important;
-  background:
-    radial-gradient(ellipse 70% 60% at 60% 40%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
-    radial-gradient(ellipse 55% 50% at 30% 70%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
-    var(--surface) !important;
+  min-height: 380px !important;
+  background-image: url("https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80") !important;
+  background-size: cover !important;
+  background-position: center center !important;
   border: 1.5px solid var(--border) !important;
   position: relative !important;
   overflow: hidden !important;
 }
 
 [data-ui-style="nova"][data-theme="dark"] .home-hero::before {
-  background:
-    radial-gradient(ellipse 70% 60% at 60% 40%, color-mix(in srgb, var(--primary) 28%, transparent), transparent 70%),
-    radial-gradient(ellipse 55% 50% at 30% 70%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%),
-    #141416 !important;
+  filter: brightness(0.7) saturate(0.85) !important;
   border-color: rgba(255,255,255,0.07) !important;
 }
 

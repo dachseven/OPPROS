@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 - **feed**: separar carrusel desktop y movil para 1 encuesta por vista sin bug de columna
 
 ### Added
+- **nova**: foto editorial Unsplash en panel visual del hero — analytics dashboard, modo oscuro con filter brightness
 - **nova**: layout editorial dinamico para features y FAQ, injectNovaHomeLayout con columnas, numeracion y FAQ 2 columnas funcional
 - **design**: nuevo tema Nova Studio — layout editorial 2 columnas, masonry feed, botones angulares, animaciones secuenciales y fix textarea color-scheme light
 - **design**: fix tema claro inputs + nuevo tema Obsidian Studio Ultra Pro con aurora, Neo-Bento y FAQ premium
