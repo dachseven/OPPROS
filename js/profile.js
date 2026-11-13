@@ -580,11 +580,11 @@ export async function renderProfileScreen(targetUid) {
     <button class="profile-tab" id="ptab-settings" onclick="switchProfileTab('settings')">
       <i class="ti ti-settings"></i> ${t('profile.settings')}
     </button>
-    <button class="profile-tab" id="ptab-admintheme" onclick="switchProfileTab('admintheme')" style="border-left:2px solid var(--accent)">
+    <button class="profile-tab profile-tab-accent" id="ptab-admintheme" onclick="switchProfileTab('admintheme')">
       <i class="ti ti-palette" style="color:var(--accent)"></i> ${t('profile.themeCustomizer')}
     </button>
     ${isSA ? `
-      <button class="profile-tab" id="ptab-superadmin" onclick="switchProfileTab('superadmin')" style="border-left:2px solid var(--primary)">
+      <button class="profile-tab profile-tab-sa" id="ptab-superadmin" onclick="switchProfileTab('superadmin')">
         <i class="ti ti-shield-lock" style="color:var(--primary)"></i> ${t('profile.superadmin')}
       </button>
     ` : ''}

@@ -6,7 +6,8 @@
       "**/.*",
       "**/node_modules/**",
       "**/*.bat",
-      "*.bat"
+      "*.bat",
+      "encuestas/**"
     ],
     "headers": [
       {

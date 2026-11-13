@@ -17,3 +17,6 @@ firestore-debug.log*
 Thumbs.db
 *.tmp
 *.log
+
+# Local survey workspace
+/encuestas/
