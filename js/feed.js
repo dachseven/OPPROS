@@ -203,39 +203,97 @@ export async function renderHomeScreen() {
           <p style="color: var(--text3); font-size: 0.95rem;">${t('features.sectionSubtitle')}</p>
         </div>
         <div class="features-grid">
-          <div class="feature-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; box-shadow: var(--shadow); display: flex; flex-direction: column;">
-            <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(99, 102, 241, 0.12); color: #6366F1; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 1.2rem;">
-              <i class="ti ti-layout-grid"></i>
+          <div class="uiverse-feature-card">
+            <div class="uiverse-border"></div>
+            <div class="uiverse-content">
+              <div class="uiverse-logo">
+                <div class="uiverse-logo-icon"><i class="ti ti-layout-grid"></i></div>
+                <div class="uiverse-logo-title">17+ Tipos</div>
+                <span class="uiverse-trail"></span>
+              </div>
+              <h3 class="uiverse-feature-heading">${t('features.f1Title')}</h3>
+              <p class="uiverse-feature-desc">${t('features.f1Desc')}</p>
             </div>
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--text);">${t('features.f1Title')}</h3>
-            <p style="font-size: 13.5px; color: var(--text3); line-height: 1.6; margin: 0;">${t('features.f1Desc')}</p>
+            <span class="uiverse-bottom-text">FORMATOS & QUIZZES</span>
           </div>
 
-          <div class="feature-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; box-shadow: var(--shadow); display: flex; flex-direction: column;">
-            <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 1.2rem;">
-              <i class="ti ti-code"></i>
+          <div class="uiverse-feature-card">
+            <div class="uiverse-border"></div>
+            <div class="uiverse-content">
+              <div class="uiverse-logo">
+                <div class="uiverse-logo-icon"><i class="ti ti-code"></i></div>
+                <div class="uiverse-logo-title">Widgets</div>
+                <span class="uiverse-trail"></span>
+              </div>
+              <h3 class="uiverse-feature-heading">${t('features.f2Title')}</h3>
+              <p class="uiverse-feature-desc">${t('features.f2Desc')}</p>
+              <a href="embed-test.html" class="uiverse-feature-link">
+                <span>${t('features.seeEmbedTutorial')}</span>
+              </a>
             </div>
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--text);">${t('features.f2Title')}</h3>
-            <p style="font-size: 13.5px; color: var(--text3); line-height: 1.6; margin-bottom: 16px; flex-grow: 1;">${t('features.f2Desc')}</p>
-            <a href="embed-test.html" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--primary); text-decoration: none;">
-              <span>${t('features.seeEmbedTutorial')}</span>
-            </a>
+            <span class="uiverse-bottom-text">INTEGRACIÓN WEB</span>
           </div>
 
-          <div class="feature-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; box-shadow: var(--shadow); display: flex; flex-direction: column;">
-            <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 1.2rem;">
-              <i class="ti ti-chart-dots"></i>
+          <div class="uiverse-feature-card">
+            <div class="uiverse-border"></div>
+            <div class="uiverse-content">
+              <div class="uiverse-logo">
+                <div class="uiverse-logo-icon"><i class="ti ti-chart-dots"></i></div>
+                <div class="uiverse-logo-title">Métricas</div>
+                <span class="uiverse-trail"></span>
+              </div>
+              <h3 class="uiverse-feature-heading">${t('features.f3Title')}</h3>
+              <p class="uiverse-feature-desc">${t('features.f3Desc')}</p>
             </div>
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--text);">${t('features.f3Title')}</h3>
-            <p style="font-size: 13.5px; color: var(--text3); line-height: 1.6; margin: 0;">${t('features.f3Desc')}</p>
+            <span class="uiverse-bottom-text">ANALYTICS & EXCEL</span>
           </div>
 
-          <div class="feature-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; box-shadow: var(--shadow); display: flex; flex-direction: column;">
-            <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(236, 72, 153, 0.12); color: #EC4899; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 1.2rem;">
-              <i class="ti ti-shield-check"></i>
+          <div class="uiverse-feature-card">
+            <div class="uiverse-border"></div>
+            <div class="uiverse-content">
+              <div class="uiverse-logo">
+                <div class="uiverse-logo-icon"><i class="ti ti-shield-check"></i></div>
+                <div class="uiverse-logo-title">Seguridad</div>
+                <span class="uiverse-trail"></span>
+              </div>
+              <h3 class="uiverse-feature-heading">${t('features.f4Title')}</h3>
+              <p class="uiverse-feature-desc">${t('features.f4Desc')}</p>
             </div>
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--text);">${t('features.f4Title')}</h3>
-            <p style="font-size: 13.5px; color: var(--text3); line-height: 1.6; margin: 0;">${t('features.f4Desc')}</p>
+            <span class="uiverse-bottom-text">PRIVACIDAD TOTAL</span>
+          </div>
+
+          <div class="uiverse-feature-card">
+            <div class="uiverse-border"></div>
+            <div class="uiverse-content">
+              <div class="uiverse-logo">
+                <div class="uiverse-logo-icon"><i class="ti ti-git-branch"></i></div>
+                <div class="uiverse-logo-title">Flujos</div>
+                <span class="uiverse-trail"></span>
+              </div>
+              <h3 class="uiverse-feature-heading">${t('features.f5Title')}</h3>
+              <p class="uiverse-feature-desc">${t('features.f5Desc')}</p>
+              <a href="tutorial.html#logica-condicional" class="uiverse-feature-link">
+                <span>${t('features.seeLogicTutorial')}</span>
+              </a>
+            </div>
+            <span class="uiverse-bottom-text">LÓGICA CONDICIONAL</span>
+          </div>
+
+          <div class="uiverse-feature-card">
+            <div class="uiverse-border"></div>
+            <div class="uiverse-content">
+              <div class="uiverse-logo">
+                <div class="uiverse-logo-icon"><i class="ti ti-sparkles"></i></div>
+                <div class="uiverse-logo-title">IA Copilot</div>
+                <span class="uiverse-trail"></span>
+              </div>
+              <h3 class="uiverse-feature-heading">${t('features.f6Title')}</h3>
+              <p class="uiverse-feature-desc">${t('features.f6Desc')}</p>
+              <a href="javascript:void(0)" onclick="downloadGuide()" class="uiverse-feature-link">
+                <span>${t('features.seeImportGuide')}</span>
+              </a>
+            </div>
+            <span class="uiverse-bottom-text">ESDL & GENERACIÓN IA</span>
           </div>
         </div>
       </div>
@@ -316,6 +374,24 @@ function injectNovaHomeLayout(faqItems) {
             <div class="nova-feature-desc">${t('features.f4Desc')}</div>
           </div>
           <div class="nova-feature-icon"><i class="ti ti-shield-check"></i></div>
+        </div>
+        <div class="nova-feature-row">
+          <div class="nova-feature-num">05</div>
+          <div class="nova-feature-body">
+            <div class="nova-feature-title">${t('features.f5Title')}</div>
+            <div class="nova-feature-desc">${t('features.f5Desc')}</div>
+            <a href="tutorial.html#logica-condicional" class="nova-feature-link">${t('features.seeLogicTutorial')} →</a>
+          </div>
+          <div class="nova-feature-icon"><i class="ti ti-git-branch"></i></div>
+        </div>
+        <div class="nova-feature-row">
+          <div class="nova-feature-num">06</div>
+          <div class="nova-feature-body">
+            <div class="nova-feature-title">${t('features.f6Title')}</div>
+            <div class="nova-feature-desc">${t('features.f6Desc')}</div>
+            <a href="javascript:void(0)" onclick="downloadGuide()" class="nova-feature-link">${t('features.seeImportGuide')} →</a>
+          </div>
+          <div class="nova-feature-icon"><i class="ti ti-file-spreadsheet"></i></div>
         </div>
       </div>
     `;
@@ -772,16 +848,21 @@ function escapeHtml(str) {
 }
 
 function renderFeedCard(s) {
-  const typeIcons = {
-    quiz: 'ti-trophy', text: 'ti-text-size', single: 'ti-circle-dot',
-    multi: 'ti-checkbox', rating: 'ti-star', nps: 'ti-chart-line',
-    slider: 'ti-adjustments-horizontal'
-  };
-  const questionTypes = [...new Set((s.questions||[]).map(q => q.type))];
-  const mainIcon = typeIcons[questionTypes[0]] || 'ti-clipboard-list';
   const isQuiz = s.isQuiz;
-  const colors = ['#C86A08','#0C6E67','#127336','#AF3809','#A90E33','#8B48B9','#C53372','#5E44C4'];
-  const color = s.color || colors[Math.abs(s.id?.charCodeAt(0)||0) % colors.length];
+  const categoryMeta = {
+    educacion:       { icon: 'ti-school',             color: '#6366F1' },
+    tecnologia:      { icon: 'ti-code',               color: '#0284C7' },
+    negocios:        { icon: 'ti-briefcase',          color: '#D97706' },
+    entretenimiento: { icon: 'ti-device-gamepad-2',   color: '#9333EA' },
+    salud:           { icon: 'ti-heart-rate-monitor', color: '#E11D48' },
+    opinion:         { icon: 'ti-users',              color: '#059669' },
+    ciencia:         { icon: 'ti-flask',              color: '#2563EB' },
+    otros:           { icon: 'ti-layout-grid',        color: '#EA580C' }
+  };
+  const catKey = s.category && categoryMeta[s.category] ? s.category : 'otros';
+  const meta = categoryMeta[catKey];
+  const color = s.color || meta.color;
+  const catIcon = meta.icon;
 
   const ownerLine = s.ownerName
     ? `<span><i class="ti ti-user"></i> ${escapeHtml(s.ownerName)}</span>`
@@ -790,24 +871,18 @@ function renderFeedCard(s) {
   const safeTitle = escapeHtml(s.title);
   const safeDesc = escapeHtml(s.description || t('meta.noDesc'));
 
-  const categoryIcons = {
-    educacion: 'ti-school', tecnologia: 'ti-device-laptop', negocios: 'ti-briefcase',
-    entretenimiento: 'ti-device-gamepad-2', salud: 'ti-heart-rate-monitor',
-    opinion: 'ti-speakerphone', ciencia: 'ti-flask', otros: 'ti-box'
-  };
-  const catKey = s.category && categoryIcons[s.category] ? s.category : 'otros';
-  const catLabel = `<i class="ti ${categoryIcons[catKey]}"></i> ${t('categories.' + catKey)}`;
-
   const questionsTxt = t('feed.questionsCount', { count: s.questions?.length||0 });
   const responsesTxt = t('feed.responsesCount', { count: s.responseCount||0 });
   const takeTxt = isQuiz ? `<i class="ti ti-trophy"></i> ${t('feed.takeQuiz')}` : `<i class="ti ti-send"></i> ${t('feed.takeSurvey')}`;
 
   return `
-    <div class="feed-card" onclick="takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
-      <div class="feed-card-header" style="background:linear-gradient(135deg,${color}22,${color}11)">
-        <div class="feed-card-icon" style="color:${color}"><i class="ti ${mainIcon}"></i></div>
+    <div class="feed-card" style="--card-color:${color};--card-glow:${color}33;" onclick="takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
+      <div class="feed-card-header">
+        <div class="feed-card-icon-badge">
+          <i class="ti ${catIcon}"></i>
+        </div>
         <div style="display:flex;gap:6px;align-items:center">
-          <span class="badge" style="font-size:11px;background:var(--surface);color:var(--text2);border:1px solid var(--border)">${catLabel}</span>
+          <span class="feed-category-pill"><i class="ti ${catIcon}"></i> ${t('categories.' + catKey)}</span>
           ${isQuiz ? `<span class="feed-quiz-badge"><i class="ti ti-trophy"></i> Quiz</span>` : ''}
         </div>
       </div>
@@ -822,7 +897,7 @@ function renderFeedCard(s) {
         </div>
       </div>
       <div class="feed-card-footer">
-        <button class="feed-card-btn" style="background:${color};color:white" onclick="event.stopPropagation();takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
+        <button class="feed-card-btn" onclick="event.stopPropagation();takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
           ${takeTxt}
         </button>
         <button class="feed-card-share" onclick="event.stopPropagation();shareSurveyFromFeed('${s.id}')" title="${t('feed.share')}">

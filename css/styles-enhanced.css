@@ -484,28 +484,9 @@ nav div[onclick*="renderProfileScreen"]:hover {
   transform: scale(1.15) rotate(2deg);
 }
 
-/* ── FEED CARDS MEJORADAS ── */
-.feed-card {
-  background: linear-gradient(135deg, var(--surface) 0%, rgba(255,255,255,0.5) 100%);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-}
-
-.feed-card-header {
-  background: linear-gradient(135deg, var(--primary-light) 0%, var(--surface) 100%);
-  transition: all 0.3s ease;
-}
-
-.feed-card:hover .feed-card-header {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-}
-
+/* ── FEED CARDS MEJORADAS (Estilo Glassmórfico Táctil unificado) ── */
 .feed-card-icon {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.feed-card:hover .feed-card-icon {
-  transform: scale(1.15) rotate(-3deg);
 }
 
 .feed-quiz-badge {
@@ -643,7 +624,6 @@ nav div[onclick*="renderProfileScreen"]:hover {
 
 /* ── QUESTION CARD MEJORADA ── */
 .question-card {
-  animation: fadeInUp 0.4s ease-out;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   border-left: 3px solid var(--primary);

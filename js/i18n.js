@@ -45,15 +45,21 @@ export const dictionaries = {
     features: {
       sectionTitle: "Todo lo que podés hacer con OPPROS",
       sectionSubtitle: "Una plataforma completa para crear, recopilar y analizar opiniones en segundos.",
-      f1Title: "15+ Tipos de Preguntas & Quizzes",
-      f1Desc: "Estrellas, escalas NPS, deslizadores, opciones con imágenes, lógica condicional y tests con puntaje automático.",
+      f1Title: "17+ Tipos de Preguntas & Quizzes",
+      f1Desc: "Estrellas, escalas NPS, deslizadores, opciones con imágenes, matrices, rankings y tests con puntaje automático.",
       f2Title: "Embebidos, Pop-ups & Widgets",
-      f2Desc: "Inserta encuestas de 1 o 2 preguntas en tu web externa con respuesta en 1 clic y auto-redimensionamiento sin barras de scroll.",
+      f2Desc: "Inserta encuestas interactivas en tu web externa con respuesta en 1 clic y auto-redimensionamiento sin barras de scroll.",
       f3Title: "Análisis en Tiempo Real & Excel",
       f3Desc: "Métricas instantáneas, cálculo de lealtad NPS, gráficos de horas pico y exportación limpia a Excel (.xlsx) y CSV.",
       f4Title: "Privacidad Total & Anti-duplicados",
-      f4Desc: "Encuestas públicas en feed, privadas con link o restringidas por email, con control de respuesta única por cuenta.",
-      seeEmbedTutorial: "Aprender a embeber encuestas en tu web ↗"
+      f4Desc: "Encuestas públicas en feed, privadas con link o restringidas por email, con control estricto de respuesta única por cuenta e IP.",
+      f5Title: "Lógica Condicional & Flujos",
+      f5Desc: "Diseñá rutas dinámicas mostrando u ocultando preguntas según las respuestas del usuario para una experiencia personalizada.",
+      f6Title: "Plantillas ESDL & Creación con IA",
+      f6Desc: "Creá cuestionarios en segundos desde texto plano o con ChatGPT y Gemini usando el formato estándar ESDL, o usá plantillas listas.",
+      seeEmbedTutorial: "Aprender a embeber encuestas en tu web ↗",
+      seeLogicTutorial: "Ver cómo funciona la lógica condicional ↗",
+      seeImportGuide: "Ver formato de importación ESDL ↗"
     },
     feed: {
       searchPlaceholder: "Buscar encuestas públicas...",
@@ -413,15 +419,21 @@ export const dictionaries = {
     features: {
       sectionTitle: "Everything you can do with OPPROS",
       sectionSubtitle: "A complete platform to create, gather, and analyze feedback in seconds.",
-      f1Title: "15+ Question Types & Quizzes",
-      f1Desc: "Star ratings, NPS scales, sliders, image choices, conditional logic, and auto-scored quizzes.",
+      f1Title: "17+ Question Types & Quizzes",
+      f1Desc: "Star ratings, NPS scales, sliders, image choices, matrices, rankings, and auto-scored quizzes.",
       f2Title: "Web Embeds, Pop-ups & Widgets",
-      f2Desc: "Insert 1 or 2-question surveys into any website with 1-click submit and zero-friction responsive auto-resize.",
+      f2Desc: "Insert interactive surveys into any external website with 1-click submit and seamless responsive auto-resize.",
       f3Title: "Real-time Analytics & Excel",
       f3Desc: "Instant metrics, NPS loyalty scoring, peak response charts, and clean exports to Excel (.xlsx) and CSV.",
       f4Title: "Full Privacy & Anti-duplicate Control",
-      f4Desc: "Public surveys in feed, private link sharing, or email-restricted access with strict anti-duplicate enforcement.",
-      seeEmbedTutorial: "Learn how to embed surveys in your website ↗"
+      f4Desc: "Public surveys in feed, private link sharing, or email-restricted access with strict account & IP verification.",
+      f5Title: "Conditional Logic & Smart Flows",
+      f5Desc: "Design adaptive branching paths by showing or skipping questions based on previous respondent answers.",
+      f6Title: "ESDL Templates & AI Generation",
+      f6Desc: "Build surveys in seconds from plain text or AI prompts with OPPROS standard ESDL format, or use prebuilt templates.",
+      seeEmbedTutorial: "Learn how to embed surveys in your website ↗",
+      seeLogicTutorial: "See conditional logic guide ↗",
+      seeImportGuide: "View ESDL import format ↗"
     },
     feed: {
       searchPlaceholder: "Search public surveys...",

@@ -822,6 +822,72 @@
   letter-spacing: 0.06em !important;
 }
 
+/* TARJETAS DE CARACTERÍSTICAS UIVERSE EN OBSIDIAN (NEO-BENTO STUDIO) */
+[data-ui-style="obsidian"] .uiverse-feature-card {
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(15, 23, 42, 0.65) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 20px -2px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-ui-style="obsidian"][data-theme="light"] .uiverse-feature-card {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-ui-style="obsidian"] .uiverse-feature-card:hover {
+  border-radius: 6px !important;
+  transform: translateY(-4px) scale(1.025) !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 1px var(--primary), 0 16px 36px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
+
+[data-ui-style="obsidian"] .uiverse-border {
+  border: 1.5px solid var(--primary) !important;
+  box-shadow: 0 0 14px -2px var(--primary) !important;
+}
+
+[data-ui-style="obsidian"] .uiverse-feature-heading {
+  font-family: var(--font-display) !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text) !important;
+}
+
+[data-ui-style="obsidian"] .uiverse-feature-desc {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  color: var(--text2) !important;
+  line-height: 1.6 !important;
+}
+
+[data-ui-style="obsidian"] .uiverse-bottom-text {
+  font-family: var(--font-mono) !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 3.5px !important;
+  color: var(--primary) !important;
+  background: var(--surface2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-ui-style="obsidian"] .uiverse-logo-title {
+  font-family: var(--font-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+}
+
+[data-ui-style="obsidian"] .uiverse-feature-link {
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+  color: var(--primary) !important;
+}
+
 /* ACORDEÓN PREGUNTAS FRECUENTES (FAQ) DE ALTA GAMA */
 [data-ui-style="obsidian"] .faq-section {
   max-width: 820px !important;

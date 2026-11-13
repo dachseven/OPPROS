@@ -79,12 +79,35 @@ export async function renderSurveyList() {
     const safeTitle = escapeHtml(s.title);
     const safeDesc = escapeHtml(s.description || t('meta.noDesc'));
 
-    return `<div class="survey-card">
-      <div class="survey-card-header">
-        <h3>${safeTitle}</h3>
-        <span class="badge ${effectiveClass}">${effectiveLabel}</span>
+    const categoryMeta = {
+      educacion:       { icon: 'ti-school',             color: '#6366F1' },
+      tecnologia:      { icon: 'ti-code',               color: '#0284C7' },
+      negocios:        { icon: 'ti-briefcase',          color: '#D97706' },
+      entretenimiento: { icon: 'ti-device-gamepad-2',   color: '#9333EA' },
+      salud:           { icon: 'ti-heart-rate-monitor', color: '#E11D48' },
+      opinion:         { icon: 'ti-users',              color: '#059669' },
+      ciencia:         { icon: 'ti-flask',              color: '#2563EB' },
+      otros:           { icon: 'ti-layout-grid',        color: '#EA580C' }
+    };
+    const catKey = s.category && categoryMeta[s.category] ? s.category : 'otros';
+    const meta = categoryMeta[catKey];
+    const color = s.color || meta.color;
+    const catIcon = meta.icon;
+
+    return `<div class="survey-card" style="--card-color:${color};--card-glow:${color}33;">
+      <div class="survey-card-top-bar">
+        <div class="feed-card-icon-badge" style="width:38px;height:38px;font-size:1.2rem;border-radius:12px">
+          <i class="ti ${catIcon}"></i>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="feed-category-pill" style="font-size:11px;padding:3px 8px">${t('categories.' + catKey)}</span>
+          <span class="badge ${effectiveClass}">${effectiveLabel}</span>
+        </div>
       </div>
-      <p class="text-muted">${safeDesc}</p>
+      <div class="survey-card-header" style="margin-top:0.4rem">
+        <h3 style="font-size:1.05rem;font-weight:700;color:var(--text)">${safeTitle}</h3>
+      </div>
+      <p class="text-muted" style="font-size:13px;line-height:1.5;margin-bottom:0.75rem">${safeDesc}</p>
       <div class="survey-meta">
         <span><i class="ti ti-help-circle"></i> ${t('meta.questions', { count: s.questions.length })}</span>
         <span><i class="ti ti-users"></i> ${t('meta.responses', { count: resps })}</span>

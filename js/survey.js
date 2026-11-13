@@ -13,6 +13,7 @@ let takeEditResponseId = null;
 let takeStartTime = null;
 let takeTimerInterval = null;
 let takeCurrentStep = 0;
+let currentDisplayedStepQId = null;
 
 function clearTakeTimer() {
   if (takeTimerInterval) {
@@ -327,6 +328,7 @@ function showSurveyClosed(reason) {
 function renderTakeSurvey(editMode = false) {
   const s = takeSurveyData;
   if (!s) return;
+  currentDisplayedStepQId = null;
   if (!Array.isArray(s.questions)) s.questions = [];
   const wrapper = document.getElementById('take-wrapper');
   if (!wrapper) return;
@@ -495,22 +497,22 @@ function renderTakeQuestion(q, i) {
 
   switch (q.type) {
     case 'text':
-      input = `<input class="take-input" type="text" placeholder="Tu respuesta..." maxlength="250" value="${escapeHtml(takeAnswers[q.id]||'')}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      input = `<input class="take-input" type="text" placeholder="Tu respuesta..." maxlength="250" value="${escapeHtml(takeAnswers[q.id]||'')}" oninput="takeAnswers['${q.id}']=this.value;updateProgress()" onchange="setAnswer('${q.id}',this.value)">`;
       break;
     case 'email':
-      input = `<input class="take-input" type="email" placeholder="email@ejemplo.com" maxlength="120" value="${escapeHtml(takeAnswers[q.id]||'')}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      input = `<input class="take-input" type="email" placeholder="email@ejemplo.com" maxlength="120" value="${escapeHtml(takeAnswers[q.id]||'')}" oninput="takeAnswers['${q.id}']=this.value;updateProgress()" onchange="setAnswer('${q.id}',this.value)">`;
       break;
     case 'number':
-      input = `<input class="take-input" type="number" placeholder="Ingresa un número" min="-9007199254740991" max="9007199254740991" value="${takeAnswers[q.id]!==undefined?takeAnswers[q.id]:''}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      input = `<input class="take-input" type="number" placeholder="Ingresa un número" min="-9007199254740991" max="9007199254740991" value="${takeAnswers[q.id]!==undefined?takeAnswers[q.id]:''}" oninput="takeAnswers['${q.id}']=this.value;updateProgress()" onchange="setAnswer('${q.id}',this.value)">`;
       break;
     case 'date':
-      input = `<input class="take-input" type="date" value="${takeAnswers[q.id]||''}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      input = `<input class="take-input" type="date" value="${takeAnswers[q.id]||''}" oninput="takeAnswers['${q.id}']=this.value;updateProgress()" onchange="setAnswer('${q.id}',this.value)">`;
       break;
     case 'time':
-      input = `<input class="take-input" type="time" value="${takeAnswers[q.id]||''}" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">`;
+      input = `<input class="take-input" type="time" value="${takeAnswers[q.id]||''}" oninput="takeAnswers['${q.id}']=this.value;updateProgress()" onchange="setAnswer('${q.id}',this.value)">`;
       break;
     case 'textarea':
-      input = `<textarea class="take-input take-textarea" placeholder="Escribe tu respuesta..." maxlength="2000" oninput="setAnswer('${q.id}',this.value);refreshVisibility();updateProgress()" onchange="setAnswer('${q.id}',this.value);refreshVisibility()">${escapeHtml(takeAnswers[q.id]||'')}</textarea>`;
+      input = `<textarea class="take-input take-textarea" placeholder="Escribe tu respuesta..." maxlength="2000" oninput="takeAnswers['${q.id}']=this.value;updateProgress()" onchange="setAnswer('${q.id}',this.value)">${escapeHtml(takeAnswers[q.id]||'')}</textarea>`;
       break;
     case 'yes_no':
       input = `<div style="display:flex;gap:10px">
@@ -856,21 +858,41 @@ function showStepQuestion(visibleQs) {
   const isFirst = takeCurrentStep === 0;
   const isLast = takeCurrentStep === total - 1;
 
-  // Ocultar todas las preguntas en el DOM
-  takeSurveyData.questions.forEach(q => {
-    const card = document.getElementById(`take-card-${q.id}`);
-    if (card) card.style.display = 'none';
-  });
+  const isDifferentQuestion = (currentDisplayedStepQId !== currentQ.id);
 
-  // Mostrar solo la pregunta activa
-  const activeCard = document.getElementById(`take-card-${currentQ.id}`);
-  if (activeCard) {
-    activeCard.style.display = '';
-    activeCard.classList.remove('step-slide-in');
-    void activeCard.offsetWidth; // Forzar reflow para reiniciar animación
-    activeCard.classList.add('step-slide-in');
-    const numSpan = activeCard.querySelector('.q-number');
-    if (numSpan) numSpan.textContent = `${takeCurrentStep + 1} de ${total}`;
+  if (isDifferentQuestion) {
+    // Ocultar todas las preguntas en el DOM
+    takeSurveyData.questions.forEach(q => {
+      const card = document.getElementById(`take-card-${q.id}`);
+      if (card) {
+        card.style.display = 'none';
+        card.classList.remove('step-slide-in');
+      }
+    });
+
+    // Mostrar solo la pregunta activa y reproducir la animación de entrada
+    const activeCard = document.getElementById(`take-card-${currentQ.id}`);
+    if (activeCard) {
+      activeCard.style.display = '';
+      activeCard.classList.remove('step-slide-in');
+      void activeCard.offsetWidth; // Forzar reflow para reiniciar animación al entrar
+      activeCard.classList.add('step-slide-in');
+      activeCard.addEventListener('animationend', () => {
+        activeCard.classList.remove('step-slide-in');
+      }, { once: true });
+      const numSpan = activeCard.querySelector('.take-question-badge') || activeCard.querySelector('.q-number');
+      if (numSpan) numSpan.textContent = `Pregunta ${takeCurrentStep + 1} de ${total}`;
+    }
+    currentDisplayedStepQId = currentQ.id;
+  } else {
+    // Misma pregunta: el usuario está respondiendo, eligiendo o escribiendo.
+    // Se mantiene intacta en pantalla sin alterar clases de animación ni forzar reflow.
+    const activeCard = document.getElementById(`take-card-${currentQ.id}`);
+    if (activeCard && activeCard.style.display === 'none') {
+      activeCard.style.display = '';
+    }
+    const numSpan = activeCard ? (activeCard.querySelector('.take-question-badge') || activeCard.querySelector('.q-number')) : null;
+    if (numSpan) numSpan.textContent = `Pregunta ${takeCurrentStep + 1} de ${total}`;
   }
 
   // Actualizar barra de progreso y contador

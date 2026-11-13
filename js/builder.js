@@ -711,6 +711,16 @@ function toggleCorrectOption(optLabel, checked) {
   renderQuestions();
 }
 
+function updateSelectedQPreview() {
+  if (selectedQIdx === null) return;
+  const q = currentSurvey.questions[selectedQIdx];
+  const cards = document.querySelectorAll('.question-card');
+  if (cards && cards[selectedQIdx]) {
+    const previewEl = cards[selectedQIdx].querySelector('.q-preview');
+    if (previewEl) previewEl.innerHTML = renderQPreview(q, selectedQIdx);
+  }
+}
+
 function setCorrectAnswersText(val) {
   if (selectedQIdx === null) return;
   const q = currentSurvey.questions[selectedQIdx];
@@ -725,7 +735,9 @@ function setCorrectAnswersText(val) {
       q.correctAnswers = [val.trim()];
     }
   }
-  renderQuestions();
+  const status = document.getElementById('builder-status');
+  if (status) status.textContent = 'Sin guardar';
+  updateSelectedQPreview();
 }
 
 function setCorrectAnswersNumber(val) {
@@ -736,7 +748,9 @@ function setCorrectAnswersNumber(val) {
   } else {
     q.correctAnswers = [Number(val)];
   }
-  renderQuestions();
+  const status = document.getElementById('builder-status');
+  if (status) status.textContent = 'Sin guardar';
+  updateSelectedQPreview();
 }
 
 function setCorrectMatrixCol(row, col) {
@@ -771,7 +785,9 @@ function setQuestionPoints(pts) {
   if (selectedQIdx === null) return;
   const q = currentSurvey.questions[selectedQIdx];
   q.points = Math.max(0, pts || 0);
-  renderQuestions();
+  const status = document.getElementById('builder-status');
+  if (status) status.textContent = 'Sin guardar';
+  updateSelectedQPreview();
 }
 
 // ============================================================

@@ -24,15 +24,15 @@ function escapeHtml(str) {
 }
 
 const CATEGORIES = [
-  { id: 'all', icon: 'ti-grid-dots' },
+  { id: 'all', icon: 'ti-layout-grid' },
   { id: 'educacion', icon: 'ti-school' },
-  { id: 'tecnologia', icon: 'ti-device-laptop' },
+  { id: 'tecnologia', icon: 'ti-code' },
   { id: 'negocios', icon: 'ti-briefcase' },
   { id: 'entretenimiento', icon: 'ti-device-gamepad-2' },
   { id: 'salud', icon: 'ti-heart-rate-monitor' },
-  { id: 'opinion', icon: 'ti-speakerphone' },
-  { id: 'ciencia', icon: 'ti-atom' },
-  { id: 'otros', icon: 'ti-box' }
+  { id: 'opinion', icon: 'ti-users' },
+  { id: 'ciencia', icon: 'ti-flask' },
+  { id: 'otros', icon: 'ti-layout-grid' }
 ];
 
 export async function renderSearchScreen(initialQuery = '', initialCategory = 'all') {
@@ -289,30 +289,37 @@ function applySearchFiltersAndRender() {
     return;
   }
 
-  const categoryIcons = {
-    educacion: 'ti-school', tecnologia: 'ti-device-laptop', negocios: 'ti-briefcase',
-    entretenimiento: 'ti-device-gamepad-2', salud: 'ti-heart-rate-monitor',
-    opinion: 'ti-speakerphone', ciencia: 'ti-flask', otros: 'ti-box'
+  const categoryMeta = {
+    educacion:       { icon: 'ti-school',             color: '#6366F1' },
+    tecnologia:      { icon: 'ti-code',               color: '#0284C7' },
+    negocios:        { icon: 'ti-briefcase',          color: '#D97706' },
+    entretenimiento: { icon: 'ti-device-gamepad-2',   color: '#9333EA' },
+    salud:           { icon: 'ti-heart-rate-monitor', color: '#E11D48' },
+    opinion:         { icon: 'ti-users',              color: '#059669' },
+    ciencia:         { icon: 'ti-flask',              color: '#2563EB' },
+    otros:           { icon: 'ti-layout-grid',        color: '#EA580C' }
   };
 
   grid.innerHTML = filtered.map(s => {
     const safeTitle = escapeHtml(s.title);
     const safeDesc = escapeHtml(s.description || t('meta.noDesc'));
-    const catKey = s.category && categoryIcons[s.category] ? s.category : 'otros';
-    const catLabel = `<i class="ti ${categoryIcons[catKey]}"></i> ${t('categories.' + catKey)}`;
-    const colors = ['#C86A08','#0C6E67','#127336','#AF3809','#A90E33','#8B48B9','#C53372','#5E44C4'];
-    const color = s.color || colors[Math.abs(s.id?.charCodeAt(0)||0) % colors.length];
+    const catKey = s.category && categoryMeta[s.category] ? s.category : 'otros';
+    const meta = categoryMeta[catKey];
+    const color = s.color || meta.color;
+    const catIcon = meta.icon;
 
     const questionsTxt = t('feed.questionsCount', { count: s.questions?.length||0 });
     const responsesTxt = t('feed.responsesCount', { count: s.responseCount||0 });
     const takeTxt = s.isQuiz ? `<i class="ti ti-trophy"></i> ${t('feed.takeQuiz')}` : `<i class="ti ti-send"></i> ${t('feed.takeSurvey')}`;
 
     return `
-      <div class="feed-card" onclick="takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
-        <div class="feed-card-header" style="background:linear-gradient(135deg,${color}22,${color}11)">
-          <div class="feed-card-icon" style="color:${color}"><i class="ti ti-clipboard-list"></i></div>
+      <div class="feed-card" style="--card-color:${color};--card-glow:${color}33;" onclick="takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
+        <div class="feed-card-header">
+          <div class="feed-card-icon-badge">
+            <i class="ti ${catIcon}"></i>
+          </div>
           <div style="display:flex;gap:6px;align-items:center">
-            <span class="badge" style="font-size:11px;background:var(--surface);color:var(--text2);border:1px solid var(--border)">${catLabel}</span>
+            <span class="feed-category-pill"><i class="ti ${catIcon}"></i> ${t('categories.' + catKey)}</span>
             ${s.isQuiz ? `<span class="feed-quiz-badge"><i class="ti ti-trophy"></i> Quiz</span>` : ''}
           </div>
         </div>
@@ -326,7 +333,7 @@ function applySearchFiltersAndRender() {
           </div>
         </div>
         <div class="feed-card-footer">
-          <button class="feed-card-btn" style="background:${color};color:white" onclick="event.stopPropagation();takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
+          <button class="feed-card-btn" onclick="event.stopPropagation();takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
             ${takeTxt}
           </button>
         </div>
