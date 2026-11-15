@@ -1609,10 +1609,18 @@ export function updateNavActiveState(screenId) {
 }
 
 export function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const el = document.getElementById(id);
-  if (el) el.classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!el) return;
+
+  const wasActive = el.classList.contains('active');
+  if (!wasActive) {
+    document.querySelectorAll('.screen').forEach(s => {
+      if (s !== el) s.classList.remove('active');
+    });
+    el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   updateNavActiveState(id);
 
   // Sincronizar hash de la URL para que el historial del navegador (atrás/adelante) funcione siempre

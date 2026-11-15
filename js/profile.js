@@ -62,31 +62,45 @@ function escapeHtml(str) {
 // ============================================================
 let _renderingProfile = false;
 let _pendingProfileUid = null;
+let _currentlyRenderingProfileUid = null;
 let _lastRenderedProfileUid = null; // uid del último perfil completamente renderizado
 
 export async function renderProfileScreen(targetUid) {
-  // Guard de re-entrada: si ya hay un render en curso, encolar el último pedido
+  const me = currentUser();
+  const effectiveUid = targetUid || (me ? me.uid : null);
+
+  // Si ya estamos renderizando o ya se renderizó exactamente este perfil, no duplicar
   if (_renderingProfile) {
-    _pendingProfileUid = targetUid;
+    if (effectiveUid && (_currentlyRenderingProfileUid === effectiveUid || _lastRenderedProfileUid === effectiveUid)) {
+      return;
+    }
+    _pendingProfileUid = effectiveUid;
     return;
   }
+
   _renderingProfile = true;
+  _currentlyRenderingProfileUid = effectiveUid;
   _pendingProfileUid = null;
 
   try {
     await _doRenderProfile(targetUid);
   } finally {
     _renderingProfile = false;
-    // Si llegó un pedido mientras renderizábamos, procesar el último
-    if (_pendingProfileUid !== null) {
+    _currentlyRenderingProfileUid = null;
+    // Si llegó un pedido mientras renderizábamos, procesar SOLO si es un perfil distinto
+    if (_pendingProfileUid !== null && _pendingProfileUid !== _lastRenderedProfileUid) {
       const next = _pendingProfileUid;
       _pendingProfileUid = null;
       renderProfileScreen(next);
+    } else {
+      _pendingProfileUid = null;
     }
   }
 }
 
-export function getLastRenderedProfileUid() { return _lastRenderedProfileUid; }
+export function getLastRenderedProfileUid() {
+  return _lastRenderedProfileUid || _currentlyRenderingProfileUid;
+}
 
 async function _doRenderProfile(targetUid) {
   await waitForAuth();
@@ -107,6 +121,9 @@ async function _doRenderProfile(targetUid) {
     if (window.safeRenderHomeScreen) window.safeRenderHomeScreen();
     return;
   }
+
+  _currentlyRenderingProfileUid = profileUid;
+  _lastRenderedProfileUid = profileUid;
 
   const container = document.getElementById('profile-screen');
   const isDifferentProfile = _lastRenderedProfileUid !== profileUid;
@@ -826,8 +843,7 @@ async function _doRenderProfile(targetUid) {
     }
   }
 
-  showScreen('profile-screen');
-  _lastRenderedProfileUid = profileUid; // marcar uid renderizado
+  _lastRenderedProfileUid = profileUid;
 }
 
 // ============================================================

@@ -94,7 +94,8 @@ export function waitForAuth() {
   }
   if (!_authReadyPromise) {
     if (typeof auth.authStateReady === 'function') {
-      _authReadyPromise = auth.authStateReady().then(() => {
+      _authReadyPromise = auth.authStateReady().then(async () => {
+        await refreshAdminClaim(auth.currentUser);
         _authReadyResolved = true;
         return auth.currentUser;
       });
