@@ -144,6 +144,35 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
       }
     }
 
+    // Compute profile test stats if applicable (Leadership, Personality, Characters)
+    let profileStats = null;
+    if (s.isProfileTest && Array.isArray(s.profileResults) && s.profileResults.length > 0) {
+      const counts = {};
+      s.profileResults.forEach(p => { if (p?.id) counts[p.id] = 0; });
+      let totalAssigned = 0;
+      resps.forEach(r => {
+        const pid = r.resultProfile?.id;
+        if (pid && counts[pid] !== undefined) {
+          counts[pid]++;
+          totalAssigned++;
+        }
+      });
+      let predominant = null;
+      let maxCount = -1;
+      s.profileResults.forEach(p => {
+        const c = counts[p.id] || 0;
+        if (c > maxCount) {
+          maxCount = c;
+          predominant = p;
+        }
+      });
+      profileStats = {
+        counts,
+        totalAssigned,
+        predominant: maxCount > 0 ? predominant : null
+      };
+    }
+
     // Build Top Bar HTML
     const statusLabels = { active: t('status.active'), draft: t('status.draft'), closed: t('status.closed') };
     const statusClasses = { active: 'active', draft: 'draft', closed: 'closed' };
@@ -185,6 +214,7 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
               <span><i class="ti ti-calendar"></i> ${s.createdAt ? new Date(s.createdAt).toLocaleDateString() : ''}</span>
               <span><i class="ti ti-user"></i> ${t('feed.ownerBy', { name: escapeHtml(s.ownerName || 'Tú') })}</span>
               ${s.timeLimit ? `<span><i class="ti ti-alarm"></i> ${Math.round(s.timeLimit/60)} min</span>` : ''}
+              ${s.isProfileTest ? `<span style="color:#2563EB;font-weight:600"><i class="ti ti-id-badge"></i> Test de Perfiles</span>` : ''}
             </div>
           </div>
         </div>
@@ -247,10 +277,24 @@ export async function renderAnalysisScreen(surveyId, ownerUid = null) {
           </div>
         </div>
         ` : ''}
+
+        ${profileStats ? `
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;display:flex;align-items:center;gap:1rem">
+          <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg, #EFF6FF, #DBEAFE);color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:1.5rem">
+            <i class="ti ti-id-badge"></i>
+          </div>
+          <div>
+            <div style="font-size:1.2rem;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">
+              ${escapeHtml(profileStats.predominant?.title || profileStats.predominant?.id || 'Sin datos')}
+            </div>
+            <div style="font-size:12px;color:var(--text3);font-weight:500">Perfil Predominante</div>
+          </div>
+        </div>
+        ` : ''}
       </div>
 
       <!-- TABS TOGGLE -->
-      <div style="display:flex;gap:8px;border-bottom:2px solid var(--border);margin-bottom:1.5rem;flex-wrap:wrap">
+      <div class="analysis-tabs-bar" style="display:flex;gap:8px;border-bottom:2px solid var(--border);margin-bottom:1.5rem;flex-wrap:wrap">
         <button id="atab-btn-stats" class="analysis-tab-btn active" onclick="switchAnalysisTab('stats')">
           <i class="ti ti-chart-pie"></i> ${t('analysis.tabStats')}
         </button>
@@ -310,7 +354,10 @@ function switchAnalysisTab(tab) {
 
   const btn = document.getElementById(`atab-btn-${tab}`);
   const content = document.getElementById(`atab-content-${tab}`);
-  if (btn) btn.classList.add('active');
+  if (btn) {
+    btn.classList.add('active');
+    try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (_) {}
+  }
   if (content) content.style.display = 'block';
 }
 
@@ -639,6 +686,66 @@ function getOriginsAndPlatformsHTML(responses) {
 }
 
 // ============================================================
+// PROFILE DISTRIBUTION WIDGET
+// ============================================================
+function getProfileDistributionHTML(survey, responses) {
+  if (!survey.isProfileTest || !Array.isArray(survey.profileResults) || !survey.profileResults.length) return '';
+  const profiles = survey.profileResults;
+  const counts = {};
+  profiles.forEach(p => { if (p?.id) counts[p.id] = 0; });
+  let totalAssigned = 0;
+  responses.forEach(r => {
+    const pid = r.resultProfile?.id;
+    if (pid && counts[pid] !== undefined) {
+      counts[pid]++;
+      totalAssigned++;
+    }
+  });
+
+  return `
+    <div class="analysis-question-card" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.03)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem">
+        <div>
+          <span style="font-size:12px;font-weight:700;color:#2563EB;text-transform:uppercase;letter-spacing:.05em"><i class="ti ti-id-badge"></i> Test de Perfiles / Arquetipos</span>
+          <h3 style="font-size:1.2rem;font-weight:700;margin:2px 0 4px;color:var(--text)">Distribución de Perfiles y Resultados</h3>
+          <p style="font-size:13px;color:var(--text3);margin:0">Proporción de participantes que obtuvieron cada perfil o personaje.</p>
+        </div>
+        <span class="badge" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;font-size:12px;font-weight:700">
+          ${totalAssigned} evaluados
+        </span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1.5rem;align-items:center">
+        <div style="position:relative;height:240px;display:flex;align-items:center;justify-content:center">
+          <canvas id="chart-canvas-profiles"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${profiles.map(p => {
+            const count = counts[p.id] || 0;
+            const pct = totalAssigned > 0 ? Math.round((count / totalAssigned) * 100) : 0;
+            return `
+              <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <span style="font-weight:700;color:var(--text);font-size:13px;display:flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:${p.color || '#2563EB'}"></span>
+                    ${escapeHtml(p.title || p.id)}
+                  </span>
+                  <span style="font-weight:800;color:${p.color || '#2563EB'};font-size:13px">${count} (${pct}%)</span>
+                </div>
+                ${p.description ? `<p style="font-size:11px;color:var(--text3);margin:0 0 6px;line-height:1.4">${escapeHtml(p.description)}</p>` : ''}
+                <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+                  <div style="height:100%;width:${pct}%;background:${p.color || '#2563EB'};border-radius:3px"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
 // RENDER CHARTS HTML
 // ============================================================
 function renderQuestionsChartsHTML(survey, responses) {
@@ -653,6 +760,7 @@ function renderQuestionsChartsHTML(survey, responses) {
   }
 
   const questions = survey.questions || [];
+  const profilesHTML = getProfileDistributionHTML(survey, responses);
   const originsHTML = getOriginsAndPlatformsHTML(responses);
   const peakHoursHTML = getPeakHoursHTML(responses);
   const npsWidgetHTML = getNPSWidgetHTML(survey, responses);
@@ -682,7 +790,7 @@ function renderQuestionsChartsHTML(survey, responses) {
     `;
   }).join('');
 
-  return originsHTML + peakHoursHTML + npsWidgetHTML + questionsHTML;
+  return profilesHTML + originsHTML + peakHoursHTML + npsWidgetHTML + questionsHTML;
 }
 
 function getQuestionAnalysisContentHTML(q, i, responses) {
@@ -979,6 +1087,46 @@ function initChartsForSurvey(survey, responses) {
   const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
   const textColor = isDarkMode ? '#E2E8F0' : '#1E293B';
 
+  // Profile Distribution Chart (Leadership, Personality, Characters)
+  const profileCanvas = document.getElementById('chart-canvas-profiles');
+  if (profileCanvas && survey.isProfileTest && Array.isArray(survey.profileResults) && survey.profileResults.length) {
+    const profCounts = {};
+    survey.profileResults.forEach(p => { if (p?.id) profCounts[p.id] = 0; });
+    responses.forEach(r => {
+      const pid = r.resultProfile?.id;
+      if (pid && profCounts[pid] !== undefined) profCounts[pid]++;
+    });
+    const labels = survey.profileResults.map(p => p.title || p.id);
+    const dataCounts = survey.profileResults.map(p => profCounts[p.id] || 0);
+    const colors = survey.profileResults.map(p => p.color || '#2563EB');
+
+    const profChart = new Chart(profileCanvas, {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{
+          data: dataCounts,
+          backgroundColor: colors,
+          borderWidth: 2,
+          borderColor: isDarkMode ? '#1E293B' : '#FFFFFF'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.label}: ${ctx.raw} respuestas (${responses.length ? Math.round(ctx.raw / responses.length * 100) : 0}%)`
+            }
+          }
+        }
+      }
+    });
+    activeCharts.push(profChart);
+  }
+
   (survey.questions || []).forEach(q => {
     const canvas = document.getElementById(`chart-canvas-${q.id}`);
     if (!canvas) return;
@@ -1231,6 +1379,7 @@ function renderIndividualResponsesHTML(survey, responses, canDelete) {
             <th style="padding:10px 12px;font-weight:700;color:var(--text)">Usuario</th>
             <th style="padding:10px 12px;font-weight:700;color:var(--text);white-space:nowrap">Plataforma / Canal</th>
             ${survey.isQuiz ? `<th style="padding:10px 12px;font-weight:700;color:var(--text)">Puntaje</th>` : ''}
+            ${survey.isProfileTest ? `<th style="padding:10px 12px;font-weight:700;color:var(--text)">Perfil Obtenido</th>` : ''}
             ${(survey.questions||[]).map((q, idx) => `<th style="padding:10px 12px;font-weight:700;color:var(--text);min-width:140px">P${idx+1}. ${escapeHtml(q.text||'Pregunta')}</th>`).join('')}
           </tr>
         </thead>
@@ -1243,6 +1392,11 @@ function renderIndividualResponsesHTML(survey, responses, canDelete) {
               <td style="padding:10px 12px;font-weight:600;color:var(--text)">${escapeHtml(r.userName || 'Anónimo')}</td>
               <td style="padding:10px 12px;white-space:nowrap">${renderOriginBadges(r)}</td>
               ${survey.isQuiz ? `<td style="padding:10px 12px;font-weight:700;color:var(--primary)">${r.quizScore !== undefined ? r.quizScore : 0} pts</td>` : ''}
+              ${survey.isProfileTest ? `
+                <td style="padding:10px 12px;white-space:nowrap">
+                  ${r.resultProfile ? `<span style="background:${r.resultProfile.color || '#2563EB'}18;color:${r.resultProfile.color || '#2563EB'};font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;border:1px solid ${r.resultProfile.color || '#2563EB'}40"><i class="ti ti-id-badge"></i> ${escapeHtml(r.resultProfile.title || r.resultProfile.id)}</span>` : '<span style="color:var(--text3)">N/A</span>'}
+                </td>
+              ` : ''}
               ${(survey.questions||[]).map(q => `<td style="padding:10px 12px;color:var(--text2)">${formatAnswerValue(q, r.answers?.[q.id])}</td>`).join('')}
             </tr>
           `).join('')}
@@ -1259,6 +1413,9 @@ function renderIndividualResponsesHTML(survey, responses, canDelete) {
         const quizBadge = survey.isQuiz && typeof r.quizScore === 'number'
           ? `<span style="background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px"><i class="ti ti-trophy"></i> ${r.quizScore} pts</span>`
           : '';
+        const profileBadge = survey.isProfileTest && r.resultProfile
+          ? `<span style="background:${r.resultProfile.color || '#2563EB'}18;color:${r.resultProfile.color || '#2563EB'};border:1px solid ${r.resultProfile.color || '#2563EB'}40;font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px"><i class="ti ti-id-badge"></i> ${escapeHtml(r.resultProfile.title || r.resultProfile.id)}</span>`
+          : '';
 
         return `
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:0 2px 6px rgba(0,0,0,0.03)">
@@ -1268,6 +1425,7 @@ function renderIndividualResponsesHTML(survey, responses, canDelete) {
                 <span style="font-size:13px;font-weight:600;color:var(--text)">${userLabel}</span>
                 ${renderOriginBadges(r)}
                 ${quizBadge}
+                ${profileBadge}
               </div>
               <div style="display:flex;align-items:center;gap:12px">
                 <span style="font-size:12px;color:var(--text3)"><i class="ti ti-clock"></i> ${dateStr}</span>

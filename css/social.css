@@ -625,33 +625,63 @@
 /* Tabs */
 .profile-tabs {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 4px;
+  border-radius: 14px;
+  padding: 5px;
   margin-bottom: 1.5rem;
   box-shadow: var(--shadow);
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.profile-tabs::-webkit-scrollbar {
+  display: none;
 }
 .profile-tab {
-  flex: 1;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 8px;
-  background: none;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   color: var(--text3);
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  transition: all 0.15s;
+  gap: 7px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.profile-tab:hover { background: var(--surface2); color: var(--text2); }
-.profile-tab.active { background: var(--primary); color: white; }
+.profile-tab:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+.profile-tab.active {
+  background: var(--primary) !important;
+  color: #fff !important;
+  border-color: var(--primary) !important;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+}
+.profile-tab.active i {
+  color: #fff !important;
+}
+.profile-tab-accent {
+  border: 1px solid rgba(245, 158, 11, 0.35) !important;
+}
+.profile-tab-sa {
+  border: 1px solid rgba(99, 102, 241, 0.35) !important;
+}
 
 .ptab-content { display: none; }
 .ptab-content.active { display: block; }
@@ -898,16 +928,49 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 4px;
-    gap: 4px;
+    scrollbar-width: none;
+    padding: 5px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .profile-tabs::-webkit-scrollbar {
+    display: none;
   }
   .profile-tab {
-    flex-shrink: 0;
-    font-size: 12px;
-    padding: 7px 10px;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 12.5px;
+    padding: 7px 12px;
+    border-radius: 8px;
   }
-  .profile-filter-bar { gap: 4px; }
-  .filter-chip { font-size: 12px; padding: 5px 10px; }
+  .profile-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .profile-section-header > div {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .profile-filter-bar {
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .profile-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-chip {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 12px;
+    padding: 6px 12px;
+  }
   .response-history-card { padding: 1rem; }
   .rhc-q { max-width: 140px; }
   .rhc-answer-row { flex-direction: column; gap: 4px; }

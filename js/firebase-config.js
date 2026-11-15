@@ -85,8 +85,36 @@ export async function reauthenticateWithGoogle() {
   await reauthenticateWithPopup(u, googleProvider);
 }
 
+let _authReadyResolved = false;
+let _authReadyPromise = null;
+
+export function waitForAuth() {
+  if (_authReadyResolved || auth.currentUser) {
+    return Promise.resolve(auth.currentUser);
+  }
+  if (!_authReadyPromise) {
+    if (typeof auth.authStateReady === 'function') {
+      _authReadyPromise = auth.authStateReady().then(() => {
+        _authReadyResolved = true;
+        return auth.currentUser;
+      });
+    } else {
+      _authReadyPromise = new Promise((resolve) => {
+        const unsub = onAuthStateChanged(auth, async (user) => {
+          unsub();
+          await refreshAdminClaim(user);
+          _authReadyResolved = true;
+          resolve(user);
+        });
+      });
+    }
+  }
+  return _authReadyPromise;
+}
+
 export function onUserChange(callback) {
   onAuthStateChanged(auth, async (user) => {
+    _authReadyResolved = true;
     await refreshAdminClaim(user);
     callback(user);
   });
@@ -475,11 +503,17 @@ export async function deleteMyAccountData() {
   }
 
   // 2. Respuestas que este usuario envió en encuestas de OTROS usuarios
-  const ownResponsesSnap = await getDocs(
-    query(collectionGroup(db, "responses"), where("userId", "==", myUid))
-  );
-  for (const r of ownResponsesSnap.docs) {
-    try { await deleteDoc(r.ref); } catch (e) { /* puede haber quedado huérfana */ }
+  // (requiere el índice COLLECTION_GROUP en "responses" > "userId")
+  try {
+    const ownResponsesSnap = await getDocs(
+      query(collectionGroup(db, "responses"), where("userId", "==", myUid))
+    );
+    for (const r of ownResponsesSnap.docs) {
+      try { await deleteDoc(r.ref); } catch (e) { /* puede haber quedado huérfana */ }
+    }
+  } catch (e) {
+    // El índice puede estar construyéndose; se omite este paso y se continúa
+    console.warn("[deleteAccount] No se pudieron borrar respuestas ajenas (índice pendiente):", e.message);
   }
 
   // 3. Perfil público y subdocumento privado
@@ -536,4 +570,31 @@ export async function getFeedbackFromDb(surveyId, ownerUid) {
 
 export async function deleteFeedbackFromDb(surveyId, feedbackId, ownerUid) {
   await deleteDoc(feedbackDoc(ownerUid, surveyId, feedbackId));
+}
+
+// ============================================================
+// GLOBAL THEME — config/globalTheme
+// ============================================================
+const GLOBAL_THEME_DOC = () => doc(db, 'config', 'globalTheme');
+
+export async function saveGlobalThemeToDb(themeConfig) {
+  await setDoc(GLOBAL_THEME_DOC(), { ...themeConfig, updatedAt: Date.now() });
+}
+
+export async function fetchGlobalThemeFromDb() {
+  try {
+    const snap = await getDoc(GLOBAL_THEME_DOC());
+    if (snap.exists()) return snap.data();
+  } catch (e) {
+    console.warn('[theme] No se pudo leer el tema global desde Firestore:', e);
+  }
+  return null;
+}
+
+export async function deleteGlobalThemeFromDb() {
+  try {
+    await deleteDoc(GLOBAL_THEME_DOC());
+  } catch (e) {
+    console.warn('[theme] No se pudo borrar el tema global:', e);
+  }
 }

@@ -92,6 +92,8 @@ export function parseSurveyText(raw) {
     isQuiz:              false,
     allowReviewAnswers:  false,
     quizResults:         [],
+    isProfileTest:       false,
+    profileResults:      [],
     questions:           [],
     createdAt:           Date.now(),
   };
@@ -104,6 +106,36 @@ export function parseSurveyText(raw) {
   const push = () => {
     if (currentQ) {
       if (!currentQ.text) errors.push(`Pregunta sin texto cerca de línea ${i}`);
+
+      // Si la pregunta tiene opciones definidas y el tipo no se especificó o quedó en texto, auto-promover a 'single'
+      if (currentQ.options && currentQ.options.length > 0 && ['text', 'textarea'].includes(currentQ.type)) {
+        currentQ.type = 'single';
+      }
+
+      // Normalizar respuestas correctas si la IA las expresó con letras o prefijos (ej: "B", "b", "B) París")
+      if (currentQ.correctAnswers && Array.isArray(currentQ.correctAnswers) && currentQ.options && currentQ.options.length) {
+        currentQ.correctAnswers = currentQ.correctAnswers.map(ans => {
+          const raw = String(ans).trim();
+          // Caso 1: letra aislada (ej: "A", "b", "c")
+          if (/^[a-h]$/i.test(raw)) {
+            const letterIdx = raw.toLowerCase().charCodeAt(0) - 97;
+            if (currentQ.options[letterIdx]) return currentQ.options[letterIdx];
+          }
+          // Caso 2: prefijo tipo letra o número (ej: "B) París", "2. París")
+          const m = raw.match(/^[a-h0-9]+[\)\].:\-]\s*(.+)$/i);
+          if (m && m[1]) {
+            const stripped = m[1].trim();
+            const found = currentQ.options.find(o => o.trim().toLowerCase() === stripped.toLowerCase());
+            if (found) return found;
+          }
+          return raw;
+        });
+      }
+
+      // Advertir si es tipo de selección pero no tiene opciones
+      if (['single', 'multi', 'dropdown'].includes(currentQ.type) && (!currentQ.options || !currentQ.options.length)) {
+        errors.push(`Pregunta "${currentQ.text || 'Sin texto'}" (línea ${i}): no tiene opciones definidas.`);
+      }
 
       // Adaptabilidad universal de quiz: si se especificó tipo quiz pero tiene estructura de otro tipo
       if (currentQ.type === 'quiz') {
@@ -495,8 +527,60 @@ export function parseSurveyText(raw) {
         continue;
       }
 
+      // Detección tolerante de opciones individuales generadas por IA (viñetas: -, *, • o prefijos: A), b., 1))
+      const bulletMatch = line.match(/^([-*•]|(?:[A-Ha-h0-9]+[\)\].:\-]))\s+(.+)$/);
+      if (bulletMatch && currentQ) {
+        let optText = bulletMatch[2].trim();
+        let isMarkedCorrect = false;
+        if (/\((correcta|correct|valida)\)|\[(x|✓)\]/i.test(optText)) {
+          isMarkedCorrect = true;
+          optText = optText.replace(/\((correcta|correct|valida)\)|\[(x|✓)\]/gi, '').trim();
+        }
+        if (optText) {
+          if (!Array.isArray(currentQ.options)) currentQ.options = [];
+          currentQ.options.push(sanitizeStr(optText, 300));
+          if (isMarkedCorrect) {
+            if (!Array.isArray(currentQ.correctAnswers)) currentQ.correctAnswers = [];
+            currentQ.correctAnswers.push(sanitizeStr(optText, 300));
+            currentQ.hasCorrectAnswer = true;
+          }
+          if (['text', 'textarea'].includes(currentQ.type)) {
+            currentQ.type = 'single';
+          }
+        }
+        continue;
+      }
+
       const [k, v] = kv(line);
       switch (k) {
+        case 'a':
+        case 'b':
+        case 'c':
+        case 'd':
+        case 'e':
+        case 'f':
+        case 'g':
+        case 'h': {
+          let optText = v.trim();
+          let isMarkedCorrect = false;
+          if (/\((correcta|correct|valida)\)|\[(x|✓)\]/i.test(optText)) {
+            isMarkedCorrect = true;
+            optText = optText.replace(/\((correcta|correct|valida)\)|\[(x|✓)\]/gi, '').trim();
+          }
+          if (optText) {
+            if (!Array.isArray(currentQ.options)) currentQ.options = [];
+            currentQ.options.push(sanitizeStr(optText, 300));
+            if (isMarkedCorrect) {
+              if (!Array.isArray(currentQ.correctAnswers)) currentQ.correctAnswers = [];
+              currentQ.correctAnswers.push(sanitizeStr(optText, 300));
+              currentQ.hasCorrectAnswer = true;
+            }
+            if (['text', 'textarea'].includes(currentQ.type)) {
+              currentQ.type = 'single';
+            }
+          }
+          break;
+        }
         case 'texto':
         case 'text':        currentQ.text        = sanitizeStr(v); break;
         case 'tipo':
@@ -962,6 +1046,18 @@ export function serializeSurvey(survey) {
       if (r.description) lines.push(`descripcion: ${r.description}`);
       if (r.color)       lines.push(`color: ${r.color}`);
       if (r.imageUrl)    lines.push(`imagen: ${r.imageUrl}`);
+    }
+  }
+
+  if (survey.isProfileTest && survey.profileResults?.length) {
+    lines.push('');
+    lines.push('[PERFILES]');
+    for (const p of survey.profileResults) {
+      lines.push('');
+      lines.push(`PERFIL: ${p.id} | ${p.title || p.id}`);
+      if (p.description) lines.push(`descripcion: ${p.description}`);
+      if (p.color)       lines.push(`color: ${p.color}`);
+      if (p.imageUrl)    lines.push(`imagen: ${p.imageUrl}`);
     }
   }
 

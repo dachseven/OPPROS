@@ -53,7 +53,7 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
       </div>
       <button class="nav-btn" onclick="appBack('#home')" title="Volver"><i class="ti ti-arrow-left"></i><span class="nav-txt"> Volver</span></button>
       <div class="nav-spacer"></div>
-      <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" class="nav-btn" style="text-decoration:none;background:linear-gradient(135deg, #FF813F 0%, #FF5A00 100%);color:white;border:none;display:inline-flex;align-items:center;gap:6px" title="Comprar un cafecito">
+      <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" class="nav-btn nav-mobile-hide" style="text-decoration:none;background:linear-gradient(135deg, #FF813F 0%, #FF5A00 100%);color:white;border:none;display:inline-flex;align-items:center;gap:6px" title="Comprar un cafecito">
         <i class="ti ti-cup"></i><span class="nav-txt"> Comprar cafecito</span>
       </a>
       <button class="nav-btn primary" onclick="requireLoginThenCreate()">
@@ -61,12 +61,12 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
       </button>
     </nav>
 
-    <div style="max-width:1200px;margin:0 auto;padding:1.5rem 1rem 4rem">
+    <div class="search-screen-container" style="max-width:1200px;margin:0 auto;padding:1.5rem 1rem 4rem">
       
       <!-- TOP SEARCH BAR -->
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.5rem;box-shadow:0 4px 20px rgba(0,0,0,0.05)">
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <div style="flex:1;position:relative;min-width:260px">
+      <div class="search-top-box" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.5rem;box-shadow:0 4px 20px rgba(0,0,0,0.05)">
+        <div class="search-top-row" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <div class="search-top-input-wrap" style="flex:1;position:relative;min-width:240px">
             <i class="ti ti-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:1.2rem"></i>
             <input 
               id="search-screen-input" 
@@ -78,17 +78,17 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
               oninput="handleSearchInputChange(this.value)"
             >
           </div>
-          <button class="btn-sm primary" onclick="triggerSearchNow()" style="height:46px;padding:0 24px;font-size:14px;font-weight:600">
+          <button class="btn-sm primary search-top-btn" onclick="triggerSearchNow()" style="height:46px;padding:0 24px;font-size:14px;font-weight:600">
             <i class="ti ti-search"></i> ${t('search.searchBtn')}
           </button>
         </div>
       </div>
 
       <!-- MAIN EXPLORER LAYOUT -->
-      <div style="display:grid;grid-template-columns:260px 1fr;gap:1.5rem;align-items:start" class="search-layout-grid">
+      <div class="search-layout-grid">
         
         <!-- SIDEBAR FILTERS -->
-        <aside style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:0 2px 8px rgba(0,0,0,0.03)" class="search-sidebar-box">
+        <aside class="search-sidebar-box" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:0 2px 8px rgba(0,0,0,0.03)">
           
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border)">
             <span style="font-weight:700;font-size:14px;color:var(--text);display:flex;align-items:center;gap:6px">
@@ -98,9 +98,9 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
           </div>
 
           <!-- CATEGORY FILTER -->
-          <div style="margin-bottom:1.5rem">
+          <div class="search-filter-group" style="margin-bottom:1.5rem">
             <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">${t('search.categories')}</div>
-            <div style="display:flex;flex-direction:column;gap:4px">
+            <div class="search-filter-pills-row">
               ${CATEGORIES.map(cat => `
                 <button 
                   class="search-cat-btn ${cat.id === _activeCategoryFilter ? 'active' : ''}" 
@@ -113,11 +113,11 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
           </div>
 
           <!-- STATUS / DISPONIBILIDAD -->
-          <div style="margin-bottom:1.5rem">
+          <div class="search-filter-group" style="margin-bottom:1.5rem">
             <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">${t('search.availability')}</div>
-            <div style="display:flex;flex-direction:column;gap:4px">
+            <div class="search-filter-pills-row">
               <button class="search-cat-btn ${_activeStatusFilter === 'active' ? 'active' : ''}" onclick="setSearchStatusFilter('active')">
-                ${t('search.onlyActive')}
+                <i class="ti ti-activity"></i> ${t('search.onlyActive')}
               </button>
               <button class="search-cat-btn ${_activeStatusFilter === 'all' ? 'active' : ''}" onclick="setSearchStatusFilter('all')">
                 <i class="ti ti-world"></i> ${t('search.allSurveys')}
@@ -126,9 +126,9 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
           </div>
 
           <!-- TIPO DE ENCUESTA -->
-          <div style="margin-bottom:1.5rem">
+          <div class="search-filter-group" style="margin-bottom:1.5rem">
             <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">${t('search.type')}</div>
-            <div style="display:flex;flex-direction:column;gap:4px">
+            <div class="search-filter-pills-row">
               <button class="search-cat-btn ${_activeTypeFilter === 'all' ? 'active' : ''}" onclick="setSearchTypeFilter('all')">
                 <i class="ti ti-files"></i> ${t('search.allTypes')}
               </button>
@@ -141,10 +141,10 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
         </aside>
 
         <!-- RESULTS CONTENT AREA -->
-        <main>
+        <main class="search-main-results">
           
           <!-- RESULTS HEADER (COUNTER + SORTING) -->
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
+          <div class="search-results-header" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
             <div id="search-results-counter" style="font-size:14px;color:var(--text2)">
               ${t('feed.loading')}
             </div>
@@ -164,7 +164,12 @@ export async function renderSearchScreen(initialQuery = '', initialCategory = 'a
           <div id="search-active-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem"></div>
 
           <!-- RESULTS GRID -->
-          <div id="search-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:1.25rem">
+          <div id="search-results-grid" class="search-results-grid">
+            ${_searchSurveysCache.length > 0 ? '' : renderSearchSkeletons(6)}
+          </div>
+
+        </main>
+      </div>
             ${_searchSurveysCache.length > 0 ? '' : renderSearchSkeletons(6)}
           </div>
 
@@ -360,6 +365,9 @@ window.setSearchCategoryFilter = function(catId) {
   document.querySelectorAll('.search-cat-btn[onclick*="setSearchCategoryFilter"]').forEach(btn => {
     const isThis = btn.getAttribute('onclick')?.includes(`'${catId}'`);
     btn.classList.toggle('active', !!isThis);
+    if (isThis) {
+      try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (_) {}
+    }
   });
   applySearchFiltersAndRender();
 };
@@ -369,6 +377,9 @@ window.setSearchStatusFilter = function(st) {
   document.querySelectorAll('.search-cat-btn[onclick*="setSearchStatusFilter"]').forEach(btn => {
     const isThis = btn.getAttribute('onclick')?.includes(`'${st}'`);
     btn.classList.toggle('active', !!isThis);
+    if (isThis) {
+      try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (_) {}
+    }
   });
   applySearchFiltersAndRender();
 };
@@ -378,6 +389,9 @@ window.setSearchTypeFilter = function(tp) {
   document.querySelectorAll('.search-cat-btn[onclick*="setSearchTypeFilter"]').forEach(btn => {
     const isThis = btn.getAttribute('onclick')?.includes(`'${tp}'`);
     btn.classList.toggle('active', !!isThis);
+    if (isThis) {
+      try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (_) {}
+    }
   });
   applySearchFiltersAndRender();
 };

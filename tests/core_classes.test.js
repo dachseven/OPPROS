@@ -138,5 +138,84 @@ export async function runCoreClassesTests() {
   assert.ok(manifest.length >= 20);
   console.log(`  ✓ FunctionLibrary: ${manifest.length} funciones mapeadas y disponibles`);
 
-  return { passed: 8 };
+  // Test 9: Test de Perfiles / Arquetipos (Liderazgo, Personajes, Personalidad)
+  const profileSurvey = new Survey({
+    id: 's_leadership_test',
+    title: 'Test de Estilo de Liderazgo',
+    isProfileTest: true,
+    profileResults: [
+      { id: 'visionario', title: 'Líder Visionario', color: '#4F46E5' },
+      { id: 'democratico', title: 'Líder Democrático', color: '#10B981' },
+      { id: 'coach', title: 'Líder Coach', color: '#F59E0B' }
+    ],
+    questions: [
+      new Question({
+        id: 'q_decision',
+        type: 'single',
+        text: '¿Cómo tomás una decisión difícil?',
+        options: [
+          'Visualizo el objetivo a largo plazo e inspiro al equipo',
+          'Pido opiniones a todos y buscamos consenso',
+          'Ayudo a que cada miembro aprenda del proceso'
+        ],
+        optionProfiles: ['visionario', 'democratico', 'coach'],
+        points: 1
+      }),
+      new Question({
+        id: 'q_crisis',
+        type: 'single',
+        text: 'Ante una crisis imprevista:',
+        options: [
+          'Mantengo el foco en el futuro y transmito entusiasmo',
+          'Convoco una reunión urgente para debatir juntos',
+          'Acompaño individualmente a quienes necesitan apoyo'
+        ],
+        optionProfiles: ['visionario', 'democratico', 'coach'],
+        points: 2
+      })
+    ]
+  });
+
+  assert.strictEqual(profileSurvey.isProfileTest, true);
+  assert.strictEqual(profileSurvey.profileResults.length, 3);
+
+  // Response: chooses visionario on q_decision (1 pt) and visionario on q_crisis (2 pts) => visionario wins (3 pts)
+  const profileResp1 = new SurveyResponse({
+    surveyId: profileSurvey.id,
+    answers: {
+      q_decision: 'Visualizo el objetivo a largo plazo e inspiro al equipo',
+      q_crisis: 'Mantengo el foco en el futuro y transmito entusiasmo'
+    }
+  });
+
+  const outcome1 = profileResp1.calculateProfileResult(profileSurvey);
+  assert.strictEqual(outcome1.resultProfile.id, 'visionario');
+  assert.strictEqual(outcome1.profileScores.visionario, 3);
+  assert.strictEqual(outcome1.profileScores.democratico, 0);
+  assert.strictEqual(outcome1.affinities.visionario, 100);
+
+  // Response 2: chooses democratico on q_decision (1 pt) and democratico on q_crisis (2 pts)
+  const profileResp2 = new SurveyResponse({
+    surveyId: profileSurvey.id,
+    answers: {
+      q_decision: 'Pido opiniones a todos y buscamos consenso',
+      q_crisis: 'Convoco una reunión urgente para debatir juntos'
+    }
+  });
+  const outcome2 = profileResp2.calculateProfileResult(profileSurvey);
+  assert.strictEqual(outcome2.resultProfile.id, 'democratico');
+  assert.strictEqual(outcome2.profileScores.democratico, 3);
+
+  // Analytics Engine for Profile Tests
+  const profileAnalytics = AnalyticsEngine.computeSurveyAnalytics(profileSurvey, [
+    { resultProfile: outcome1.resultProfile, profileScores: outcome1.profileScores },
+    { resultProfile: outcome2.resultProfile, profileScores: outcome2.profileScores }
+  ]);
+
+  assert.ok(profileAnalytics.profileAnalytics);
+  assert.strictEqual(profileAnalytics.profileAnalytics.totalEvaluated, 2);
+  assert.strictEqual(profileAnalytics.profileAnalytics.breakdown.length, 3);
+  console.log('  ✓ Perfiles y Arquetipos: cálculo de arquetipo ganador, afinidades y analíticas globales');
+
+  return { passed: 9 };
 }

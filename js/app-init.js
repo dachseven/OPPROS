@@ -3,12 +3,39 @@
 // ============================================================
 import { disableDevTools } from './disable-devtools.js';
 import { renderHomeScreen } from './feed.js?v=2.1';
-import { renderNavUser, openUserLogin, closeUserLogin, doUserLogin, doUserLogout, renderProfileScreen } from './profile.js';
-import { onUserChange, currentUser } from './firebase-config.js';
+import { renderNavUser, openUserLogin, closeUserLogin, doUserLogin, doUserLogout, renderProfileScreen, applyGlobalThemeConfig, getLastRenderedProfileUid } from './profile.js';
+import { onUserChange, currentUser, fetchGlobalThemeFromDb, waitForAuth } from './firebase-config.js';
 import { invalidateAllCache } from './data.js';
 import { renderAnalysisScreen } from './analysis.js';
 import { renderSearchScreen } from './search.js';
 import { updateDOMTranslations } from './i18n.js';
+
+// ============================================================
+// GLOBAL THEME — Aplicar tema del admin a todos los usuarios
+// Se lee desde Firestore al arrancar. El localStorage actúa
+// como caché rápida para evitar flash de colores por defecto.
+// ============================================================
+(async function applyGlobalThemeOnLoad() {
+  // 1. Aplica inmediatamente desde localStorage (sin flash)
+  try {
+    const cached = localStorage.getItem('oppros_admin_theme');
+    if (cached) applyGlobalThemeConfig(JSON.parse(cached));
+  } catch (e) {}
+
+  // 2. Luego sincroniza desde Firestore (fuente de verdad global)
+  try {
+    const firestoreTheme = await fetchGlobalThemeFromDb();
+    if (firestoreTheme) {
+      localStorage.setItem('oppros_admin_theme', JSON.stringify(firestoreTheme));
+      applyGlobalThemeConfig(firestoreTheme);
+    } else {
+      // El admin reseteó el tema: limpiar caché local también
+      localStorage.removeItem('oppros_admin_theme');
+    }
+  } catch (e) {
+    console.warn('[theme] No se pudo leer tema global, se usa caché local si existe:', e);
+  }
+})();
 
 // ============================================================
 // SECURITY — Deshabilitar DevTools en producción
@@ -218,7 +245,7 @@ window.goToHome = goToHome;
 // ============================================================
 // ROUTING CENTRALIZADO Y CONTROL DE HISTORIAL
 // ============================================================
-function handleHash() {
+async function handleHash() {
   window._navigatingFromHash = true;
 
   const rawHash = location.hash || '';
@@ -266,7 +293,9 @@ function handleHash() {
       else if (window.showScreen) window.showScreen('search-screen');
     } else if (hashPath.startsWith('profile')) {
       const parts = hashPath.slice(7).split('/').filter(Boolean);
-      const uid = parts[0] || (currentUser() ? currentUser().uid : null);
+      await waitForAuth();
+      const user = currentUser();
+      const uid = parts[0] || (user ? user.uid : null);
       if (window.renderProfileScreen) window.renderProfileScreen(uid);
       else if (window.showScreen) window.showScreen('profile-screen');
     } else if (hashPath.startsWith('builder')) {
@@ -354,15 +383,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Sync nav on auth state change + F2 hero buttons
 onUserChange(user => {
+  renderNavUser(user);
+  updateHeroButtons(user);
+
   // FIX: invalidar todo el cache al cambiar auth para que el feed
   // se recargue con los permisos correctos del nuevo estado.
   invalidateAllCache();
-  renderNavUser(user);
-  updateHeroButtons(user);
-  // Refrescar el home solo si está activo, para mostrar/ocultar
-  // encuestas según los nuevos permisos del usuario.
+
+  // Refrescar el home solo si está activo
   const homeScreen = document.getElementById('home-screen');
   if (homeScreen && homeScreen.classList.contains('active')) {
     safeRenderHomeScreen();
+  }
+
+  // Refrescar el perfil solo si está activo y cambió el usuario autenticado
+  const profileScreen = document.getElementById('profile-screen');
+  if (profileScreen && profileScreen.classList.contains('active')) {
+    const uid = user ? user.uid : null;
+    if (uid && uid !== getLastRenderedProfileUid() && window.renderProfileScreen) {
+      window.renderProfileScreen(uid);
+    } else if (!uid) {
+      if (window.showScreen) window.showScreen('home-screen');
+      safeRenderHomeScreen();
+    }
   }
 });

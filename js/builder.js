@@ -65,6 +65,8 @@ export async function newSurvey() {
     isQuiz: false,
     allowReviewAnswers: false,
     quizResults: [],
+    isProfileTest: false,
+    profileResults: [],
     ownerId: user ? user.uid : null,
     ownerName: user ? (user.displayName || user.email) : null
   };
@@ -106,6 +108,8 @@ export function resetBuilderSurvey() {
     isQuiz: false,
     allowReviewAnswers: false,
     quizResults: [],
+    isProfileTest: false,
+    profileResults: [],
     ownerId: user ? user.uid : null,
     ownerName: user ? (user.displayName || user.email) : null
   };
@@ -232,6 +236,13 @@ function renderBuilder() {
   const quizSection = document.getElementById('quiz-results-section');
   if (quizSection) quizSection.style.display = currentSurvey.isQuiz ? 'block' : 'none';
   renderQuizResultsEditor();
+
+  const isProfileToggle = document.getElementById('is-profile-test-toggle');
+  if (isProfileToggle) isProfileToggle.className = 'toggle-switch' + (currentSurvey.isProfileTest ? ' on' : '');
+  const profileSection = document.getElementById('profile-results-section');
+  if (profileSection) profileSection.style.display = currentSurvey.isProfileTest ? 'block' : 'none';
+  renderProfileResultsEditor();
+
   renderQuestions();
   updateSettingsPanel();
 }
@@ -309,23 +320,35 @@ function renderQPreview(q, i) {
         return `<select class="take-input" disabled><option>Selecciona una opción</option>${opts.map(o=>`<option>${escapeHtml(o)}</option>`).join('')}</select>`
           + (showCorrect && correctSet.size ? `<div style="margin-top:6px;font-size:11px;color:var(--success-text,#059669);font-weight:600"><i class="ti ti-check"></i> Correcta: ${[...correctSet].join(', ')}</div>` : '');
       }
-      return opts.map(o => {
+      return opts.map((o, optIdx) => {
         const isCorrect = showCorrect && correctSet.has(String(o).trim().toLowerCase());
         const correctStyle = isCorrect ? 'background:var(--success-bg,#ECFDF5);border-color:var(--success-border,#6EE7B7);color:var(--success-text,#065F46);font-weight:600' : '';
+        const profId = currentSurvey.isProfileTest && q.optionProfiles ? q.optionProfiles[optIdx] : null;
+        const profObj = profId && currentSurvey.profileResults ? currentSurvey.profileResults.find(p => p.id === profId) : null;
+        const profBadge = profObj
+          ? `<span style="margin-left:auto;font-size:10px;padding:2px 6px;border-radius:4px;background:${profObj.color||'#2563EB'}18;color:${profObj.color||'#2563EB'};font-weight:600"><i class="ti ti-id-badge"></i> ${escapeHtml(profObj.title||profObj.id)}</span>`
+          : '';
         return `<div class="take-option" style="${correctStyle}">
           <input type="radio" disabled> <span style="${isCorrect ? 'color:var(--success-text,#065F46)' : ''}">${escapeHtml(o)}</span>
           ${isCorrect ? '<span style="margin-left:auto;font-size:11px;color:var(--success-text,#059669);font-weight:700">✓ Correcta</span>' : ''}
+          ${profBadge}
         </div>`;
       }).join('');
     }
     case 'multi': {
       const opts = q.options || ['Opción 1', 'Opción 2'];
-      return opts.map(o => {
+      return opts.map((o, optIdx) => {
         const isCorrect = showCorrect && correctSet.has(String(o).trim().toLowerCase());
         const correctStyle = isCorrect ? 'background:var(--success-bg,#ECFDF5);border-color:var(--success-border,#6EE7B7);color:var(--success-text,#065F46);font-weight:600' : '';
+        const profId = currentSurvey.isProfileTest && q.optionProfiles ? q.optionProfiles[optIdx] : null;
+        const profObj = profId && currentSurvey.profileResults ? currentSurvey.profileResults.find(p => p.id === profId) : null;
+        const profBadge = profObj
+          ? `<span style="margin-left:auto;font-size:10px;padding:2px 6px;border-radius:4px;background:${profObj.color||'#2563EB'}18;color:${profObj.color||'#2563EB'};font-weight:600"><i class="ti ti-id-badge"></i> ${escapeHtml(profObj.title||profObj.id)}</span>`
+          : '';
         return `<div class="take-option" style="${correctStyle}">
           <input type="checkbox" disabled> <span style="${isCorrect ? 'color:var(--success-text,#065F46)' : ''}">${escapeHtml(o)}</span>
           ${isCorrect ? '<span style="margin-left:auto;font-size:11px;color:var(--success-text,#059669);font-weight:700">✓ Correcta</span>' : ''}
+          ${profBadge}
         </div>`;
       }).join('');
     }
@@ -345,10 +368,15 @@ function renderQPreview(q, i) {
       const opts = q.imageOpts || [{label:'Opción A',imageUrl:''},{label:'Opción B',imageUrl:''}];
       return `<div class="image-choice-grid">${opts.map(o=>{
         const isCorrect = showCorrect && correctSet.has(String(o.label).trim().toLowerCase());
+        const profObj = currentSurvey.isProfileTest && o.profileId && currentSurvey.profileResults
+          ? currentSurvey.profileResults.find(p => p.id === o.profileId) : null;
+        const profBadge = profObj
+          ? `<span style="display:block;font-size:10px;padding:2px 4px;border-radius:4px;background:${profObj.color||'#2563EB'}18;color:${profObj.color||'#2563EB'};font-weight:600;margin-top:2px"><i class="ti ti-id-badge"></i> ${escapeHtml(profObj.title||profObj.id)}</span>`
+          : '';
         const imgContent = o.imageUrl
           ? `<img src="${o.imageUrl}" alt="${escapeHtml(o.label || '')}" style="width:100%;height:80px;object-fit:cover;">`
           : `<div class="image-placeholder"><i class="ti ti-photo" style="font-size:24px"></i></div>`;
-        return `<div class="image-choice-item" style="${isCorrect ? 'border:2px solid #10B981;background:#ECFDF5' : ''}">${imgContent}<p>${escapeHtml(o.label || '')} ${isCorrect ? '<span style="color:#059669;font-weight:700">✓</span>' : ''}</p></div>`;
+        return `<div class="image-choice-item" style="${isCorrect ? 'border:2px solid #10B981;background:#ECFDF5' : ''}">${imgContent}<p>${escapeHtml(o.label || '')} ${isCorrect ? '<span style="color:#059669;font-weight:700">✓</span>' : ''}</p>${profBadge}</div>`;
       }).join('')}</div>`;
     }
     case 'matrix': {
@@ -370,9 +398,15 @@ function renderQPreview(q, i) {
       const multi = q.quizMulti;
       return opts.map((o,k) => {
         const isCorrect = showCorrect && correctSet.has(String(o.label).trim().toLowerCase());
+        const profObj = currentSurvey.isProfileTest && o.profileId && currentSurvey.profileResults
+          ? currentSurvey.profileResults.find(p => p.id === o.profileId) : null;
+        const profBadge = profObj
+          ? `<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:${profObj.color||'#2563EB'}18;color:${profObj.color||'#2563EB'};font-weight:600"><i class="ti ti-id-badge"></i> ${escapeHtml(profObj.title||profObj.id)}</span>`
+          : '';
         return `<div class="take-option" style="justify-content:space-between;${isCorrect ? 'background:#ECFDF5;border-color:#6EE7B7' : ''}">
           <span><input type="${multi?'checkbox':'radio'}" disabled> ${escapeHtml(o.label || '')}</span>
           <span style="display:flex;gap:4px;align-items:center">
+            ${profBadge}
             ${isCorrect ? '<span style="font-size:11px;color:#059669;font-weight:600">✓</span>' : ''}
             <span class="q-type-tag" style="background:#EEF2FF;color:#4F46E5">${o.points} pts</span>
           </span>
@@ -1065,12 +1099,23 @@ function applyMatrixSettings(){renderQuestions();}
 
 function renderImageEditor(q) {
   const list = document.getElementById('image-opts-list');
+  const profiles = currentSurvey?.isProfileTest && Array.isArray(currentSurvey.profileResults) ? currentSurvey.profileResults : [];
   list.innerHTML = (q.imageOpts || []).map((o, i) => `<div style="flex-direction:column;align-items:stretch;gap:6px;padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;display:flex">
     <div style="display:flex;gap:6px;align-items:center">
       <input class="option-input" style="flex:1" value="${(o.label||'').replace(/"/g,'&quot;')}" onchange="imageOptChange(${i},'label',this.value)" placeholder="Etiqueta de la opción">
       <button onclick="imageOptDel(${i})" style="border:none;background:none;color:var(--text3);cursor:pointer;flex-shrink:0"><i class="ti ti-x"></i></button>
     </div>
     <input class="option-input" value="${(o.imageUrl||'').replace(/"/g,'&quot;')}" onchange="imageOptChange(${i},'imageUrl',this.value)" placeholder="URL de imagen (https://...)">
+    ${profiles.length ? `
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px">
+        <i class="ti ti-id-badge" style="color:#2563EB"></i>
+        <span style="color:var(--text3);white-space:nowrap">Perfil asignado:</span>
+        <select class="option-input" style="flex:1;height:26px;padding:2px 6px;font-size:11px" onchange="imageOptChange(${i},'profileId',this.value)">
+          <option value="">-- Sin perfil --</option>
+          ${profiles.map(p => `<option value="${p.id}" ${o.profileId === p.id ? 'selected' : ''}>${escapeHtml(p.title || p.id)}</option>`).join('')}
+        </select>
+      </div>
+    ` : ''}
     ${o.imageUrl ? `<img src="${o.imageUrl}" alt="" style="width:100%;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--border)">` : `<div style="height:40px;background:var(--surface2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text3)"><i class="ti ti-photo"></i>&nbsp;Sin imagen</div>`}
   </div>`).join('');
 }
@@ -1086,14 +1131,27 @@ function applyImageSettings(){renderQuestions();}
 function renderChoiceEditor(q) {
   const list = document.getElementById('choice-opts-list');
   if (!list) return;
+  const profiles = currentSurvey?.isProfileTest && Array.isArray(currentSurvey.profileResults) ? currentSurvey.profileResults : [];
   list.innerHTML = (q.options || []).map((opt, i) => `
-    <div class="option-item">
-      <input class="option-input" value="${opt.replace(/"/g, '&quot;')}"
-        onchange="choiceOptChange(${i}, this.value)"
-        placeholder="Opción ${i + 1}">
-      <button onclick="choiceOptDel(${i})" style="border:none;background:none;color:var(--text3);cursor:pointer;flex-shrink:0">
-        <i class="ti ti-x"></i>
-      </button>
+    <div class="option-item" style="flex-direction:column;align-items:stretch;gap:4px">
+      <div style="display:flex;gap:6px;align-items:center">
+        <input class="option-input" style="flex:1" value="${opt.replace(/"/g, '&quot;')}"
+          onchange="choiceOptChange(${i}, this.value)"
+          placeholder="Opción ${i + 1}">
+        <button onclick="choiceOptDel(${i})" style="border:none;background:none;color:var(--text3);cursor:pointer;flex-shrink:0">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+      ${profiles.length ? `
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;padding-left:2px">
+          <i class="ti ti-id-badge" style="color:#2563EB"></i>
+          <span style="color:var(--text3);white-space:nowrap">Perfil asignado:</span>
+          <select class="option-input" style="flex:1;height:26px;padding:2px 6px;font-size:11px" onchange="choiceOptProfileChange(${i}, this.value)">
+            <option value="">-- Sin perfil --</option>
+            ${profiles.map(p => `<option value="${p.id}" ${q.optionProfiles?.[i] === p.id ? 'selected' : ''}>${escapeHtml(p.title || p.id)}</option>`).join('')}
+          </select>
+        </div>
+      ` : ''}
     </div>`).join('');
 }
 
@@ -1102,6 +1160,7 @@ function addChoiceOpt() {
   const q = currentSurvey.questions[selectedQIdx];
   q.options = q.options || [];
   q.options.push(`Opción ${q.options.length + 1}`);
+  if (q.optionProfiles) q.optionProfiles.push('');
   renderChoiceEditor(q);
   renderQuestions();
 }
@@ -1118,11 +1177,20 @@ function choiceOptChange(i, val) {
   renderQuestions();
 }
 
+function choiceOptProfileChange(i, val) {
+  if (selectedQIdx === null) return;
+  const q = currentSurvey.questions[selectedQIdx];
+  if (!q.optionProfiles) q.optionProfiles = [];
+  q.optionProfiles[i] = val || '';
+  renderQuestions();
+}
+
 function choiceOptDel(i) {
   if (selectedQIdx === null) return;
   const q = currentSurvey.questions[selectedQIdx];
   const removed = q.options[i];
   q.options.splice(i, 1);
+  if (q.optionProfiles) q.optionProfiles.splice(i, 1);
   if (q.correctAnswers) q.correctAnswers = q.correctAnswers.filter(x => x !== removed);
   renderChoiceEditor(q);
   renderQuestions();
@@ -1145,16 +1213,29 @@ function renderQuizEditor(q) {
   if (!panel) return;
   const multi = q.quizMulti || false;
   document.getElementById('quiz-multi-toggle').className = 'toggle-switch' + (multi ? ' on' : '');
+  const profiles = currentSurvey?.isProfileTest && Array.isArray(currentSurvey.profileResults) ? currentSurvey.profileResults : [];
   panel.innerHTML = (q.quizOpts || []).map((o, i) => `
-    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
-      <input class="option-input" style="flex:1" value="${(o.label||'').replace(/"/g,'&quot;')}" onchange="quizOptChange(${i},'label',this.value)" placeholder="Opción">
-      <input class="option-input" style="width:64px;text-align:center" type="number" value="${o.points||0}" onchange="quizOptChange(${i},'points',Number(this.value))" placeholder="Pts" title="Puntos por esta opción">
-      <span style="font-size:11px;color:var(--text3);white-space:nowrap">pts</span>
-      <button onclick="quizOptDel(${i})" style="border:none;background:none;color:var(--text3);cursor:pointer"><i class="ti ti-x"></i></button>
+    <div style="display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--border);border-radius:6px;margin-bottom:6px">
+      <div style="display:flex;gap:6px;align-items:center">
+        <input class="option-input" style="flex:1" value="${(o.label||'').replace(/"/g,'&quot;')}" onchange="quizOptChange(${i},'label',this.value)" placeholder="Opción">
+        <input class="option-input" style="width:64px;text-align:center" type="number" value="${o.points||0}" onchange="quizOptChange(${i},'points',Number(this.value))" placeholder="Pts" title="Puntos por esta opción">
+        <span style="font-size:11px;color:var(--text3);white-space:nowrap">pts</span>
+        <button onclick="quizOptDel(${i})" style="border:none;background:none;color:var(--text3);cursor:pointer"><i class="ti ti-x"></i></button>
+      </div>
+      ${profiles.length ? `
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px">
+          <i class="ti ti-id-badge" style="color:#2563EB"></i>
+          <span style="color:var(--text3)">Perfil:</span>
+          <select class="option-input" style="flex:1;height:26px;padding:2px 6px;font-size:11px" onchange="quizOptChange(${i},'profileId',this.value)">
+            <option value="">-- Sin perfil --</option>
+            ${profiles.map(p => `<option value="${p.id}" ${o.profileId === p.id ? 'selected' : ''}>${escapeHtml(p.title || p.id)}</option>`).join('')}
+          </select>
+        </div>
+      ` : ''}
     </div>`).join('');
 }
 function addQuizOpt(){if(selectedQIdx===null)return;const q=currentSurvey.questions[selectedQIdx];q.quizOpts=q.quizOpts||[];q.quizOpts.push({label:'Nueva opción',points:0});renderQuizEditor(q);renderQuestions();}
-function quizOptChange(i,k,v){if(selectedQIdx===null)return;currentSurvey.questions[selectedQIdx].quizOpts[i][k]=v;}
+function quizOptChange(i,k,v){if(selectedQIdx===null)return;currentSurvey.questions[selectedQIdx].quizOpts[i][k]=v;renderQuestions();}
 function quizOptDel(i){if(selectedQIdx===null)return;currentSurvey.questions[selectedQIdx].quizOpts.splice(i,1);renderQuizEditor(currentSurvey.questions[selectedQIdx]);renderQuestions();}
 function toggleQuizMulti(){if(selectedQIdx===null)return;const q=currentSurvey.questions[selectedQIdx];q.quizMulti=!q.quizMulti;document.getElementById('quiz-multi-toggle').className='toggle-switch'+(q.quizMulti?' on':'');renderQuestions();}
 
@@ -1201,6 +1282,110 @@ function quizResultChange(i,k,v){if(!currentSurvey.quizResults)return;currentSur
 function quizResultDel(i){currentSurvey.quizResults.splice(i,1);renderQuizResultsEditor();}
 
 // ============================================================
+// PROFILE TEST RESULTS EDITOR (tests de personalidad / liderazgo / personajes)
+// ============================================================
+function toggleIsProfileTest() {
+  currentSurvey.isProfileTest = !currentSurvey.isProfileTest;
+  const toggle = document.getElementById('is-profile-test-toggle');
+  if (toggle) toggle.className = 'toggle-switch' + (currentSurvey.isProfileTest ? ' on' : '');
+  const section = document.getElementById('profile-results-section');
+  if (section) section.style.display = currentSurvey.isProfileTest ? 'block' : 'none';
+  if (currentSurvey.isProfileTest && (!currentSurvey.profileResults || !currentSurvey.profileResults.length)) {
+    currentSurvey.profileResults = [
+      { id: 'perfil_a', title: 'Perfil A', description: 'Descripción o rasgos característicos del perfil A...', color: '#2563EB', imageUrl: '' },
+      { id: 'perfil_b', title: 'Perfil B', description: 'Descripción o rasgos característicos del perfil B...', color: '#10B981', imageUrl: '' }
+    ];
+  }
+  renderProfileResultsEditor();
+  renderQuestions();
+  updateSettingsPanel();
+}
+
+function renderProfileResultsEditor() {
+  const list = document.getElementById('profile-results-list');
+  if (!list) return;
+  const profiles = currentSurvey.profileResults || [];
+  list.innerHTML = profiles.map((p, i) => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;background:var(--surface2)">
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+        <input class="option-input" style="flex:1;font-weight:600" value="${(p.title||'').replace(/"/g,'&quot;')}" onchange="profileResultChange(${i},'title',this.value)" placeholder="Nombre del perfil (ej: Líder Visionario)">
+        <button onclick="profileResultDel(${i})" style="border:none;background:none;color:var(--text3);cursor:pointer" title="Eliminar perfil"><i class="ti ti-x"></i></button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <div style="flex:1">
+          <label style="font-size:11px;color:var(--text3)">ID identificador</label>
+          <input class="option-input" value="${(p.id||'').replace(/"/g,'&quot;')}" onchange="profileResultChange(${i},'id',this.value)" placeholder="id_perfil">
+        </div>
+      </div>
+      <textarea class="form-textarea" style="min-height:56px;font-size:12px" placeholder="Descripción o rasgos del perfil..." onchange="profileResultChange(${i},'description',this.value)">${p.description||''}</textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+        <label style="font-size:11px;color:var(--text3);white-space:nowrap">Color:</label>
+        <input type="color" value="${p.color||'#2563EB'}" onchange="profileResultChange(${i},'color',this.value)" style="width:36px;height:28px;border:1px solid var(--border);border-radius:4px;cursor:pointer;padding:2px">
+        <input class="option-input" style="flex:1" value="${(p.imageUrl||'').replace(/"/g,'&quot;')}" onchange="profileResultChange(${i},'imageUrl',this.value)" placeholder="URL imagen / avatar (opcional)">
+      </div>
+    </div>`).join('');
+}
+
+function addProfileResult() {
+  if (!currentSurvey.profileResults) currentSurvey.profileResults = [];
+  const nextIdx = currentSurvey.profileResults.length + 1;
+  currentSurvey.profileResults.push({
+    id: `perfil_${nextIdx}`,
+    title: `Nuevo Perfil ${nextIdx}`,
+    description: '',
+    color: '#2563EB',
+    imageUrl: ''
+  });
+  renderProfileResultsEditor();
+  renderQuestions();
+  updateSettingsPanel();
+}
+
+function profileResultChange(i, k, v) {
+  if (!currentSurvey.profileResults || !currentSurvey.profileResults[i]) return;
+  if (k === 'id') {
+    const oldId = currentSurvey.profileResults[i].id;
+    const newId = String(v || '').trim().toLowerCase().replace(/\s+/g, '_') || `p_${Date.now()}`;
+    currentSurvey.profileResults[i].id = newId;
+    (currentSurvey.questions || []).forEach(q => {
+      if (Array.isArray(q.optionProfiles)) {
+        q.optionProfiles = q.optionProfiles.map(id => id === oldId ? newId : id);
+      }
+      if (Array.isArray(q.quizOpts)) {
+        q.quizOpts.forEach(o => { if (o.profileId === oldId) o.profileId = newId; });
+      }
+      if (Array.isArray(q.imageOpts)) {
+        q.imageOpts.forEach(o => { if (o.profileId === oldId) o.profileId = newId; });
+      }
+    });
+  } else {
+    currentSurvey.profileResults[i][k] = v;
+  }
+  renderQuestions();
+}
+
+function profileResultDel(i) {
+  if (!currentSurvey.profileResults) return;
+  const removed = currentSurvey.profileResults.splice(i, 1)[0];
+  if (removed?.id) {
+    (currentSurvey.questions || []).forEach(q => {
+      if (Array.isArray(q.optionProfiles)) {
+        q.optionProfiles = q.optionProfiles.map(id => id === removed.id ? '' : id);
+      }
+      if (Array.isArray(q.quizOpts)) {
+        q.quizOpts.forEach(o => { if (o.profileId === removed.id) o.profileId = ''; });
+      }
+      if (Array.isArray(q.imageOpts)) {
+        q.imageOpts.forEach(o => { if (o.profileId === removed.id) o.profileId = ''; });
+      }
+    });
+  }
+  renderProfileResultsEditor();
+  renderQuestions();
+  updateSettingsPanel();
+}
+
+// ============================================================
 // SAVE / PREVIEW
 // ============================================================
 async function saveSurvey() {
@@ -1232,6 +1417,8 @@ async function saveSurvey() {
   if (allowToggle) currentSurvey.allowEdit = allowToggle.classList.contains('on');
   const quizToggle = document.getElementById('is-quiz-toggle');
   if (quizToggle) currentSurvey.isQuiz = quizToggle.classList.contains('on');
+  const profileToggle = document.getElementById('is-profile-test-toggle');
+  if (profileToggle) currentSurvey.isProfileTest = profileToggle.classList.contains('on');
   const allowReviewToggle = document.getElementById('allow-review-toggle');
   if (allowReviewToggle) currentSurvey.allowReviewAnswers = allowReviewToggle.classList.contains('on');
   const visEl = document.getElementById('survey-visibility');
@@ -1381,6 +1568,13 @@ window.toggleIsQuiz     = toggleIsQuiz;
 window.addQuizResult    = addQuizResult;
 window.quizResultChange = quizResultChange;
 window.quizResultDel    = quizResultDel;
+// Profile global
+window.toggleIsProfileTest       = toggleIsProfileTest;
+window.renderProfileResultsEditor= renderProfileResultsEditor;
+window.addProfileResult          = addProfileResult;
+window.profileResultChange       = profileResultChange;
+window.profileResultDel          = profileResultDel;
+window.choiceOptProfileChange    = choiceOptProfileChange;
 window.toggleHasCorrectAnswer = toggleHasCorrectAnswer;
 window.toggleCorrectOption    = toggleCorrectOption;
 window.setCorrectAnswersText  = setCorrectAnswersText;

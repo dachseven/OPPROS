@@ -259,7 +259,61 @@ puntos: 5
   assert.strictEqual(qMatrixConverted.points, 5);
   console.log('  ✓ Quiz universal: cualquier tipo de pregunta soportado y autoadaptado con éxito');
 
-  return { passed: 13, failed: 0 };
+  // Pruebas de tolerancia para IA: viñetas y letras multilínea
+  const aiGeneratedESDL = `
+[ENCUESTA]
+titulo: Examen Generado por IA
+[PREGUNTAS]
+Q: ¿Cuál es la capital de Francia?
+A) Madrid
+B) París (correcta)
+C) Roma
+D) Berlín
+puntos: 5
+
+Q: ¿Cuál de estos es un lenguaje compilado?
+- JavaScript
+- Python
+- Rust
+- PHP
+correcta: Rust
+puntos: 4
+
+Q: ¿En qué continente queda Egipto?
+A: Asia
+B: Europa
+C: África
+D: Oceanía
+correcta: C
+puntos: 3
+`;
+  const aiParsed = parseSurveyText(aiGeneratedESDL);
+  assert.strictEqual(aiParsed.survey.questions.length, 3, 'Debe parsear las 3 preguntas generadas por IA');
+
+  // Pregunta 1 con letras y marca (correcta)
+  const qAI1 = aiParsed.survey.questions[0];
+  assert.strictEqual(qAI1.type, 'single', 'Debe auto-promover a single');
+  assert.strictEqual(qAI1.options.length, 4);
+  assert.strictEqual(qAI1.options[1], 'París');
+  assert.strictEqual(qAI1.correctAnswers[0], 'París');
+  assert.strictEqual(qAI1.hasCorrectAnswer, true);
+
+  // Pregunta 2 con viñetas '-'
+  const qAI2 = aiParsed.survey.questions[1];
+  assert.strictEqual(qAI2.type, 'single');
+  assert.strictEqual(qAI2.options.length, 4);
+  assert.strictEqual(qAI2.options[2], 'Rust');
+  assert.strictEqual(qAI2.correctAnswers[0], 'Rust');
+
+  // Pregunta 3 con 'A: ...' y 'correcta: C' normalizado a 'África'
+  const qAI3 = aiParsed.survey.questions[2];
+  assert.strictEqual(qAI3.type, 'single');
+  assert.strictEqual(qAI3.options.length, 4);
+  assert.strictEqual(qAI3.options[2], 'África');
+  assert.strictEqual(qAI3.correctAnswers[0], 'África', 'correcta: C debe normalizarse al texto de la opción C');
+  console.log('  ✓ Tolerancia IA: viñetas, letras A) B) C) y normalización de respuestas correctas');
+
+  return { passed: 14, failed: 0 };
 }
 
 if (process.argv[1]?.endsWith('parser.test.js')) {

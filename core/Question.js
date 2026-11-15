@@ -23,10 +23,12 @@ export class Question {
     
     // Lists and options
     this.options = Array.isArray(d.options) ? [...d.options] : [];
+    this.optionProfiles = Array.isArray(d.optionProfiles) ? [...d.optionProfiles] : [];
     this.matrixRows = Array.isArray(d.matrixRows) ? [...d.matrixRows] : [];
     this.matrixCols = Array.isArray(d.matrixCols) ? [...d.matrixCols] : [];
     this.rankingItems = Array.isArray(d.rankingItems) ? [...d.rankingItems] : [];
     this.quizOpts = Array.isArray(d.quizOpts) ? JSON.parse(JSON.stringify(d.quizOpts)) : [];
+    this.imageOpts = Array.isArray(d.imageOpts) ? JSON.parse(JSON.stringify(d.imageOpts)) : [];
 
     // Numerical and Range properties
     this.min = d.min !== undefined && d.min !== null && !isNaN(Number(d.min)) ? Number(d.min) : null;
@@ -289,10 +291,12 @@ export class Question {
       description: this.description,
       required: this.required,
       options: [...this.options],
+      optionProfiles: [...(this.optionProfiles || [])],
       matrixRows: [...this.matrixRows],
       matrixCols: [...this.matrixCols],
       rankingItems: [...this.rankingItems],
       quizOpts: JSON.parse(JSON.stringify(this.quizOpts)),
+      imageOpts: JSON.parse(JSON.stringify(this.imageOpts || [])),
       min: this.min,
       max: this.max,
       step: this.step,

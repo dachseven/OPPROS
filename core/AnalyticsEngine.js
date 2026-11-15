@@ -71,6 +71,62 @@ export class AnalyticsEngine {
       }
     }
 
+    // 3b. Profiles Analytics Breakdown (Leadership, Personality, Characters)
+    let profileAnalytics = null;
+    if (s.isProfileTest && Array.isArray(s.profileResults) && s.profileResults.length > 0) {
+      const counts = {};
+      const scoreSums = {};
+      s.profileResults.forEach(p => {
+        if (p?.id) {
+          counts[p.id] = 0;
+          scoreSums[p.id] = 0;
+        }
+      });
+
+      let totalAssigned = 0;
+      resps.forEach(r => {
+        const profId = r?.resultProfile?.id;
+        if (profId && counts[profId] !== undefined) {
+          counts[profId]++;
+          totalAssigned++;
+        }
+        if (r?.profileScores) {
+          for (const [pid, pts] of Object.entries(r.profileScores)) {
+            if (scoreSums[pid] !== undefined && typeof pts === 'number') {
+              scoreSums[pid] += pts;
+            }
+          }
+        }
+      });
+
+      const breakdown = s.profileResults.map(p => {
+        const count = counts[p.id] || 0;
+        const pct = totalAssigned > 0 ? Math.round((count / totalAssigned) * 100) : 0;
+        const avgScore = total > 0 ? Number(((scoreSums[p.id] || 0) / total).toFixed(1)) : 0;
+        return {
+          id: p.id,
+          title: p.title || p.id,
+          description: p.description || '',
+          color: p.color || '#4F46E5',
+          imageUrl: p.imageUrl || '',
+          count,
+          percentage: pct,
+          avgScore
+        };
+      });
+
+      let predominant = null;
+      if (breakdown.length) {
+        predominant = [...breakdown].sort((a, b) => b.count - a.count)[0];
+      }
+
+      profileAnalytics = {
+        totalEvaluated: totalAssigned,
+        predominantProfile: predominant,
+        breakdown
+      };
+    }
+
     // 4. Peak Hours
     const peakHours = this.calculatePeakHours(resps);
 
@@ -121,6 +177,7 @@ export class AnalyticsEngine {
       avgDurationStr,
       dropOffRateStr,
       avgQuizScore,
+      profileAnalytics,
       peakHours,
       acquisition,
       npsData,

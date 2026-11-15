@@ -488,6 +488,22 @@
         <button class="btn-sm" onclick="addQuizResult()" style="width:100%;margin-top:4px;border-color:#C4B5FD;color:#7C3AED"><i class="ti ti-plus"></i> Agregar resultado</button>
       </div>
 
+      <div class="form-group">
+        <div class="toggle">
+          <label class="form-label" style="margin:0"><i class="ti ti-id-badge" style="font-size:11px;color:#2563EB"></i> Test de Perfiles / Arquetipos</label>
+          <button class="toggle-switch" id="is-profile-test-toggle" onclick="toggleIsProfileTest()"></button>
+        </div>
+        <span class="text-muted" style="font-size:11px;margin-top:3px;display:block">Para tests de liderazgo, personajes ("¿Qué personaje sos?") o personalidad. Permite asociar cada respuesta a un perfil y calcular el perfil final.</span>
+      </div>
+
+      <div id="profile-results-section" style="display:none">
+        <div class="divider" style="margin:1rem 0"></div>
+        <div class="panel-title"><i class="ti ti-users" style="font-size:11px;color:#2563EB"></i> Perfiles / Arquetipos del test</div>
+        <p class="text-muted" style="font-size:11px;margin-bottom:10px">Definí los posibles perfiles (ej: Líder Visionario, Coach, o nombres de personajes).</p>
+        <div id="profile-results-list"></div>
+        <button class="btn-sm" onclick="addProfileResult()" style="width:100%;margin-top:4px;border-color:#93C5FD;color:#2563EB"><i class="ti ti-plus"></i> Agregar perfil</button>
+      </div>
+
       <!-- ZONA DE DESCARTE / EMPEZAR DE CERO -->
       <div class="divider" style="margin:1.5rem 0 1rem"></div>
       <div style="padding:12px;border:1px dashed rgba(239,68,68,0.4);border-radius:var(--radius);background:rgba(239,68,68,0.03);text-align:center">
@@ -727,9 +743,14 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
         <div>
           <strong>Guía de formato ESDL para la IA</strong><br>
           <span class="text-muted" style="font-size:13px">Aprendé cómo funciona el formato ESDL y descargá el archivo de instrucciones para tu IA.</span><br>
-          <button class="btn-sm" style="margin-top:8px;background:var(--surface2);border-color:var(--border)" onclick="openGuideModal()">
-            <i class="ti ti-file-description"></i> Abrir Guía explicativa & Descargar .txt
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="btn-sm" style="background:var(--surface2);border-color:var(--border)" onclick="openGuideModal()">
+              <i class="ti ti-file-description"></i> Abrir Guía explicativa & Descargar .txt
+            </button>
+            <button class="btn-sm primary" onclick="copyMasterAIPrompt()" title="Copia las instrucciones de formato y validación ESDL para pegar en ChatGPT / Gemini">
+              <i class="ti ti-copy"></i> Copiar Prompt de Generación para IA
+            </button>
+          </div>
         </div>
       </div>
 
@@ -833,18 +854,35 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
         </div>
       </div>
 
+      <div style="margin-bottom:1.2rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px">
+        <strong style="color:var(--text);display:flex;align-items:center;gap:6px">
+          <i class="ti ti-check" style="color:var(--primary)"></i> Pautas de redacción para la IA:
+        </strong>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--text2);line-height:1.5">
+          <li><strong>Sin revelar la respuesta:</strong> El enunciado no debe adelantar la opción correcta ni incluir pistas evidentes.</li>
+          <li><strong>Simetría en las opciones:</strong> Las alternativas deben tener extensión y nivel de detalle similares.</li>
+          <li><strong>Distractores coherentes:</strong> Todas las opciones deben corresponder al mismo tema o categoría temática.</li>
+          <li><strong>Opciones completas:</strong> Cada pregunta de selección debe listar claramente sus opciones de respuesta.</li>
+        </ul>
+      </div>
+
       <div style="margin-bottom:1.2rem">
         <strong><i class="ti ti-robot" style="color:var(--primary)"></i> Prompt recomendado para pedirle a la IA:</strong>
         <blockquote class="import-quote" style="font-size:13px;margin-top:6px">
-          "Usando las especificaciones del archivo ESDL adjunto, creame una encuesta sobre <strong>[Escribí tu tema aquí]</strong> etiquetada en categoría <strong>'tecnologia'</strong> con 6 preguntas variadas."
+          "Usando el formato ESDL adjunto, generá un cuestionario sobre <strong>[Escribí tu tema aquí]</strong> etiquetado en categoría <strong>'educacion'</strong> con preguntas equilibradas y claras."
         </blockquote>
       </div>
 
-      <div style="background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(99,102,241,0.02));border:1px solid rgba(99,102,241,0.2);border-radius:var(--radius);padding:1rem;text-align:center">
-        <p style="margin:0 0 10px;font-size:13px;font-weight:600;color:var(--primary)">Descargá el archivo de instrucciones listo para adjuntar en ChatGPT / Gemini:</p>
-        <button class="btn-primary-sm" onclick="downloadESDLFile()" style="font-size:14px;padding:8px 20px">
-          <i class="ti ti-download"></i> Descargar ESDL_Guia_IA_OPPROS.txt
-        </button>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">
+        <p style="margin:0;font-size:13px;font-weight:600;color:var(--text)">Instrucciones listas para ChatGPT, Gemini y Claude:</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="btn-primary-sm" onclick="copyMasterAIPrompt()" style="font-size:14px;padding:8px 18px">
+            <i class="ti ti-copy"></i> Copiar Prompt de Generación para IA
+          </button>
+          <button class="btn-sm" onclick="downloadESDLFile()" style="font-size:13px;padding:8px 16px;background:var(--surface2)">
+            <i class="ti ti-download"></i> Descargar ESDL_Guia_IA_OPPROS.txt
+          </button>
+        </div>
       </div>
     </div>
     <div class="import-modal-footer">
@@ -895,11 +933,11 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
     </div>
 
     <!-- TABS DEL MODAL COMPARTIR -->
-    <div style="display:flex;border-bottom:1px solid var(--border);padding:0 1.25rem;gap:6px">
-      <button type="button" id="share-tab-btn-link" onclick="switchShareTab('link')" style="padding:9px 16px;border:none;background:none;font-weight:600;font-size:13px;cursor:pointer;border-bottom:2px solid var(--primary);color:var(--primary);display:inline-flex;align-items:center;gap:6px">
+    <div style="display:flex;border-bottom:1px solid var(--border);padding:0 1.25rem;gap:6px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none">
+      <button type="button" id="share-tab-btn-link" onclick="switchShareTab('link')" style="padding:9px 16px;border:none;background:none;font-weight:600;font-size:13px;cursor:pointer;border-bottom:2px solid var(--primary);color:var(--primary);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto">
         <i class="ti ti-link"></i> Enlace & QR
       </button>
-      <button type="button" id="share-tab-btn-embed" onclick="switchShareTab('embed')" style="padding:9px 16px;border:none;background:none;font-weight:600;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);display:inline-flex;align-items:center;gap:6px">
+      <button type="button" id="share-tab-btn-embed" onclick="switchShareTab('embed')" style="padding:9px 16px;border:none;background:none;font-weight:600;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto">
         <i class="ti ti-code"></i> Embeber en tu Web / App
       </button>
     </div>

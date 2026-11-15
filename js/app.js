@@ -229,10 +229,61 @@ export function previewImport() {
     return;
   }
 
-  let msg = `<i class="ti ti-check"></i> <strong>${survey.title}</strong> — ${survey.questions.length} pregunta(s) detectada(s).`;
-  if (errors.length) {
-    msg += `<br><small style="color:var(--warn)">Advertencias: ${errors.map(e => `• ${e}`).join('; ')}</small>`;
+  // Auditoría psicométrica y de calidad de opciones
+  const psychometricWarnings = [];
+  let firstOptCorrectCount = 0;
+  let totalWithCorrect = 0;
+
+  (survey.questions || []).forEach((q, idx) => {
+    // 1. Preguntas de selección sin opciones
+    if (['single', 'multi', 'dropdown'].includes(q.type) && (!q.options || !q.options.length)) {
+      psychometricWarnings.push(`P${idx + 1}: Es de selección pero no tiene opciones de respuesta definidas.`);
+    }
+
+    if (q.hasCorrectAnswer && Array.isArray(q.options) && q.options.length > 1) {
+      totalWithCorrect++;
+      const correctAns = Array.isArray(q.correctAnswers) ? q.correctAnswers[0] : (q.correctAnswer || '');
+      const normCorrect = String(correctAns || '').trim().toLowerCase();
+
+      // Verificar si la respuesta correcta siempre está en la primera opción
+      if (q.options[0] && q.options[0].trim().toLowerCase() === normCorrect) {
+        firstOptCorrectCount++;
+      }
+
+      // 2. Detección de tautologías o auto-revelación (la pregunta contiene la respuesta)
+      if (normCorrect.length >= 4 && q.text && q.text.toLowerCase().includes(normCorrect)) {
+        psychometricWarnings.push(`P${idx + 1}: El enunciado parece contener o regalar la respuesta correcta ("${escapeHtml(correctAns)}").`);
+      }
+
+      // 3. Patrón delator de longitud (la correcta es mucho más larga que los distractores)
+      const correctLen = String(correctAns).length;
+      const distractors = q.options.filter(o => o.trim().toLowerCase() !== normCorrect);
+      if (distractors.length > 0) {
+        const avgDistractorLen = distractors.reduce((a, b) => a + b.length, 0) / distractors.length;
+        if (correctLen > 2.2 * avgDistractorLen && correctLen > 25) {
+          psychometricWarnings.push(`P${idx + 1}: La respuesta correcta es notablemente más larga que las demás opciones (patrón delator).`);
+        }
+      }
+    }
+  });
+
+  if (totalWithCorrect >= 4 && firstOptCorrectCount === totalWithCorrect) {
+    psychometricWarnings.push(`Patrón de posición: Todas las respuestas correctas (${totalWithCorrect}) están en la primera opción.`);
   }
+
+  let msg = `<i class="ti ti-check"></i> <strong>${escapeHtml(survey.title)}</strong> — ${survey.questions.length} pregunta(s) detectada(s).`;
+  if (errors.length) {
+    msg += `<br><small style="color:var(--warn)">Avisos del parser: ${errors.map(e => `• ${escapeHtml(e)}`).join('; ')}</small>`;
+  }
+  if (psychometricWarnings.length) {
+    msg += `<div style="margin-top:8px;padding:8px 12px;background:#FFFBEB;border:1px solid #FCD34D;border-radius:6px;color:#92400E;font-size:12px;text-align:left">
+      <div style="font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px">
+        <i class="ti ti-alert-triangle"></i> Avisos de Calidad Psicométrica detectados:
+      </div>
+      ${psychometricWarnings.map(w => `<div style="margin-bottom:2px">• ${w}</div>`).join('')}
+    </div>`;
+  }
+
   fb.innerHTML   = msg;
   fb.className   = 'import-feedback ok';
   btn.disabled   = false;
@@ -275,272 +326,168 @@ export function closeGuideModal() {
   }
 }
 
-export function downloadESDLFile() {
-  const text = `==============================================================
-GUÍA DE ESPECIFICACIÓN Y FORMATO ESDL PARA INTELIGENCIA ARTIFICIAL
-OPPROS — EASY SURVEY DESCRIPTION LANGUAGE (v2.1)
+export function getMasterESDLPrompt() {
+  return `==============================================================
+GUÍA Y ESPECIFICACIÓN DE FORMATO ESDL PARA IA — OPPROS
+EASY SURVEY DEFINITION LANGUAGE (v3.0)
 ==============================================================
 
-INSTRUCCIONES PARA LA IA (ChatGPT, Gemini, Claude):
-Generá siempre la encuesta siguiendo estrictamente esta estructura.
-Respondé ÚNICAMENTE con el bloque de código ESDL, sin comentarios ni explicaciones adicionales fuera de las secciones ESDL.
+[ROL DE LA IA]
+Actúa como especialista en diseño de encuestas, evaluaciones y cuestionarios.
+Tu objetivo es generar cuestionarios en formato ESDL claros, equilibrados y técnicamente correctos.
 
-VALORES PERMITIDOS:
-- categoria: educacion | tecnologia | negocios | entretenimiento | salud | opinion | ciencia | otros
-- estado: active | draft | closed
-- visibilidad: public | private_link | private_access
-- progreso / paso_a_paso / editable / login / quiz / obligatoria: si | no
+==============================================================
+PAUTAS DE CALIDAD Y REDACCIÓN
+==============================================================
 
-MODO PASO A PASO (UNA PREGUNTA A LA VEZ):
-Para que la persona responda una sola pregunta a la vez con botón 'Siguiente' y barra de progreso:
-  paso_a_paso: si
-Alias permitidos: paso_a_paso | step_mode | una_a_la_vez | one_by_one
-Por defecto es 'no' (muestra todas las preguntas en una sola página).
+1. CLARIDAD EN EL ENUNCIADO:
+   - No reveles la respuesta correcta ni incluyas pistas evidentes dentro del texto de la pregunta.
+   - Ejemplo correcto:
+     Q: ¿En qué disciplina deportiva profesional se destacó LeBron James?
+     tipo: una opcion
+     opciones: Béisbol profesional | Baloncesto | Fútbol americano | Atletismo
+     correcta: Baloncesto
 
-TIEMPO LÍMITE (AUTOENTREGA AUTOMÁTICA):
-Cuando el tiempo se agota, la encuesta se envía automáticamente con las respuestas cargadas hasta ese momento.
-Formatos aceptados para 'tiempo_limite':
-  * 15 min        → 15 minutos exactos
-  * 1 hora        → 60 minutos
-  * 10:30         → 10 minutos 30 segundos (formato mm:ss)
-  * 1:15:00       → 1 hora 15 minutos (formato hh:mm:ss)
-  * 300 seg       → 300 segundos
-  * 0 / no / sin_limite → Sin tiempo límite
-Alias: tiempo_limite | limite_tiempo | duracion | duracion_maxima | timer | autoentrega | tiempo_autoentrega
+2. SIMETRÍA EN LAS OPCIONES:
+   - La opción correcta y los distractores deben mantener longitud y nivel de detalle similares.
+   - Evita redactar la respuesta correcta con explicaciones extensas mientras los distractores son palabras breves.
 
-RESPUESTAS CORRECTAS Y PUNTAJES (EVALUACIONES Y QUIZZES):
-Cualquier pregunta puede incluir respuesta(s) correcta(s) y puntaje:
-- correcta: [valor o valores separados por '|']
-- puntos: [número de puntos, ej: 5, 10, etc.] (por defecto 1 si tiene correcta)
-Formatos de 'correcta:' según el tipo:
-  * una opcion / desplegable / si_no / imagen: correcta: Opción A
-  * multiple: correcta: Opción A | Opción B (el usuario debe marcar ambas)
-  * texto / texto largo / email: correcta: Buenos Aires | CABA | Capital (acepta sinónimos)
-  * numero / deslizable: correcta: 42
-  * fecha / hora: correcta: 2026-05-25 | correcta: 14:30
-  * calificacion / nps: correcta: 5 | correcta: 10
-  * matriz: correcta: Fila 1=Columna A | Fila 2=Columna B
-  * ranking: correcta: Elemento 1 | Elemento 2 | Elemento 3 (orden exacto)
-  * quiz: quiz_opciones: Opción A=10 | Opción B=0  (o 'correcta: Opción A')
+3. DISTRACTORES HOMOGÉNEOS Y VEROSÍMILES:
+   - Todas las opciones deben pertenecer a la misma categoría temática y tener sentido dentro del contexto de la pregunta.
 
-RANGOS DE RESULTADOS (EXÁMENES, NIVELES Y TESTS PERSONALIZADOS):
-La sección [RESULTADOS] define los rangos de puntaje que determinan el mensaje/nivel que ve el usuario al finalizar.
-Sirve para: rangos de aprobación/desaprobación, niveles de fandom, tests de personalidad, escalas de evaluación, etc.
-El sistema ACTIVA QUIZ automáticamente cuando hay resultados definidos.
+4. DISTRIBUCIÓN EQUILIBRADA DE RESPUESTAS CORRECTAS:
+   - Alterna la posición de la respuesta correcta a lo largo del cuestionario (no la sitúes siempre en el primer lugar).
 
-MÉTODOS PARA DEFINIR RANGOS:
+5. ESPECIFICACIÓN COMPLETA DE OPCIONES:
+   - Toda pregunta de selección ('una opcion', 'multiple', 'desplegable', 'quiz') debe listar obligatoriamente sus opciones.
+     opciones: Roma, capital de Italia | París, capital de Francia | Madrid, capital de España | Berlín, capital de Alemania
 
-1. BLOQUE CLÁSICO por resultado (máxima flexibilidad):
-   R: Nombre del resultado
-   desde: 0
-   hasta: 39
-   descripcion: Mensaje que verá el usuario
-   color: #EF4444
-   imagen: https://... (opcional)
+3. REGLA DE HOMOGENEIDAD Y PLAUSIBILIDAD DE DISTRACTORES:
+   - Todos los distractores DEBEN pertenecer exactamente a la misma categoría conceptual y ser verosímiles en el contexto.
+   - Si la pregunta es sobre deportes, las 4 opciones deben ser deportes reales. NUNCA mezcles videojuegos, comidas o conceptos absurdos.
+   - ❌ ERROR: "¿A qué deporte juega Lionel Messi?" -> Opciones: Fútbol | Minecraft | FIFA 24 | Call of Duty
+   - ✅ CORRECTO: "¿Qué deporte practica profesionalmente Lionel Messi?" -> Opciones: Fútbol asociación | Baloncesto | Tenis profesional | Rugby
 
-2. LÍNEA ÚNICA (formato compacto):
-   R: 0-3 | Fan Casual | Recién estás empezando tu aventura en el fandom. | #F59E0B
-   R: 4-7 | Fan Apasionado | Ya conocés bastante bien el universo. | #3B82F6
-   R: 8-10 | Fan Legendario | Sos una leyenda del fandom, nadie sabe más. | #10B981
+4. REGLA DE DISTRIBUCIÓN ALEATORIA DE LA RESPUESTA CORRECTA:
+   - NUNCA coloques la respuesta correcta siempre en la opción A ni siempre en la opción C.
+   - Distribuye las respuestas correctas de forma variada y equilibrada en todo el cuestionario.
 
-3. ATAJOS DE APROBACIÓN (solo se especifica el puntaje mínimo para aprobar):
-   aprobacion: 60 | Aprobado:¡Felicitaciones! Pasaste el examen. | Desaprobado:Necesitás repasar más.
-   (Crea automáticamente los rangos Aprobado/Desaprobado en base al puntaje mínimo)
+5. REGLA DE COMPLETITUD Y SINTAXIS ESTRICTA:
+   - Toda pregunta de selección ('una opcion', 'multiple', 'desplegable', 'quiz') DEBE incluir explícitamente sus opciones.
+   - Formato estándar recomendado:
+     Q: ¿Cuál es el océano más extenso de la Tierra?
+     tipo: una opcion
+     opciones: Océano Atlántico | Océano Pacífico | Océano Índico | Océano Ártico
+     correcta: Océano Pacífico
+     puntos: 2
 
-ALIAS DE SECCIÓN [RESULTADOS]:
-   [RESULTADOS] | [RANGOS] | [RANGOS_APROBACION] | [APROBACION] | [EVALUACION] | [NIVELES] | [ESCALA]
-
-ALIAS DE PROPIEDADES EN UN RANGO:
-   titulo | nombre (= title)
-   desde | min | minimo (= minScore)
-   hasta | max | maximo (= maxScore)
-   descripcion | desc | mensaje | texto (= description)
-   rango | puntos | puntaje | score (= rango "X-Y" directo)
-
---------------------------------------------------------------
-  SECCIÓN 1: METADATOS Y CONFIGURACIÓN GLOBAL
---------------------------------------------------------------
+==============================================================
+ESTRUCTURA GENERAL DEL ARCHIVO ESDL
+==============================================================
 
 [ENCUESTA]
-titulo: Encuesta de Experiencia y Evaluación
-descripcion: Tus respuestas nos ayudan a entender tu experiencia y evaluar tus conocimientos.
-categoria: tecnologia
+titulo: [Título del cuestionario o evaluación]
+descripcion: [Breve descripción del propósito]
+categoria: educacion | tecnologia | negocios | entretenimiento | salud | opinion | ciencia | otros
 estado: active
-visibilidad: public
-gracias: ¡Muchas gracias por participar!
+visibilidad: public | private_link | private_access
 progreso: si
-paso_a_paso: no
-editable: no
-login: no
-limite: 0
-tiempo_limite: 30 min
-cierre:
-quiz: no
-emails_restringidos:
-
---------------------------------------------------------------
-  SECCIÓN 2: DEFINICIÓN DE PREGUNTAS
---------------------------------------------------------------
+paso_a_paso: si | no   # 'si' muestra 1 pregunta a la vez con botón Siguiente
+tiempo_limite: 15 min  # o '0' para sin límite
+gracias: ¡Gracias por completar la evaluación!
 
 [PREGUNTAS]
 
-# 1. TEXTO CORTO (CON RESPUESTA CORRECTA Y SINÓNIMOS)
+# 1. SELECCIÓN ÚNICA CON RESPUESTA CORRECTA Y PUNTOS
+Q: ¿Cuál es la unidad básica funcional del sistema nervioso humano?
+tipo: una opcion
+opciones: La nefrona renal | La neurona cerebral | El miocito cardíaco | El osteocito óseo
+correcta: La neurona cerebral
+puntos: 5
+obligatoria: si
+
+# 2. SELECCIÓN MÚLTIPLE (TODAS LAS CORRECTAS SON OBLIGATORIAS)
+Q: ¿Cuáles de las siguientes fuentes energéticas son consideradas renovables?
+tipo: multiple
+opciones: Energía solar | Carbón mineral | Energía eólica | Petróleo crudo
+correcta: Energía solar | Energía eólica
+puntos: 10
+obligatoria: si
+
+# 3. TEXTO CORTO (CON SINÓNIMOS ACEPTADOS)
 Q: ¿Cuál es el satélite natural de la Tierra?
 tipo: texto
-obligatoria: si
-descripcion: Ingresá el nombre común.
 correcta: Luna | La Luna
-puntos: 2
-
-# 2. TEXTO LARGO (ÁREA DE TEXTO)
-Q: ¿Tenés algún comentario adicional o sugerencia?
-tipo: texto largo
-obligatoria: no
-
-# 3. SELECCIÓN ÚNICA (UNA OPCIÓN / RADIO CON RESPUESTA CORRECTA)
-Q: ¿Cuál es el planeta más grande del sistema solar?
-tipo: una opcion
-opciones: Marte | Júpiter | Saturno | Neptuno
-correcta: Júpiter
 puntos: 3
-obligatoria: si
 
-# 4. SELECCIÓN MÚLTIPLE (CHECKBOXES CON RESPUESTAS CORRECTAS)
-Q: ¿Cuáles de estos lenguajes se usan principalmente en la Web?
-tipo: multiple
-opciones: JavaScript | HTML | Cobol | CSS
-correcta: JavaScript | HTML | CSS
-puntos: 3
-obligatoria: no
-
-# 5. MENÚ DESPLEGABLE (DROPDOWN)
-Q: Seleccioná tu provincia o región
-tipo: desplegable
-opciones: Buenos Aires | CABA | Córdoba | Santa Fe | Mendoza | Otra
-
-# 6. SÍ / NO (BOOLEANO CON RESPUESTA CORRECTA)
-Q: ¿El agua hierve a 100°C a nivel del mar?
-tipo: si_no
-obligatoria: si
-correcta: sí
-puntos: 1
-
-# 7. CALIFICACIÓN (ESTRELLAS)
-Q: Evalúa la atención recibida por nuestro equipo
-tipo: calificacion
-estrellas: 5
-
-# 8. ESCALA NPS (NET PROMOTER SCORE 0-10)
-Q: ¿Qué tan probable es que nos recomiendes a un amigo o colega?
-tipo: nps
-obligatoria: si
-
-# 9. DESLIZADOR NUMÉRICO (SLIDER)
-Q: ¿Cuántas horas al día dedicás a estudiar o trabajar?
-tipo: deslizable
-min: 0
-max: 24
-paso: 1
-etiqueta_izq: 0 hs
-etiqueta_der: 24 hs
-
-# 10. ENTRADA NUMÉRICA (CON RESPUESTA EXACTA)
-Q: ¿En qué año llegó el ser humano a la Luna?
-tipo: numero
-obligatoria: si
-correcta: 1969
-puntos: 5
-
-# 11. FECHA
-Q: Indicá la fecha del evento
-tipo: fecha
-
-# 12. HORA
-Q: Horario preferido para la llamada
-tipo: hora
-
-# 13. CORREO ELECTRÓNICO
-Q: Ingresá tu email de contacto
-tipo: email
-obligatoria: si
-
-# 14. OPCIÓN POR IMÁGENES (CON RESPUESTA CORRECTA)
-Q: Seleccioná la imagen que corresponde a un servidor
-tipo: imagen
-imagenes: Servidor=https://images.unsplash.com/photo-1558494949-ef010cbdcc31 | Smartphone=https://images.unsplash.com/photo-1511707171634-5f897ff02aa9
-correcta: Servidor
-puntos: 2
-multi_imagen: no
-
-# 15. MATRIZ DE OPCIONES (CON RESPUESTAS CORRECTAS POR FILA)
-Q: Asocia cada país con su capital
+# 4. MATRIZ ASOCIATIVA (FILAS = COLUMNAS)
+Q: Asocia cada país con su respectiva capital
 tipo: matriz
 filas: Argentina | Francia | Japón
 columnas: Buenos Aires | París | Tokio | Roma
 correcta: Argentina=Buenos Aires | Francia=París | Japón=Tokio
 puntos: 6
 
-# 16. RANKING / ORDENAMIENTO (CON SECUENCIA CORRECTA)
-Q: Ordená cronológicamente las siguientes etapas de la historia
-tipo: ranking
-elementos: Edad Antigua | Edad Media | Edad Moderna | Edad Contemporánea
-correcta: Edad Antigua | Edad Media | Edad Moderna | Edad Contemporánea
-puntos: 4
+# 5. TEST DE PERFILES / ARQUETIPOS (LIDERAZGO, PERSONALIDAD, PERSONAJES)
+# En este tipo de test, cada respuesta suma a un perfil diferente:
+[PERFILES]
+PERFIL: visionario | Líder Visionario
+descripcion: Inspirás con una visión clara de futuro y entusiasmo contagioso.
+color: #4F46E5
 
-# 17. PREGUNTA DE QUIZ / TEST (PUNTAJES PERSONALIZADOS POR OPCIÓN)
-Q: ¿Cuál es el océano más grande de la Tierra?
-tipo: quiz
-quiz_opciones: Pacífico=10 | Atlántico=0 | Índico=0 | Ártico=0
-correcta: Pacífico
-
-# CONDICIONALES ENTRE PREGUNTAS (OPCIONAL)
-Q: ¿Por qué calificaste como Malo?
-tipo: texto largo
-condicion: P3 = "Malo"
-
---------------------------------------------------------------
-  SECCIÓN 3: RESULTADOS / RANGOS (EXAMEN, TEST, ESCALA DE NIVELES)
-  Funciona con quiz: si O automáticamente con [RESULTADOS]
---------------------------------------------------------------
-
-# MÉTODO 1 — Bloques clásicos (máxima flexibilidad):
-[RESULTADOS]
-
-R: Experto
-desde: 80
-hasta: 100
-descripcion: ¡Felicitaciones! Tenés un conocimiento brillante.
+PERFIL: democratico | Líder Democrático
+descripcion: Fomentás el consenso, la participación activa y el trabajo en equipo.
 color: #10B981
 
-R: Nivel Intermedio
-desde: 40
-hasta: 79
-descripcion: ¡Buen trabajo! Conocés los conceptos principales.
-color: #3B82F6
-
-R: Principiante
-desde: 0
-hasta: 39
-descripcion: Seguí practicando para mejorar tus respuestas.
+PERFIL: coach | Líder Coach
+descripcion: Ayudás a cada integrante a identificar sus fortalezas y crecer.
 color: #F59E0B
 
-# MÉTODO 2 — Línea única compacta (para IAs, ideal para tests de fandom/personalidad):
-# R: min-max | Título | Descripción | #color
+# 6. RANGOS DE RESULTADO / ESCALAS PARA EXÁMENES
 [RESULTADOS]
-R: 0-3 | Fan Casual | Recién estás descubriendo el universo. | #F59E0B
-R: 4-6 | Fan Apasionado | Ya conocés bastante bien el mundo. | #3B82F6
-R: 7-9 | Fan Legendario | Sos una leyenda, nadie sabe más que vos. | #10B981
-R: 10-10 | Fan Absoluto | Nivel máximo. Sos la enciclopedia viviente. | #8B5CF6
+R: Aprobado con Distinción
+desde: 85
+hasta: 100
+descripcion: Demostraste un dominio sobresaliente y riguroso de la materia.
+color: #10B981
 
-# MÉTODO 3 — Atajo de aprobación en una sola línea (exámenes):
-# Se escribe en la sección [ENCUESTA], activa quiz automáticamente
-[ENCUESTA]
-titulo: Examen de Matemáticas
-aprobacion: 60 | Aprobado:¡Pasaste con éxito! | Desaprobado:Necesitás estudiar más.
+R: Aprobado
+desde: 60
+hasta: 84
+descripcion: Aprobaste satisfactoriamente demostrando comprensión de los conceptos clave.
+color: #3B82F6
 
-# ALIAS DE SECCIÓN [RESULTADOS]:
-# [RANGOS] | [RANGOS_APROBACION] | [APROBACION] | [EVALUACION] | [NIVELES] | [ESCALA]
-`;
+R: Necesita Repasar
+desde: 0
+hasta: 59
+descripcion: Se sugiere repasar los fundamentos antes de rendir una nueva instancia.
+color: #EF4444
+
+==============================================================
+INSTRUCCIÓN FINAL PARA LA IA:
+Generá la encuesta solicitada respetando estrictamente todas las reglas psicométricas y de formato.
+Responde ÚNICAMENTE con el bloque ESDL dentro de \`\`\`esdl o \`\`\`. Sin textos antes ni después.
+==============================================================`;
+}
+
+export async function copyMasterAIPrompt() {
+  const promptText = getMasterESDLPrompt();
+  try {
+    await navigator.clipboard.writeText(promptText);
+    alert('📋 Instrucciones de formato ESDL copiadas al portapapeles.\n\nPegalas en ChatGPT, Gemini o Claude junto con el tema de tu cuestionario.');
+  } catch (err) {
+    const ta = document.createElement('textarea');
+    ta.value = promptText;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('📋 Instrucciones de formato ESDL copiadas al portapapeles.');
+  }
+}
+
+export function downloadESDLFile() {
+  const text = getMasterESDLPrompt();
   const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -647,6 +594,8 @@ window.downloadGuide = openGuideModal;
 window.openGuideModal = openGuideModal;
 window.closeGuideModal = closeGuideModal;
 window.downloadESDLFile = downloadESDLFile;
+window.copyMasterAIPrompt = copyMasterAIPrompt;
+window.getMasterESDLPrompt = getMasterESDLPrompt;
 window.handleConfirmImport = handleConfirmImport;
 window.confirmImport = handleConfirmImport;
 window.executeImportAction = executeImportAction;
@@ -668,6 +617,7 @@ window._previewImport          = previewImport;
 window._handleImportFile       = handleImportFile;
 window._confirmImport          = handleConfirmImport;
 window._downloadESDLFile       = downloadESDLFile;
+window._copyMasterAIPrompt     = copyMasterAIPrompt;
 window._openGuideModal         = openGuideModal;
 window._closeGuideModal        = closeGuideModal;
 window._executeImportAction    = executeImportAction;

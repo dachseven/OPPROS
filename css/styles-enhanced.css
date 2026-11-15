@@ -538,22 +538,6 @@ nav div[onclick*="renderProfileScreen"]:hover {
 /* ── PROFILE TABS MEJORADOS ── */
 .profile-tab {
   position: relative;
-  overflow: hidden;
-}
-
-.profile-tab::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--primary);
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.profile-tab:hover::after {
-  width: 100%;
 }
 
 .profile-tab.active {

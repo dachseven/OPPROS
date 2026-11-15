@@ -1629,8 +1629,10 @@ export function showScreen(id) {
     if (targetHash && location.hash !== targetHash) {
       if (id === 'home-screen' && (!location.hash || location.hash === '#' || location.hash === '#home')) {
         // Ya estamos en la pantalla principal
+      } else if (id === 'profile-screen' && location.hash.startsWith('#profile')) {
+        // Ya estamos en alguna ruta de perfil (#profile o #profile/uid) — no sobreescribir con hash genérico
       } else {
-        location.hash = targetHash;
+        history.replaceState(null, '', targetHash);
       }
     }
   }

@@ -26,6 +26,10 @@ export class Survey {
     this.showScoreOnFinish = d.showScoreOnFinish !== undefined ? Boolean(d.showScoreOnFinish) : true;
     this.allowReview = d.allowReview !== undefined ? Boolean(d.allowReview) : false;
 
+    // Profiles & Archetypes Test (Leadership, Personality, Characters)
+    this.isProfileTest = Boolean(d.isProfileTest);
+    this.profileResults = Array.isArray(d.profileResults) ? JSON.parse(JSON.stringify(d.profileResults)) : [];
+
     // Appearance & Settings
     this.theme = typeof d.theme === 'object' ? { ...d.theme } : String(d.theme || 'default');
     this.tags = Array.isArray(d.tags) ? [...d.tags] : [];
@@ -186,6 +190,8 @@ export class Survey {
       passingScore: this.passingScore,
       showScoreOnFinish: this.showScoreOnFinish,
       allowReview: this.allowReview,
+      isProfileTest: this.isProfileTest,
+      profileResults: JSON.parse(JSON.stringify(this.profileResults || [])),
       theme: this.theme,
       tags: [...this.tags],
       views: this.views,

@@ -155,6 +155,17 @@ service cloud.firestore {
     }
 
     // ============================================================
+    // GLOBAL THEME — config/globalTheme
+    // Lectura pública (todos los usuarios, incluso anónimos).
+    // Escritura solo el admin.
+    // ============================================================
+
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ============================================================
     // CATCH-ALL (denegar todo lo demás)
     // ============================================================
 

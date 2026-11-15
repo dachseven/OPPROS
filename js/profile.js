@@ -3,7 +3,7 @@
 //              importar/exportar, análisis propio, superadmin
 // ============================================================
 
-import { currentUser, loginWithGoogle, logoutUser, onUserChange, saveUserProfile as saveUserProfileToDb, fetchUserProfile, isAdmin, deleteMyAccountData, reauthenticateWithGoogle } from './firebase-config.js';
+import { currentUser, loginWithGoogle, logoutUser, onUserChange, saveUserProfile as saveUserProfileToDb, fetchUserProfile, isAdmin, deleteMyAccountData, reauthenticateWithGoogle, saveGlobalThemeToDb, deleteGlobalThemeFromDb, waitForAuth } from './firebase-config.js';
 import { getSurveys, saveSurvey, saveSurveyItem, deleteSurvey, getResponses, getResponsesByUser, uid, exportResponsesToCSV, getSurveysByOwner, getAllSurveysAdmin, getSurveyById } from './data.js';
 import { showScreen } from './data.js';
 import { parseSurveyText, serializeSurvey } from './parser.js';
@@ -60,21 +60,57 @@ function escapeHtml(str) {
 // ============================================================
 // RENDER PROFILE SCREEN
 // ============================================================
+let _renderingProfile = false;
+let _pendingProfileUid = null;
+let _lastRenderedProfileUid = null; // uid del último perfil completamente renderizado
 
 export async function renderProfileScreen(targetUid) {
+  // Guard de re-entrada: si ya hay un render en curso, encolar el último pedido
+  if (_renderingProfile) {
+    _pendingProfileUid = targetUid;
+    return;
+  }
+  _renderingProfile = true;
+  _pendingProfileUid = null;
+
+  try {
+    await _doRenderProfile(targetUid);
+  } finally {
+    _renderingProfile = false;
+    // Si llegó un pedido mientras renderizábamos, procesar el último
+    if (_pendingProfileUid !== null) {
+      const next = _pendingProfileUid;
+      _pendingProfileUid = null;
+      renderProfileScreen(next);
+    }
+  }
+}
+
+export function getLastRenderedProfileUid() { return _lastRenderedProfileUid; }
+
+async function _doRenderProfile(targetUid) {
+  await waitForAuth();
   const me = currentUser();
 
   // F6: Solo bloquear si intenta ver su propio perfil sin estar logueado
   if (!me && (!targetUid || targetUid === 'me')) {
     openUserLogin();
+    if (window.showScreen) window.showScreen('home-screen');
+    if (window.safeRenderHomeScreen) window.safeRenderHomeScreen();
     return;
   }
 
   const profileUid = targetUid || (me ? me.uid : null);
-  if (!profileUid) { openUserLogin(); return; }
+  if (!profileUid) {
+    openUserLogin();
+    if (window.showScreen) window.showScreen('home-screen');
+    if (window.safeRenderHomeScreen) window.safeRenderHomeScreen();
+    return;
+  }
 
   const container = document.getElementById('profile-screen');
-  if (container && (!container.innerHTML || container.innerHTML.trim() === '')) {
+  const isDifferentProfile = _lastRenderedProfileUid !== profileUid;
+  if (container && (isDifferentProfile || !container.innerHTML || container.innerHTML.trim() === '')) {
     container.innerHTML = `
       <nav>
         <div class="nav-logo" onclick="goToHome()" style="cursor:pointer;display:flex;align-items:center;gap:8px">
@@ -267,7 +303,7 @@ export async function renderProfileScreen(targetUid) {
   }
 
   let adminThemeTabHtml = '';
-  if (isOwn) {
+  if (isOwn && isSA) {
     let currentSavedStyle = 'classic';
     try {
       const savedCfg = JSON.parse(localStorage.getItem('oppros_admin_theme') || '{}');
@@ -580,9 +616,11 @@ export async function renderProfileScreen(targetUid) {
     <button class="profile-tab" id="ptab-settings" onclick="switchProfileTab('settings')">
       <i class="ti ti-settings"></i> ${t('profile.settings')}
     </button>
+    ${isSA ? `
     <button class="profile-tab profile-tab-accent" id="ptab-admintheme" onclick="switchProfileTab('admintheme')">
       <i class="ti ti-palette" style="color:var(--accent)"></i> ${t('profile.themeCustomizer')}
     </button>
+    ` : ''}
     ${isSA ? `
       <button class="profile-tab profile-tab-sa" id="ptab-superadmin" onclick="switchProfileTab('superadmin')">
         <i class="ti ti-shield-lock" style="color:var(--primary)"></i> ${t('profile.superadmin')}
@@ -789,6 +827,7 @@ export async function renderProfileScreen(targetUid) {
   }
 
   showScreen('profile-screen');
+  _lastRenderedProfileUid = profileUid; // marcar uid renderizado
 }
 
 // ============================================================
@@ -1220,7 +1259,12 @@ window.switchProfileTab = function(tab) {
   document.querySelectorAll('.ptab-content').forEach(c => c.classList.remove('active'));
   const tabBtn = document.getElementById('ptab-' + tab);
   const tabContent = document.getElementById('ptab-content-' + tab);
-  if (tabBtn) tabBtn.classList.add('active');
+  if (tabBtn) {
+    tabBtn.classList.add('active');
+    try {
+      tabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    } catch (_) {}
+  }
   if (tabContent) tabContent.classList.add('active');
 };
 
@@ -1374,6 +1418,9 @@ export async function doUserLogin() {
 }
 export async function doUserLogout() {
   await logoutUser();
+  _lastRenderedProfileUid = null;
+  const pScreen = document.getElementById('profile-screen');
+  if (pScreen) pScreen.innerHTML = '';
   renderNavUser(null);
   showScreen('home-screen');
   if (window.renderHomeScreen) window.renderHomeScreen();
@@ -1459,8 +1506,7 @@ window.requireLoginThenCreate = function() {
   if (window.newSurvey) window.newSurvey();
 };
 
-// Auth listener
-onUserChange(user => { renderNavUser(user); });
+// Auth listener — manejado centralmente en app-init.js; aquí solo se expone renderNavUser
 
 window.clearNotificationItem = async function(index) {
   const me = currentUser();
@@ -1707,7 +1753,7 @@ window.selectAdminUiStyle = function(style) {
   document.documentElement.setAttribute('data-ui-style', style);
 };
 
-window.saveAdminCustomTheme = function() {
+window.saveAdminCustomTheme = async function() {
   const primary     = document.getElementById('adm-hex-primary')?.value || document.getElementById('adm-color-primary')?.value || '#C86A08';
   const bg          = document.getElementById('adm-hex-bg')?.value || document.getElementById('adm-color-bg')?.value || '#F7F5F0';
   const accent      = document.getElementById('adm-hex-accent')?.value || document.getElementById('adm-color-accent')?.value || '#0C6E67';
@@ -1724,14 +1770,24 @@ window.saveAdminCustomTheme = function() {
   applyGlobalThemeConfig(themeConfig);
 
   const status = document.getElementById('adm-theme-status');
-  if (status) {
-    status.textContent = '✓ Tema y estilo global guardados y aplicados';
-    setTimeout(() => { status.textContent = ''; }, 3500);
+  try {
+    await saveGlobalThemeToDb(themeConfig);
+    if (status) {
+      status.textContent = '✓ Tema global guardado y aplicado a todos los usuarios';
+      setTimeout(() => { status.textContent = ''; }, 3500);
+    }
+  } catch (e) {
+    console.error('[theme] Error guardando tema en Firestore:', e);
+    if (status) {
+      status.textContent = '⚠ Guardado local OK, pero falló sincronización global';
+      setTimeout(() => { status.textContent = ''; }, 4000);
+    }
   }
 };
 
-window.resetAdminThemeToDefault = function() {
+window.resetAdminThemeToDefault = async function() {
   localStorage.removeItem('oppros_admin_theme');
+  await deleteGlobalThemeFromDb();
   location.reload();
 };
 

@@ -93,10 +93,29 @@ input, textarea, select {
 [data-theme="dark"] ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; -webkit-font-smoothing: antialiased; }
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
+}
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
 
 /* SCREENS */
-.screen { display: none; min-height: 100vh; }
+.screen {
+  display: none;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
 .screen.active { display: block; }
 
 /* NAV */
@@ -1310,8 +1329,26 @@ nav {
   .profile-header-card { flex-direction: column; align-items: center; text-align: center; padding: 1.25rem; gap: 1rem; }
   .profile-stats { justify-content: center; }
   .profile-info { width: 100%; }
-  .profile-tabs { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .profile-tab { flex-shrink: 0; font-size: 12px; padding: 7px 10px; }
+  .profile-tabs {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 5px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .profile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .profile-tab {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 12.5px;
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
   .rhc-answer-row { flex-direction: column; gap: 4px; }
 }
 
@@ -1325,8 +1362,25 @@ nav {
 /* ── MISC ── */
 @media (max-width: 640px) {
   .page-title { font-size: 1.2rem; }
-  .tabs { width: 100%; }
-  .tab-btn { flex: 1; text-align: center; padding: 7px 8px; font-size: 12px; }
+  .tabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    text-align: center;
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
   .survey-card { padding: 1.25rem; }
   .share-box { flex-direction: column; }
   .share-box code { word-break: break-all; }
@@ -1416,48 +1470,229 @@ nav {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* ── SEARCH / EXPLORER LAYOUT ── */
+.search-screen-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.search-layout-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.search-sidebar-box {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.search-main-results {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.search-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.search-filter-pills-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 /* RESPONSIVE LAYOUT FOR ANDROID & MOBILE SCREEN WIDTHS (< 768px) */
 @media (max-width: 768px) {
+  .search-screen-container {
+    padding: 1rem 0.75rem 3rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  .search-top-box {
+    padding: 1rem !important;
+    margin-bottom: 1rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .search-top-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .search-top-input-wrap {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .search-top-btn {
+    width: 100% !important;
+    justify-content: center;
+  }
+
+  /* Cambia a flex vertical estricto para que los filtros no estiren la pantalla */
   .search-layout-grid {
-    grid-template-columns: 1fr !important;
-    gap: 1rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 1.25rem !important;
+    box-sizing: border-box !important;
   }
 
   .search-sidebar-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     padding: 1rem !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
   }
 
+  .search-filter-group {
+    margin-bottom: 1rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .search-filter-group:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* Carrusel horizontal de pastillas contenido al 100% del ancho del celular */
+  .search-filter-pills-row,
   .search-sidebar-box div[style*="flex-direction:column"] {
+    display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
     padding-bottom: 6px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+    gap: 6px !important;
+  }
+
+  .search-filter-pills-row::-webkit-scrollbar,
+  .search-sidebar-box div[style*="flex-direction:column"]::-webkit-scrollbar {
+    display: none;
   }
 
   .search-cat-btn {
-    flex-shrink: 0;
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
     width: auto !important;
-    white-space: nowrap;
-    padding: 8px 12px;
-    font-size: 12px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
+    white-space: nowrap !important;
+    padding: 7px 12px !important;
+    font-size: 12.5px !important;
+    background: var(--surface2) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 20px !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
   }
   
   .search-cat-btn:hover {
-    transform: none;
+    transform: none !important;
   }
 
+  .search-cat-btn.active {
+    background: var(--primary) !important;
+    color: #fff !important;
+    border-color: var(--primary) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25) !important;
+  }
+
+  .search-cat-btn.active i {
+    color: #fff !important;
+  }
+
+  .search-main-results {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .search-results-header {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Las encuestas toman exactamente el ancho disponible en celulares (columna única de 100%) */
+  .search-results-grid,
   #search-results-grid {
+    display: grid !important;
     grid-template-columns: 1fr !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    gap: 1rem !important;
+  }
+
+  .search-results-grid .feed-card,
+  #search-results-grid .feed-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
   }
 }
 
 /* ============================================================
    ANALYSIS TABS — PREMIUM ANIMATED BUTTONS
    ============================================================ */
+.analysis-tabs-bar {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 4px;
+}
+.analysis-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
 .analysis-tab-btn {
   display: inline-flex;
   align-items: center;
@@ -1474,6 +1709,22 @@ nav {
   position: relative;
   overflow: hidden;
   user-select: none;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .analysis-tabs-bar {
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+  .analysis-tab-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+    gap: 6px !important;
+  }
 }
 
 .analysis-tab-btn:hover {

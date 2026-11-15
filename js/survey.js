@@ -1225,6 +1225,73 @@ window.submitSurvey = async function(isAutoSubmit = false) {
     }
   }
 
+  // Profile Test evaluation (leadership, personality, characters)
+  const hasProfileEvaluation = Boolean(s.isProfileTest && Array.isArray(s.profileResults) && s.profileResults.length > 0);
+  let profileScores = {};
+  let resultProfile = null;
+  let profileAffinities = {};
+
+  if (hasProfileEvaluation) {
+    s.profileResults.forEach(p => {
+      if (p && p.id) profileScores[p.id] = 0;
+    });
+
+    for (const q of (s.questions || [])) {
+      if (!visibleIds.has(q.id)) continue;
+      const a = takeAnswers[q.id];
+      if (a === undefined || a === null || a === '') continue;
+
+      if (q.type === 'quiz' && Array.isArray(q.quizOpts)) {
+        const selIdxs = Array.isArray(a?.selectedIdxs)
+          ? a.selectedIdxs
+          : (typeof a?.selectedIdx === 'number' ? [a.selectedIdx] : (typeof a === 'number' ? [a] : []));
+        selIdxs.forEach(idx => {
+          const opt = q.quizOpts[idx];
+          if (opt && opt.profileId) {
+            profileScores[opt.profileId] = (profileScores[opt.profileId] || 0) + (Number(opt.points) || 1);
+          }
+        });
+      } else if (q.type === 'image_choice' && Array.isArray(q.imageOpts)) {
+        const selectedArr = Array.isArray(a) ? a : [a];
+        selectedArr.forEach(item => {
+          const opt = q.imageOpts.find((o, idx) => o.url === item || o.label === item || idx === item || String(idx) === String(item));
+          if (opt && opt.profileId) {
+            profileScores[opt.profileId] = (profileScores[opt.profileId] || 0) + (Number(opt.points) || 1);
+          }
+        });
+      } else if (Array.isArray(q.options) && Array.isArray(q.optionProfiles)) {
+        const selectedArr = Array.isArray(a) ? a : [a];
+        selectedArr.forEach(item => {
+          const optIdx = q.options.findIndex((optStr, idx) => optStr === item || idx === item || String(idx) === String(item));
+          if (optIdx !== -1) {
+            const profId = q.optionProfiles[optIdx];
+            if (profId) {
+              profileScores[profId] = (profileScores[profId] || 0) + (Number(q.points) || 1);
+            }
+          }
+        });
+      }
+    }
+
+    let winnerId = null;
+    let maxPts = -Infinity;
+    let totalPts = 0;
+    for (const [profId, pts] of Object.entries(profileScores)) {
+      totalPts += pts;
+      if (pts > maxPts) {
+        maxPts = pts;
+        winnerId = profId;
+      }
+    }
+    resultProfile = s.profileResults.find(p => p.id === winnerId) || s.profileResults[0];
+
+    for (const p of s.profileResults) {
+      if (!p || !p.id) continue;
+      const pts = profileScores[p.id] || 0;
+      profileAffinities[p.id] = totalPts > 0 ? Math.round((pts / totalPts) * 100) : (s.profileResults.length > 0 ? Math.round(100 / s.profileResults.length) : 0);
+    }
+  }
+
   const user = currentUser();
 
   // Filter answers to include only questions that are currently visible
@@ -1265,7 +1332,19 @@ window.submitSurvey = async function(isAutoSubmit = false) {
       origin: originInfo.platform,
       source: originInfo.channel,
       referrer: originInfo.referrer,
-      ...(hasQuizEvaluation ? { quizScore } : {})
+      ...(hasQuizEvaluation ? { quizScore } : {}),
+      ...(hasProfileEvaluation ? {
+        isProfileTest: true,
+        resultProfile: {
+          id: resultProfile?.id,
+          title: resultProfile?.title || resultProfile?.id,
+          description: resultProfile?.description || '',
+          color: resultProfile?.color || '#2563EB',
+          imageUrl: resultProfile?.imageUrl || ''
+        },
+        profileScores,
+        profileAffinities
+      } : {})
     };
 
     try {
@@ -1274,7 +1353,19 @@ window.submitSurvey = async function(isAutoSubmit = false) {
           answers: JSON.parse(JSON.stringify(cleanAnswers)),
           durationSeconds: durationSeconds,
           editedAt: Date.now(),
-          ...(hasQuizEvaluation ? { quizScore } : {})
+          ...(hasQuizEvaluation ? { quizScore } : {}),
+          ...(hasProfileEvaluation ? {
+            isProfileTest: true,
+            resultProfile: {
+              id: resultProfile?.id,
+              title: resultProfile?.title || resultProfile?.id,
+              description: resultProfile?.description || '',
+              color: resultProfile?.color || '#2563EB',
+              imageUrl: resultProfile?.imageUrl || ''
+            },
+            profileScores,
+            profileAffinities
+          } : {})
         }, s._ownerId);
       } else {
         await addResponse(s.id, responseData, s._ownerId);
@@ -1310,6 +1401,53 @@ window.submitSurvey = async function(isAutoSubmit = false) {
         </div>
       </div>
     `;
+
+    // Show profile test result screen (liderazgo, arquetipos, personajes)
+    if (hasProfileEvaluation && !isEdit && resultProfile) {
+      const affinitiesHtml = Object.keys(profileAffinities).length > 1
+        ? `<div style="margin-top:1.5rem;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px">
+            <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;display:flex;align-items:center;gap:6px">
+              <i class="ti ti-chart-bar" style="color:var(--primary)"></i> Afinidad con otros perfiles
+            </div>
+            ${s.profileResults.map(p => `
+              <div style="margin-bottom:8px">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+                  <span style="font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px">
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color || '#2563EB'}"></span>
+                    ${escapeHtml(p.title || p.id)}
+                  </span>
+                  <span style="font-weight:700;color:${p.color || 'var(--primary)'}">${profileAffinities[p.id] || 0}%</span>
+                </div>
+                <div style="height:7px;background:var(--border);border-radius:4px;overflow:hidden">
+                  <div style="height:100%;width:${profileAffinities[p.id] || 0}%;background:${p.color || '#2563EB'};border-radius:4px;transition:width 0.5s ease"></div>
+                </div>
+              </div>
+            `).join('')}
+           </div>`
+        : '';
+
+      const profileCardHtml = `
+        <div style="margin:1.5rem 0;padding:1.75rem 1.25rem;border-radius:16px;border:2px solid ${resultProfile.color || '#2563EB'};background:${resultProfile.color || '#2563EB'}15;text-align:center">
+          ${resultProfile.imageUrl ? `<img src="${resultProfile.imageUrl}" alt="${escapeHtml(resultProfile.title)}" style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin-bottom:1rem;border:3px solid ${resultProfile.color || '#2563EB'};box-shadow:0 4px 12px rgba(0,0,0,0.1)">` : ''}
+          <div style="display:inline-block;padding:3px 10px;border-radius:20px;background:${resultProfile.color || '#2563EB'}25;color:${resultProfile.color || '#2563EB'};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">
+            <i class="ti ti-id-badge"></i> Tu resultado
+          </div>
+          <div style="font-size:1.6rem;font-weight:800;color:${resultProfile.color || '#2563EB'};margin-bottom:0.75rem">${escapeHtml(resultProfile.title || resultProfile.id)}</div>
+          ${resultProfile.description ? `<p style="color:var(--text);font-size:14px;line-height:1.6;margin:0 0 10px">${escapeHtml(resultProfile.description)}</p>` : ''}
+          ${affinitiesHtml}
+        </div>
+      `;
+
+      wrapper.innerHTML = `<div class="thank-you" style="max-width:580px">
+        <i class="ti ti-award" style="color:${resultProfile.color || '#2563EB'};font-size:3rem"></i>
+        <h2>${t('survey.testCompleted') || '¡Test completado!'}</h2>
+        ${profileCardHtml}
+        ${feedbackBoxHtml}
+        <p style="color:var(--text3);font-size:13px;margin-top:1rem">${s.thanks || t('survey.thankYou')}</p>
+        <button class="submit-btn" onclick="appBack('#home')" style="margin-top:0.75rem;max-width:300px">${t('survey.backHome')}</button>
+      </div>`;
+      return;
+    }
 
     // Show quiz result screen (aprobación, escalas de evaluación, tests de fans)
     const totalPossible = hasQuizEvaluation ? (s.questions || []).filter(q => visibleIds.has(q.id)).reduce((sum, q) => {
