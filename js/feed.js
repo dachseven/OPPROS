@@ -2,7 +2,7 @@
 // feed.js — Home feed: encuestas públicas, búsqueda, hero
 // ============================================================
 
-import { getPublicSurveys } from './data.js';
+import { getPublicSurveys, hexToRgb } from './data.js';
 import { t, getLanguage } from './i18n.js';
 
 // ============================================================
@@ -846,6 +846,7 @@ function renderFeedCard(s) {
   const catKey = s.category && categoryMeta[s.category] ? s.category : 'otros';
   const meta = categoryMeta[catKey];
   const color = s.color || meta.color;
+  const rgb = hexToRgb(color);
   const catIcon = meta.icon;
 
   const ownerLine = s.ownerName
@@ -858,33 +859,38 @@ function renderFeedCard(s) {
   const questionsTxt = t('feed.questionsCount', { count: s.questions?.length||0 });
   const responsesTxt = t('feed.responsesCount', { count: s.responseCount||0 });
   const takeTxt = isQuiz ? `<i class="ti ti-trophy"></i> ${t('feed.takeQuiz')}` : `<i class="ti ti-send"></i> ${t('feed.takeSurvey')}`;
+  const rCount = s.responseCount || 0;
+  const progressPct = Math.min(100, Math.max(12, Math.round(rCount * 4)));
 
   return `
-    <div class="feed-card" style="--card-color:${color};--card-glow:${color}33;" onclick="takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
-      <div class="feed-card-header">
-        <div class="feed-card-icon-badge">
+    <div class="feed-card card" style="--card-color:${color};--card-accent:${color};--card-accent-rgb:${rgb};--card-glow:rgba(${rgb},0.22);border:1px solid rgba(${rgb},0.22);" onclick="takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
+      <div class="feed-card-header card-header" style="background: linear-gradient(135deg, rgba(${rgb}, 0.15) 0%, rgba(${rgb}, 0.04) 100%);border-bottom:1px solid rgba(${rgb},0.15);">
+        <div class="feed-card-icon-badge card-dot" style="background:${color};color:#ffffff;border:none;box-shadow:0 3px 10px rgba(${rgb},0.35);">
           <i class="ti ${catIcon}"></i>
         </div>
-        <div style="display:flex;gap:6px;align-items:center">
-          <span class="feed-category-pill"><i class="ti ${catIcon}"></i> ${t('categories.' + catKey)}</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span class="feed-category-pill" style="border-color:rgba(${rgb}, 0.25);"><i class="ti ${catIcon}"></i> ${t('categories.' + catKey)}</span>
           ${isQuiz ? `<span class="feed-quiz-badge"><i class="ti ti-trophy"></i> Quiz</span>` : ''}
         </div>
       </div>
-      <div class="feed-card-body">
-        <h3 class="feed-card-title">${safeTitle}</h3>
-        <p class="feed-card-desc">${safeDesc}</p>
-        <div class="feed-card-meta">
+      <div class="feed-card-body card-body">
+        <h3 class="feed-card-title card-title">${safeTitle}</h3>
+        <p class="feed-card-desc" style="color:var(--text3);font-size:12.5px;line-height:1.5;margin-bottom:10px;">${safeDesc}</p>
+        <div class="feed-card-meta card-meta">
           <span><i class="ti ti-help-circle"></i> ${questionsTxt}</span>
-          <span><i class="ti ti-message-dots" style="color:var(--primary)"></i> ${responsesTxt}</span>
+          <span><i class="ti ti-users" style="color:${color}"></i> ${responsesTxt}</span>
           ${ownerLine}
           ${s.closeDate ? `<span><i class="ti ti-calendar"></i> ${t('feed.closesOn', { date: new Date(s.closeDate).toLocaleDateString() })}</span>` : ''}
         </div>
+        <div class="card-bar-wrap" style="margin-top:12px;height:3px;background:rgba(${rgb},0.12);border-radius:2px;overflow:hidden">
+          <div class="card-bar" style="height:100%;background:${color};width:${progressPct}%;border-radius:2px;"></div>
+        </div>
       </div>
-      <div class="feed-card-footer">
-        <button class="feed-card-btn" onclick="event.stopPropagation();takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
+      <div class="feed-card-footer card-actions" style="padding:10px 1.25rem 14px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;">
+        <button class="feed-card-btn card-btn card-btn-primary" style="flex:1;background:rgba(${rgb},0.12);border:1px solid rgba(${rgb},0.3);color:${color};font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:var(--radius);cursor:pointer;transition:all .15s" onclick="event.stopPropagation();takeSurvey('${s.id}','${s._ownerId || s.ownerId || ''}')">
           ${takeTxt}
         </button>
-        <button class="feed-card-share" onclick="event.stopPropagation();shareSurveyFromFeed('${s.id}')" title="${t('feed.share')}">
+        <button class="feed-card-share card-btn" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .15s" onclick="event.stopPropagation();shareSurveyFromFeed('${s.id}')" title="${t('feed.share')}">
           <i class="ti ti-share"></i>
         </button>
       </div>

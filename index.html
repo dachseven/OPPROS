@@ -76,6 +76,19 @@
       if (cfg.darkBg)      root.style.setProperty('--theme-dark-bg', cfg.darkBg);
       if (cfg.darkAccent)  root.style.setProperty('--theme-dark-accent', cfg.darkAccent);
 
+      var isDark = t === 'dark';
+      var cTL = isDark ? (cfg.darkCornerTL || cfg.cornerTL) : cfg.cornerTL;
+      var cTR = isDark ? (cfg.darkCornerTR || cfg.cornerTR) : cfg.cornerTR;
+      var cBL = isDark ? (cfg.darkCornerBL || cfg.cornerBL) : cfg.cornerBL;
+      var cBR = isDark ? (cfg.darkCornerBR || cfg.cornerBR) : cfg.cornerBR;
+      if (cfg.cornerGradientEnabled && (cTL || cTR || cBL || cBR)) {
+        root.setAttribute('data-corner-gradient', 'true');
+        if (cTL) root.style.setProperty('--corner-tl', cTL);
+        if (cTR) root.style.setProperty('--corner-tr', cTR);
+        if (cBL) root.style.setProperty('--corner-bl', cBL);
+        if (cBR) root.style.setProperty('--corner-br', cBR);
+      }
+
       if (cfg.heroPattern) root.setAttribute('data-hero-pattern', cfg.heroPattern);
       if (cfg.uiStyle) root.setAttribute('data-ui-style', cfg.uiStyle);
       else root.setAttribute('data-ui-style', 'classic');
@@ -91,7 +104,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;0,9..40,900;1,9..40,400&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <link rel="stylesheet" href="css/styles.css?v=2.1">
 <link rel="stylesheet" href="css/styles-enhanced.css?v=2.2">
@@ -138,42 +151,85 @@
 
   <!-- HERO -->
   <div class="home-hero">
-    <h1 data-i18n="hero.title">Creá encuestas que realmente<br>generan respuestas</h1>
-    <p data-i18n="hero.subtitle">Más de 15 tipos de preguntas, lógica condicional, modo quiz, análisis en tiempo real y embebidos en webs externas.<br>Todo lo que necesitás para recopilar opiniones con facilidad.</p>
-    <div class="hero-btns">
-      <!-- Botones para usuarios NO logueados (visible por defecto) -->
-      <div id="hero-guest-btns" style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
-        <button class="hero-btn white" onclick="openUserLogin()">
-          <svg width="18" height="18" viewBox="0 0 24 24" style="margin-right:6px;flex-shrink:0"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-          <span data-i18n="hero.guestStart">Empezar gratis con Google</span>
-        </button>
-        <button class="hero-btn outline" onclick="document.getElementById('public-feed-grid')?.scrollIntoView({behavior:'smooth'})">
-          <i class="ti ti-search" style="margin-right:6px"></i> <span data-i18n="hero.exploreBtn">Explorar encuestas públicas</span>
-        </button>
-        <a href="/embed-test.html" target="_blank" class="hero-btn outline" style="text-decoration:none">
-          <i class="ti ti-code" style="margin-right:6px"></i> <span data-i18n="hero.embedGuideBtn">Integrar en tu web o app ↗</span>
-        </a>
+    <div class="hero-container">
+      <div class="hero-left">
+        <h1 data-i18n="hero.title">Encuestas que la gente<br> Quiere <em>responder</em></h1>
+        <div class="hero-btns">
+          <!-- Botones para usuarios NO logueados (visible por defecto) -->
+          <div id="hero-guest-btns" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center">
+            <button class="hero-btn white" onclick="openUserLogin()">
+              <svg width="18" height="18" viewBox="0 0 24 24" style="flex-shrink:0"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              <span data-i18n="hero.guestStart">Empezar gratis</span>
+            </button>
+            <button class="hero-btn outline" onclick="document.getElementById('public-feed-carousel-desktop')?.scrollIntoView({behavior:'smooth'}) || document.getElementById('public-feed-carousel-mobile')?.scrollIntoView({behavior:'smooth'})">
+              <i class="ti ti-search"></i> <span data-i18n="hero.exploreBtn">Explorar</span>
+            </button>
+            <a href="/embed-test.html" target="_blank" class="hero-btn outline" style="text-decoration:none">
+              <i class="ti ti-code"></i> <span data-i18n="hero.embedGuideBtn">Embebidos ↗</span>
+            </a>
+          </div>
+          <!-- Botones para usuarios logueados (ocultos por defecto, app-init.js los muestra) -->
+          <div id="hero-logged-btns" style="display:none;gap:0.75rem;flex-wrap:wrap;align-items:center">
+            <button class="hero-btn white" onclick="requireLoginThenCreate()">
+              <i class="ti ti-plus"></i> <span data-i18n="hero.loggedCreate">Crear encuesta</span>
+            </button>
+            <button class="hero-btn outline" onclick="renderProfileScreen(window.currentUser && window.currentUser() && window.currentUser().uid)">
+              <i class="ti ti-user"></i> <span data-i18n="hero.loggedProfile">Mi perfil</span>
+            </button>
+            <a href="/embed-test.html" target="_blank" class="hero-btn outline" style="text-decoration:none">
+              <i class="ti ti-code"></i> <span data-i18n="hero.embedGuideBtn">Embebidos ↗</span>
+            </a>
+          </div>
+        </div>
+        <div class="hero-proof">
+          <div class="proof-item">
+            <span class="proof-num">17+</span>
+            <span class="proof-label">Tipos de pregunta</span>
+          </div>
+          <div class="proof-item">
+            <span class="proof-num">100%</span>
+            <span class="proof-label">Gratuito</span>
+          </div>
+          <div class="proof-item">
+            <span class="proof-num">crea</span>
+            <span class="proof-label">Sin límites</span>
+          </div>
+          <div class="proof-item">
+            <span class="proof-num">1-clic</span>
+            <span class="proof-label">Embebidos</span>
+          </div>
+        </div>
       </div>
-      <!-- Botones para usuarios logueados (ocultos por defecto, app-init.js los muestra) -->
-      <div id="hero-logged-btns" style="display:none;gap:1rem;flex-wrap:wrap;justify-content:center">
-        <button class="hero-btn white" onclick="requireLoginThenCreate()">
-          <i class="ti ti-plus" style="margin-right:6px"></i> <span data-i18n="hero.loggedCreate">Crear encuesta</span>
-        </button>
-        <button class="hero-btn outline" onclick="renderProfileScreen(window.currentUser && window.currentUser() && window.currentUser().uid)">
-          <i class="ti ti-user" style="margin-right:6px"></i> <span data-i18n="hero.loggedProfile">Mi perfil</span>
-        </button>
-        <a href="/embed-test.html" target="_blank" class="hero-btn outline" style="text-decoration:none">
-          <i class="ti ti-code" style="margin-right:6px"></i> <span data-i18n="hero.embedGuideBtn">Integrar en tu web o app ↗</span>
-        </a>
+      <div class="hero-right" id="hero-embed-container">
+        <!-- Renderizado dinámicamente por app-init.js (encuesta viva real o fallback) -->
+        <div class="survey-mockup" id="hero-survey-card">
+          <div class="mockup-label">Vista previa en vivo</div>
+          <div class="mockup-title" id="hero-survey-title">Quiz de Cultura General</div>
+          <div class="mockup-desc" id="hero-survey-desc">Probá cómo se ve una encuesta antes de crear la tuya</div>
+          <div class="mockup-q-label" id="hero-survey-q-label">Pregunta 01</div>
+          <div class="mockup-q-text" id="hero-survey-q-text">¿Cuál es la capital de Australia?</div>
+          <div class="mockup-options" id="hero-survey-options">
+            <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
+              <div class="mockup-radio"></div> Sídney
+            </div>
+            <div class="mockup-option" onclick="selectHeroMockupOpt(this, true)">
+              <div class="mockup-radio"></div> Canberra
+            </div>
+            <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
+              <div class="mockup-radio"></div> Melbourne
+            </div>
+            <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
+              <div class="mockup-radio"></div> Brisbane
+            </div>
+          </div>
+          <div class="mockup-nav">
+            <span class="mockup-progress" id="hero-survey-progress">1 / 5</span>
+            <button class="mockup-next" id="hero-survey-action-btn" onclick="openHeroSurveyFull()">
+              Responder completa <i class="ti ti-arrow-right" style="font-size:13px"></i>
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stat"><i class="ti ti-clipboard-list"></i> <span data-i18n="hero.statTypes">15+ tipos de preguntas</span></div>
-      <div class="hero-stat"><i class="ti ti-trophy"></i> <span data-i18n="hero.statQuiz">Quiz con puntaje</span></div>
-      <div class="hero-stat"><i class="ti ti-chart-bar"></i> <span data-i18n="hero.statRealtime">Análisis en tiempo real</span></div>
-      <div class="hero-stat"><i class="ti ti-code"></i> <span data-i18n="hero.statEmbeds">Embebidos & Widgets</span></div>
-      <div class="hero-stat"><i class="ti ti-file-spreadsheet"></i> <span data-i18n="hero.statExport">Exportar a Excel (.xlsx)</span></div>
-      <div class="hero-stat"><i class="ti ti-lock"></i> <span data-i18n="hero.statPrivacy">Control de privacidad</span></div>
     </div>
   </div>
 
@@ -587,6 +643,8 @@
       <div class="sidebar-menu">
         <button class="sidebar-item active" onclick="adminNav('overview', this)"><i class="ti ti-layout-dashboard"></i>Resumen</button>
         <button class="sidebar-item" onclick="adminNav('surveys', this)"><i class="ti ti-clipboard-list"></i>Encuestas</button>
+        <button class="sidebar-item" data-admin-sec="hero" onclick="adminNav('hero', this)"><i class="ti ti-home-star"></i>Encuesta del Hero</button>
+        <button class="sidebar-item" data-admin-sec="theme" onclick="adminNav('theme', this)"><i class="ti ti-palette"></i>Colores y Degradé</button>
         <button class="sidebar-item" data-admin-sec="embed-test" onclick="adminNav('embed-test', this)"><i class="ti ti-code"></i>Simulador Embebido</button>
         <a href="/embed-test.html" target="_blank" class="sidebar-item" style="text-decoration:none;display:flex;align-items:center;gap:8px;color:var(--primary);font-weight:600">
           <i class="ti ti-external-link"></i> Abrir HTML de Test ↗
@@ -614,6 +672,12 @@
           </span>
         </div>
         <div id="admin-surveys-list"></div>
+      </div>
+      <div class="admin-section" id="admin-hero">
+        <!-- Renderizado dinámicamente por admin.js -->
+      </div>
+      <div class="admin-section" id="admin-theme">
+        <!-- Renderizado dinámicamente por admin.js -->
       </div>
       <div class="admin-section" id="admin-embed-test">
         <!-- Renderizado dinámicamente por admin.js solo para Superadmin -->
@@ -1494,6 +1558,13 @@ function applyTheme(theme) {
   document.querySelectorAll('.theme-icon').forEach(function(el) {
     el.className = 'theme-icon ' + iconClass;
   });
+
+  try {
+    var savedCfg = localStorage.getItem('oppros_admin_theme');
+    if (savedCfg && window.applyGlobalThemeConfig) {
+      window.applyGlobalThemeConfig(JSON.parse(savedCfg));
+    }
+  } catch(e) {}
 }
 
 function toggleTheme() {
@@ -1573,6 +1644,8 @@ function resetBuilderSurvey()      { if (typeof window.resetBuilderSurvey === 'f
 function doLogin()                { window._doLogin               && window._doLogin(); }
 function doLogout()               { window._doLogout              && window._doLogout(); }
 function adminNav(s,b)            { window._adminNav              && window._adminNav(s,b); }
+function openAdminPanel(s)        { if (window.openAdminPanel) window.openAdminPanel(s); else if (window._openAdminPanel) window._openAdminPanel(s); }
+window.openAdminPanel = openAdminPanel;
 function renderSurveyList() {
     if (document.getElementById('surveys-grid')) {
       window._renderSurveyList && window._renderSurveyList();

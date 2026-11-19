@@ -1649,3 +1649,19 @@ window.showScreen = showScreen;
 window._showScreen = showScreen;
 window.updateNavActiveState = updateNavActiveState;
 
+/** Helper para convertir HEX (#RRGGBB o #RGB) a string RGB ('r, g, b') */
+export function hexToRgb(hex) {
+  if (!hex || typeof hex !== 'string') return '200, 106, 8';
+  let clean = hex.replace('#', '').trim();
+  if (clean.length === 3) {
+    clean = clean.split('').map(c => c + c).join('');
+  }
+  if (clean.length !== 6) return '200, 106, 8';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `${isNaN(r) ? 200 : r}, ${isNaN(g) ? 106 : g}, ${isNaN(b) ? 8 : b}`;
+}
+window.hexToRgb = hexToRgb;
+
+

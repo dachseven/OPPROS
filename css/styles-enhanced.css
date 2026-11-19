@@ -60,22 +60,21 @@ nav.scrolled {
   gap: 8px;
   cursor: pointer;
   user-select: none;
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 0.15s ease;
 }
 
 .nav-logo:hover {
-  transform: scale(1.04);
+  opacity: 0.88;
 }
 
 .nav-logo svg,
 .nav-logo i {
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+  transition: opacity 0.15s ease;
 }
 
 .nav-logo:hover svg,
 .nav-logo:hover i {
-  transform: rotate(-8deg) scale(1.14);
-  filter: drop-shadow(0 2px 10px var(--primary));
+  opacity: 0.95;
 }
 
 .nav-logo span {

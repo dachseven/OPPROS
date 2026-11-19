@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPPROS — Design Demo (Rediseño)</title>
+
+<!-- Solo una fuente con personalidad clara -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+
+<style>
+/* =====================================================
+   DESIGN DEMO — OPPROS Rediseño
+   Principios:
+   · 1 familia tipográfica (+ Mono para datos)
+   · Paleta cálida con identidad clara, sin degradados genéricos
+   · Densidad editorial — el espacio vacío tiene función
+   · Sin hover exagerado ni giro de logos
+   · Micro-interacciones físicas (press-down, no float-up)
+   · Hero dividido: texto a izquierda, producto vivo a derecha
+   · Tarjetas con borde izquierdo cromático (no backdrop-filter)
+===================================================== */
+
+/* ── TOKENS DE DISEÑO ── */
+:root {
+  --ink:        #1A1512;
+  --ink2:       #3D3530;
+  --ink3:       #7A6E68;
+  --ink4:       #A9A09A;
+  --paper:      #F6F3EE;
+  --paper2:     #EDE9E1;
+  --paper3:     #E3DED5;
+  --surface:    #FFFFFF;
+  --amber:      #C86A08;
+  --amber-dim:  #FFF0DC;
+  --amber-dark: #8A4502;
+  --teal:       #0D6E67;
+  --teal-dim:   #E0F4F2;
+  --divider:    #DDD7CE;
+  --radius-sm:  6px;
+  --radius:     10px;
+  --radius-lg:  16px;
+  /* Sombra de dos capas: oclusión ambiental + elevación */
+  --shadow-xs:  0 1px 2px rgba(26,21,18,.06);
+  --shadow-sm:  0 2px 6px rgba(26,21,18,.06), 0 1px 2px rgba(26,21,18,.04);
+  --shadow-md:  0 4px 16px rgba(26,21,18,.08), 0 2px 4px rgba(26,21,18,.04);
+}
+
+[data-theme="dark"] {
+  --ink:        #F0EBE4;
+  --ink2:       #C5BBB3;
+  --ink3:       #8A8078;
+  --ink4:       #5C5550;
+  --paper:      #100F0D;
+  --paper2:     #1A1815;
+  --paper3:     #221F1B;
+  --surface:    #1C1917;
+  --amber:      #E07B10;
+  --amber-dim:  #2A1A06;
+  --amber-dark: #F4903A;
+  --teal:       #18A398;
+  --teal-dim:   #071C1B;
+  --divider:    #302B27;
+  --shadow-xs:  0 1px 2px rgba(0,0,0,.3);
+  --shadow-sm:  0 2px 6px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.2);
+  --shadow-md:  0 4px 16px rgba(0,0,0,.4), 0 2px 4px rgba(0,0,0,.2);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── BARRA DE COMPARACIÓN ── */
+.demo-banner {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 9999;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+.demo-banner strong { color: var(--amber); }
+.demo-banner a {
+  color: rgba(255,255,255,.65);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 11px;
+}
+.demo-banner .spacer { flex: 1; }
+
+/* ── NAV REDISEÑADO ── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 24px;
+  background: rgba(246,243,238,.92);
+  border-bottom: 1px solid var(--divider);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.2s, border-color 0.2s;
+}
+[data-theme="dark"] nav {
+  background: rgba(16,15,13,.92);
+}
+
+/* Logo: sin icono girando, solo la marca con carácter tipográfico */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+  margin-right: 8px;
+}
+.nav-logo-mark {
+  width: 28px; height: 28px;
+  background: var(--amber);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+.nav-logo-mark svg { display: block; }
+.nav-logo:hover .nav-logo-mark { opacity: 0.85; }
+.nav-logo-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.nav-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--divider);
+  margin: 0 8px;
+}
+.nav-spacer { flex: 1; }
+
+/* Botones nav: planos y físicos */
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--ink3);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.nav-btn:hover { background: var(--paper2); color: var(--ink); }
+.nav-btn:active { background: var(--paper3); transform: scale(0.98); }
+.nav-btn i { font-size: 15px; }
+
+.nav-btn-outline {
+  border: 1px solid var(--divider);
+  color: var(--ink2);
+}
+.nav-btn-outline:hover { background: var(--paper2); border-color: var(--paper3); }
+
+.nav-btn-primary {
+  background: var(--amber);
+  color: white;
+  font-weight: 600;
+}
+.nav-btn-primary:hover { background: var(--amber-dark); color: white; }
+.nav-btn-primary:active { transform: translateY(1px) scale(0.99); background: var(--amber-dark); }
+
+/* Theme toggle */
+.theme-btn {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--divider);
+  background: transparent;
+  color: var(--ink3);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.12s;
+  font-family: inherit;
+}
+.theme-btn:hover { background: var(--paper2); color: var(--ink); }
+
+/* ── HERO REDISEÑADO: Editorial Asimétrico ── */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 56px - 40px);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 72px 40px 56px;
+  gap: 64px;
+  align-items: center;
+}
+
+.hero-left {}
+
+/* Eyebrow: pequeña etiqueta editorial antes del título */
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
+  background: var(--amber-dim);
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+
+/* Título: peso editorial, no degradado */
+.hero-title {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+/* Acento editorial: palabra en color, no itálica genérica */
+.hero-title em {
+  font-style: normal;
+  color: var(--amber);
+}
+.hero-title .u-line {
+  position: relative;
+  display: inline;
+  white-space: nowrap;
+}
+.hero-title .u-line::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 2px;
+  height: 3px;
+  background: var(--teal);
+  border-radius: 2px;
+  opacity: 0.6;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--ink3);
+  line-height: 1.65;
+  margin-bottom: 36px;
+  max-width: 420px;
+}
+
+/* CTA: botón primario limpio + link secundario */
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--amber);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  transition: background 0.12s, transform 0.1s;
+  box-shadow: 0 1px 0 rgba(0,0,0,.12) inset, var(--shadow-sm);
+}
+.btn-cta:hover { background: #B55E06; }
+.btn-cta:active { transform: translateY(1px); box-shadow: 0 0 0 rgba(0,0,0,0); }
+.btn-cta .btn-cta-icon { font-size: 16px; }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink3);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 4px 0;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.12s, border-color 0.12s;
+}
+.btn-ghost:hover { color: var(--ink); border-bottom-color: var(--divider); }
+
+/* Proof social minimalista — sin iconos en cajas */
+.hero-proof {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.proof-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.proof-num {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  line-height: 1;
+}
+.proof-label {
+  font-size: 11px;
+  color: var(--ink4);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+/* ── LADO DERECHO DEL HERO: Producto vivo ── */
+.hero-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mockup de encuesta en vivo (sin screenshot estático) */
+.survey-mockup {
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md), 0 0 0 1px rgba(0,0,0,.03);
+  padding: 32px;
+  width: 100%;
+  max-width: 400px;
+  position: relative;
+}
+.mockup-label {
+  position: absolute;
+  top: -11px;
+  left: 20px;
+  background: var(--amber);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.mockup-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.mockup-desc {
+  font-size: 12px;
+  color: var(--ink4);
+  margin-bottom: 24px;
+}
+.mockup-q-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mockup-q-label::before {
+  content: '01';
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--amber);
+}
+.mockup-q-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+/* Opciones del quiz: sin bordes de tarjeta glassmorphism */
+.mockup-options { display: flex; flex-direction: column; gap: 8px; }
+.mockup-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--divider);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.mockup-option:hover { border-color: var(--amber); background: var(--amber-dim); color: var(--ink); }
+.mockup-option.selected {
+  border-color: var(--amber);
+  background: var(--amber-dim);
+  color: var(--amber-dark);
+  font-weight: 600;
+}
+.mockup-option.selected::before {
+  content: '✓';
+  font-size: 12px;
+  color: var(--amber);
+  font-weight: 700;
+  margin-right: 2px;
+}
+.mockup-radio {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--divider);
+  flex-shrink: 0;
+  transition: border-color 0.12s;
+}
+.mockup-option:hover .mockup-radio { border-color: var(--amber); }
+.mockup-option.selected .mockup-radio {
+  border-color: var(--amber);
+  background: var(--amber);
+  box-shadow: inset 0 0 0 3px var(--amber-dim);
+}
+
+.mockup-nav {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mockup-progress {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--ink4);
+}
+.mockup-next {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  background: var(--amber);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.1s;
+}
+.mockup-next:hover { background: var(--amber-dark); }
+.mockup-next:active { transform: translateY(1px); }
+
+/* ── SECCIÓN DE FEATURES ── */
+.features-section {
+  border-top: 1px solid var(--divider);
+  padding: 56px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.features-header {
+  margin-bottom: 40px;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 10px;
+}
+.section-title {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+/* Features: lista editorial con línea izquierda, no grid de tarjetas */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--divider);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.feature-item {
+  background: var(--surface);
+  padding: 28px 24px;
+  transition: background 0.15s;
+}
+.feature-item:hover { background: var(--paper2); }
+.feature-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink4);
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+.feature-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.feature-desc {
+  font-size: 13px;
+  color: var(--ink3);
+  line-height: 1.6;
+}
+
+/* ── SECCIÓN FEED PÚBLICO ── */
+.feed-section {
+  padding: 56px 40px 72px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.feed-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+/* ── TARJETAS con color profundo de la encuesta ── */
+.survey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  --c: var(--card-accent, #C86A08);
+  --c-rgb: var(--card-accent-rgb, 200, 106, 8);
+  background: var(--surface);
+  border: 1px solid rgba(var(--c-rgb), 0.2);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: box-shadow 0.18s, transform 0.14s;
+  display: flex;
+  flex-direction: column;
+}
+.card:hover {
+  box-shadow: 0 6px 24px rgba(var(--c-rgb),.18), 0 2px 6px rgba(0,0,0,.06);
+  transform: translateY(-3px);
+}
+.card:active {
+  transform: scale(0.985);
+  box-shadow: var(--shadow-xs);
+  transition-duration: 0.08s;
+}
+
+/* Cabecera coloreada de la tarjeta */
+.card-header {
+  background: linear-gradient(135deg,
+    rgba(var(--c-rgb), 0.14) 0%,
+    rgba(var(--c-rgb), 0.06) 100%
+  );
+  border-bottom: 1px solid rgba(var(--c-rgb), 0.15);
+  padding: 16px 18px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+[data-theme="dark"] .card-header {
+  background: linear-gradient(135deg,
+    rgba(var(--c-rgb), 0.2) 0%,
+    rgba(var(--c-rgb), 0.07) 100%
+  );
+}
+/* Punto de color / avatar de la encuesta */
+.card-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--c);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.card-header-text { flex: 1; min-width: 0; }
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+  /* Truncar a 2 líneas */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-status {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 20px;
+  display: inline-block;
+}
+.status-active { background: #DCFCE7; color: #15803D; }
+.status-draft  { background: #FEF9C3; color: #854D0E; }
+.status-closed { background: var(--paper2); color: var(--ink4); }
+
+[data-theme="dark"] .status-active { background: rgba(21,128,61,.22); color: #4ADE80; }
+[data-theme="dark"] .status-draft  { background: rgba(133,77,14,.22); color: #FCD34D; }
+[data-theme="dark"] .status-closed { background: var(--paper3); color: var(--ink3); }
+
+/* Cuerpo de la tarjeta */
+.card-body { padding: 14px 18px; flex: 1; }
+
+.card-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--ink4);
+  font-family: 'JetBrains Mono', monospace;
+  flex-wrap: wrap;
+}
+.card-meta span { display: flex; align-items: center; gap: 4px; }
+.card-meta i { font-size: 12px; }
+
+/* Barra de progreso respuestas */
+.card-bar-wrap {
+  margin-top: 10px;
+  height: 3px;
+  background: rgba(var(--c-rgb), 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.card-bar {
+  height: 100%;
+  background: var(--c);
+  border-radius: 2px;
+  opacity: 0.7;
+  transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* Footer de acciones */
+.card-actions {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px 14px;
+  flex-wrap: wrap;
+}
+.card-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--divider);
+  background: transparent;
+  color: var(--ink3);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+.card-btn:hover { background: var(--paper2); color: var(--ink); }
+.card-btn:active { transform: scale(0.96); }
+.card-btn i { font-size: 12px; }
+
+.card-btn-primary {
+  background: rgba(var(--c-rgb), 0.1);
+  border-color: rgba(var(--c-rgb), 0.25);
+  color: var(--c);
+  font-weight: 700;
+}
+.card-btn-primary:hover {
+  background: var(--c);
+  border-color: var(--c);
+  color: white;
+}
+
+/* ── FOOTER COMPLETO ── */
+footer {
+  border-top: 1px solid var(--divider);
+  background: var(--surface);
+  padding: 48px 40px 0;
+  margin-bottom: 40px; /* espacio para el banner de demo */
+}
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--divider);
+}
+.footer-brand { max-width: 260px; }
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.footer-tagline {
+  font-size: 13px;
+  color: var(--ink4);
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+.cafecito-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #FF813F, #FF5A00);
+  color: white;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 12px;
+  text-decoration: none;
+  transition: opacity 0.15s, transform 0.12s;
+  box-shadow: 0 2px 10px rgba(255,90,0,.25);
+}
+.cafecito-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.cafecito-btn:active { transform: translateY(0); }
+
+.footer-cols {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 110px;
+}
+.footer-col-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 4px;
+}
+.footer-col a {
+  font-size: 13px;
+  color: var(--ink4);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.footer-col a:hover { color: var(--ink); }
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--ink4);
+}
+.footer-bottom-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ── MODAL LEGAL ── */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 3000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  width: 100%;
+  max-width: 640px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--divider);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--divider);
+  flex-shrink: 0;
+}
+.modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.modal-close {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--ink3);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  transition: background 0.1s;
+}
+.modal-close:hover { background: var(--paper2); }
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink3);
+}
+.modal-body h3 {
+  font-size: 14px;
+  color: var(--ink);
+  margin-top: 20px;
+  margin-bottom: 6px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.modal-body h3:first-child { margin-top: 0; }
+.modal-body p { margin-bottom: 10px; }
+.modal-body ul { padding-left: 18px; margin-bottom: 10px; }
+.modal-body li { margin-bottom: 4px; }
+.modal-body a { color: var(--amber); }
+.modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.modal-btn-close {
+  padding: 7px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--divider);
+  background: transparent;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.1s;
+}
+.modal-btn-close:hover { background: var(--paper2); }
+
+/* ── COOKIE BANNER ── */
+.cookie-inner {
+  max-width: 900px;
+  margin: 0 auto 10px;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink3);
+  flex-wrap: wrap;
+}
+.cookie-inner p { flex: 1; min-width: 200px; margin: 0; line-height: 1.6; }
+.cookie-inner a { color: var(--amber); }
+.cookie-inner button {
+  padding: 7px 16px;
+  background: var(--amber);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 48px 24px 40px;
+    gap: 40px;
+    min-height: auto;
+  }
+  .hero-right { justify-content: flex-start; }
+  .survey-mockup { max-width: 100%; }
+  .features-grid { grid-template-columns: 1fr; }
+  .features-section, .feed-section { padding: 40px 24px; }
+  nav { padding: 0 16px; gap: 2px; }
+  .nav-hide-mobile { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── BANNER DE DEMO ── -->
+<div class="demo-banner">
+  <i class="ti ti-palette" style="font-size:14px;color:var(--amber)"></i>
+  <strong>DEMO DE REDISEÑO</strong> — Archivo standalone, sin cambios en producción.
+  <span class="spacer"></span>
+  <a href="index.html">← Volver al original</a>
+</div>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="nav-logo" title="OPPROS — Inicio">
+    <div class="nav-logo-mark">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8L6.5 11.5L13 4.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="nav-logo-name">OPPROS</span>
+  </div>
+
+  <div class="nav-sep"></div>
+
+  <a href="tutorial.html" class="nav-btn nav-hide-mobile">
+    <i class="ti ti-book-2"></i> Guía
+  </a>
+  <a href="/embed-test.html" class="nav-btn nav-hide-mobile">
+    <i class="ti ti-code"></i> Embebidos
+  </a>
+  <button class="nav-btn" title="Explorar encuestas">
+    <i class="ti ti-search"></i><span class="nav-hide-mobile"> Explorar</span>
+  </button>
+
+  <div class="nav-spacer"></div>
+
+  <button class="theme-btn" id="theme-toggle" title="Cambiar tema">
+    <i class="ti ti-moon" id="theme-icon"></i>
+  </button>
+  <button class="nav-btn nav-btn-outline nav-hide-mobile">
+    <i class="ti ti-login"></i> Iniciar sesión
+  </button>
+  <button class="nav-btn nav-btn-primary">
+    <i class="ti ti-plus"></i> Nueva encuesta
+  </button>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <i class="ti ti-sparkles" style="font-size:11px"></i>
+      Plataforma libre de encuestas
+    </div>
+
+    <h1 class="hero-title">
+      Encuestas que la gente<br>
+      quiere <em>responder</em>
+    </h1>
+
+    <p class="hero-sub">
+      15+ tipos de preguntas, lógica condicional, modo quiz con corrección automática y widgets embebibles en un clic. Sin límites. Sin costos.
+    </p>
+
+    <div class="hero-actions">
+      <button class="btn-cta">
+        <svg class="btn-cta-icon" width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Empezar gratis
+      </button>
+      <button class="btn-ghost" onclick="document.getElementById('feed')?.scrollIntoView({behavior:'smooth'})">
+        Ver encuestas públicas <i class="ti ti-arrow-down" style="font-size:12px"></i>
+      </button>
+    </div>
+
+    <div class="hero-proof">
+      <div class="proof-item">
+        <span class="proof-num">15+</span>
+        <span class="proof-label">Tipos de pregunta</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-num">100%</span>
+        <span class="proof-label">Gratuito</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-num">∞</span>
+        <span class="proof-label">Sin límites</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-num">1-clic</span>
+        <span class="proof-label">Embebidos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Producto vivo: encuesta demo interactiva -->
+  <div class="hero-right">
+    <div class="survey-mockup">
+      <div class="mockup-label">Vista previa en vivo</div>
+      <div class="mockup-title">Quiz de Cultura General</div>
+      <div class="mockup-desc">Probá cómo se ve una encuesta antes de crear la tuya</div>
+
+      <div class="mockup-q-label">Pregunta</div>
+      <div class="mockup-q-text">¿Cuál es la capital de Australia?</div>
+
+      <div class="mockup-options" id="quiz-options">
+        <div class="mockup-option" onclick="selectOpt(this, false)">
+          <div class="mockup-radio"></div>
+          Sídney
+        </div>
+        <div class="mockup-option" onclick="selectOpt(this, true)">
+          <div class="mockup-radio"></div>
+          Canberra
+        </div>
+        <div class="mockup-option" onclick="selectOpt(this, false)">
+          <div class="mockup-radio"></div>
+          Melbourne
+        </div>
+        <div class="mockup-option" onclick="selectOpt(this, false)">
+          <div class="mockup-radio"></div>
+          Brisbane
+        </div>
+      </div>
+
+      <div class="mockup-nav">
+        <span class="mockup-progress">1 / 5</span>
+        <button class="mockup-next" id="next-btn" disabled style="opacity:.4;cursor:default">
+          Siguiente <i class="ti ti-arrow-right" style="font-size:13px"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features-section">
+  <div class="features-header">
+    <div class="section-label">Por qué OPPROS</div>
+    <div class="section-title">Todo lo que necesitás,<br>nada que no usás</div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-item">
+      <div class="feature-num">01</div>
+      <div class="feature-name">Lógica condicional</div>
+      <div class="feature-desc">Mostrá o saltá preguntas según las respuestas anteriores. Sin código.</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-num">02</div>
+      <div class="feature-name">Quiz con corrección</div>
+      <div class="feature-desc">Asigná puntos, respuestas correctas y resultados automáticos al final.</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-num">03</div>
+      <div class="feature-name">Análisis en tiempo real</div>
+      <div class="feature-desc">Gráficas y exportación a Excel desde el momento en que llega la primera respuesta.</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-num">04</div>
+      <div class="feature-name">Widgets embebibles</div>
+      <div class="feature-desc">Una línea de código. Compatible con React, WordPress, Webflow y HTML puro.</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-num">05</div>
+      <div class="feature-name">Tiempo límite y autoentrega</div>
+      <div class="feature-desc">Countdown visible, entrega automática al vencer el tiempo. Ideal para exámenes.</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-num">06</div>
+      <div class="feature-name">Control de privacidad</div>
+      <div class="feature-desc">Pública, privada o con link secreto. Vos decidís quién puede responder.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEED PÚBLICO ── -->
+<section class="feed-section" id="feed">
+  <div class="feed-header">
+    <div>
+      <div class="section-label">Feed público</div>
+      <div class="section-title" style="font-size:1.3rem">Encuestas recientes</div>
+    </div>
+    <button class="btn-ghost" style="font-size:12px">
+      Ver todas <i class="ti ti-arrow-right" style="font-size:11px"></i>
+    </button>
+  </div>
+
+  <div class="survey-grid">
+
+    <!-- Tarjeta 1: Amber -->
+    <div class="card" style="--card-accent:#C86A08;--card-accent-rgb:200,106,8">
+      <div class="card-header">
+        <div class="card-dot"><i class="ti ti-device-laptop"></i></div>
+        <div class="card-header-text">
+          <div class="card-title">¿Qué tecnología usás en tu trabajo diario?</div>
+          <span class="card-status status-active">Activa</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span><i class="ti ti-users"></i> 142 resp.</span>
+          <span><i class="ti ti-list"></i> 8 preg.</span>
+          <span><i class="ti ti-clock"></i> 5 min</span>
+        </div>
+        <div class="card-bar-wrap"><div class="card-bar" style="width:68%"></div></div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-primary"><i class="ti ti-send"></i> Responder</button>
+        <button class="card-btn"><i class="ti ti-share"></i></button>
+        <button class="card-btn"><i class="ti ti-chart-bar"></i> Stats</button>
+      </div>
+    </div>
+
+    <!-- Tarjeta 2: Teal -->
+    <div class="card" style="--card-accent:#0D6E67;--card-accent-rgb:13,110,103">
+      <div class="card-header">
+        <div class="card-dot" style="background:#0D6E67"><i class="ti ti-database"></i></div>
+        <div class="card-header-text">
+          <div class="card-title">Evaluación — Curso de SQL Avanzado</div>
+          <span class="card-status status-active">Activa</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span><i class="ti ti-users"></i> 67 resp.</span>
+          <span><i class="ti ti-list"></i> 12 preg.</span>
+          <span><i class="ti ti-clock"></i> 8 min</span>
+        </div>
+        <div class="card-bar-wrap"><div class="card-bar" style="width:42%"></div></div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-primary"><i class="ti ti-send"></i> Responder</button>
+        <button class="card-btn"><i class="ti ti-share"></i></button>
+        <button class="card-btn"><i class="ti ti-chart-bar"></i> Stats</button>
+      </div>
+    </div>
+
+    <!-- Tarjeta 3: Emerald -->
+    <div class="card" style="--card-accent:#127336;--card-accent-rgb:18,115,54">
+      <div class="card-header">
+        <div class="card-dot" style="background:#127336"><i class="ti ti-trophy"></i></div>
+        <div class="card-header-text">
+          <div class="card-title">Quiz de historia argentina — Independencia</div>
+          <span class="card-status status-active">Activa</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span><i class="ti ti-users"></i> 231 resp.</span>
+          <span><i class="ti ti-trophy"></i> Quiz</span>
+          <span><i class="ti ti-clock"></i> 10 min</span>
+        </div>
+        <div class="card-bar-wrap"><div class="card-bar" style="width:85%"></div></div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-primary"><i class="ti ti-send"></i> Responder</button>
+        <button class="card-btn"><i class="ti ti-share"></i></button>
+        <button class="card-btn"><i class="ti ti-chart-bar"></i> Stats</button>
+      </div>
+    </div>
+
+    <!-- Tarjeta 4: Ruby (borrador) -->
+    <div class="card" style="--card-accent:#A90E33;--card-accent-rgb:169,14,51">
+      <div class="card-header">
+        <div class="card-dot" style="background:#A90E33"><i class="ti ti-chart-line"></i></div>
+        <div class="card-header-text">
+          <div class="card-title">NPS — ¿Recomendarías nuestro servicio?</div>
+          <span class="card-status status-draft">Borrador</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span><i class="ti ti-users"></i> 0 resp.</span>
+          <span><i class="ti ti-list"></i> 3 preg.</span>
+          <span><i class="ti ti-lock"></i> Privada</span>
+        </div>
+        <div class="card-bar-wrap"><div class="card-bar" style="width:0%"></div></div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-primary"><i class="ti ti-edit"></i> Editar</button>
+        <button class="card-btn"><i class="ti ti-eye"></i> Preview</button>
+        <button class="card-btn" style="margin-left:auto;color:#A90E33;border-color:rgba(169,14,51,.25)"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+
+    <!-- Tarjeta 5: Violet -->
+    <div class="card" style="--card-accent:#5E44C4;--card-accent-rgb:94,68,196">
+      <div class="card-header">
+        <div class="card-dot" style="background:#5E44C4"><i class="ti ti-book"></i></div>
+        <div class="card-header-text">
+          <div class="card-title">Encuesta de hábitos de lectura 2025</div>
+          <span class="card-status status-closed">Cerrada</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span><i class="ti ti-users"></i> 894 resp.</span>
+          <span><i class="ti ti-list"></i> 15 preg.</span>
+          <span><i class="ti ti-lock"></i> Cerrada</span>
+        </div>
+        <div class="card-bar-wrap"><div class="card-bar" style="width:100%"></div></div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-primary"><i class="ti ti-chart-bar"></i> Resultados</button>
+        <button class="card-btn"><i class="ti ti-file-spreadsheet"></i> Excel</button>
+        <button class="card-btn"><i class="ti ti-share"></i></button>
+      </div>
+    </div>
+
+    <!-- Tarjeta 6: Rose -->
+    <div class="card" style="--card-accent:#C53372;--card-accent-rgb:197,51,114">
+      <div class="card-header">
+        <div class="card-dot" style="background:#C53372"><i class="ti ti-bus"></i></div>
+        <div class="card-header-text">
+          <div class="card-title">Opinión sobre el nuevo sistema de transporte público</div>
+          <span class="card-status status-active">Activa</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span><i class="ti ti-users"></i> 1.2k resp.</span>
+          <span><i class="ti ti-list"></i> 6 preg.</span>
+          <span><i class="ti ti-clock"></i> 3 min</span>
+        </div>
+        <div class="card-bar-wrap"><div class="card-bar" style="width:92%"></div></div>
+      </div>
+      <div class="card-actions">
+        <button class="card-btn card-btn-primary"><i class="ti ti-send"></i> Responder</button>
+        <button class="card-btn"><i class="ti ti-share"></i></button>
+        <button class="card-btn"><i class="ti ti-chart-bar"></i> Stats</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="nav-logo-mark" style="width:24px;height:24px;border-radius:6px">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8L6.5 11.5L13 4.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span style="font-weight:800;font-size:14px;letter-spacing:-0.03em;color:var(--ink)">OPPROS</span>
+      </div>
+      <p class="footer-tagline">Plataforma de creación y gestión de encuestas en línea. Simple, clara y sin costos ocultos.</p>
+      <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener" class="cafecito-btn">
+        <i class="ti ti-cup"></i> Invitame un Cafecito ☕
+      </a>
+    </div>
+
+    <div class="footer-cols">
+      <div class="footer-col">
+        <div class="footer-col-title">Legal</div>
+        <a href="#" onclick="showLegalModal('terms');return false">Términos de uso</a>
+        <a href="#" onclick="showLegalModal('privacy');return false">Política de privacidad</a>
+        <a href="#" onclick="showLegalModal('cookies');return false">Uso de cookies</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Soporte</div>
+        <a href="#" onclick="showLegalModal('data');return false">Manejo de datos</a>
+        <a href="#" onclick="showLegalModal('contact');return false">Contacto</a>
+        <a href="tutorial.html">Guía de la app</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Producto</div>
+        <a href="/embed-test.html" target="_blank">Tutorial embebidos</a>
+        <a href="#" onclick="document.getElementById('feed')?.scrollIntoView({behavior:'smooth'});return false">Feed público</a>
+        <a href="#">Nueva encuesta</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© <span id="footer-year"></span> OPPROS. Todos los derechos reservados.</span>
+    <span class="footer-bottom-right">
+      <i class="ti ti-shield-lock" style="font-size:12px"></i>
+      Almacenamiento seguro con Firebase / Google Cloud
+    </span>
+  </div>
+</footer>
+
+<!-- ── LEGAL MODAL ── -->
+<div id="legal-modal" class="modal-backdrop" onclick="if(event.target===this)closeLegalModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="legal-modal-title" class="modal-title"></span>
+      <button class="modal-close" onclick="closeLegalModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="legal-modal-body" class="modal-body"></div>
+    <div class="modal-footer">
+      <button class="modal-btn-close" onclick="closeLegalModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── COOKIE BANNER ── -->
+<div id="cookie-banner" style="display:none;position:fixed;left:0;right:0;bottom:40px;z-index:4000">
+  <div class="cookie-inner">
+    <i class="ti ti-cookie" style="font-size:18px;color:var(--amber);flex-shrink:0"></i>
+    <p>Usamos cookies esenciales para el funcionamiento del sitio (inicio de sesión) y guardamos tu preferencia de tema. No usamos cookies de rastreo publicitario.
+      <a href="#" onclick="showLegalModal('cookies');return false">Más información</a>.
+    </p>
+    <button onclick="acceptCookies()">Entendido</button>
+  </div>
+</div>
+
+<script>
+  // ── Theme toggle ──
+  var root = document.documentElement;
+  var icon = document.getElementById('theme-icon');
+
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    icon.className = t === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+    try { localStorage.setItem('oppros_demo_theme', t); } catch(e) {}
+  }
+
+  (function(){
+    var saved;
+    try { saved = localStorage.getItem('oppros_demo_theme'); } catch(e){}
+    if (!saved) saved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    applyTheme(saved);
+  })();
+
+  document.getElementById('theme-toggle').addEventListener('click', function(){
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // ── Quiz interactivo del hero ──
+  function selectOpt(el, isCorrect) {
+    var opts = document.querySelectorAll('.mockup-option');
+    opts.forEach(function(o){
+      o.classList.remove('selected');
+      o.style.borderColor = '';
+      o.style.background = '';
+      o.style.color = '';
+    });
+    el.classList.add('selected');
+    var nextBtn = document.getElementById('next-btn');
+    nextBtn.disabled = false;
+    nextBtn.style.opacity = '1';
+    nextBtn.style.cursor = 'pointer';
+    if (isCorrect) {
+      el.style.borderColor = 'var(--teal)';
+      el.style.background = 'var(--teal-dim)';
+      el.style.color = 'var(--teal)';
+    }
+  }
+
+  // ── Footer año ──
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+  // ── Legal Modal ──
+  var legalContents = {
+    terms: {
+      title: 'Términos de uso',
+      body: '<p>Leé estos Términos con atención antes de utilizar OPPROS. Al acceder o usar el Servicio, confirmás que los aceptás en su totalidad.</p><h3>1. Aceptación de los términos</h3><p>Al acceder y usar OPPROS ("el Servicio"), aceptás estos Términos en su totalidad. El uso continuado tras la publicación de cambios implica aceptación.</p><h3>2. Descripción del Servicio</h3><p>OPPROS es una plataforma web gratuita para crear, publicar, compartir y gestionar encuestas en línea, incluyendo la recopilación de respuestas, visualización de estadísticas y exportación de datos.</p><h3>3. Uso permitido</h3><p>Podés usar OPPROS para fines legítimos: investigación, educación, opinión, entretenimiento y actividad comercial propia. Queda prohibido publicar contenido ofensivo, ilegal, recopilar datos sensibles sin medidas adecuadas, realizar ataques o usar el servicio para spam o phishing.</p><h3>4. Registro y seguridad de la cuenta</h3><p>Para crear encuestas necesitás iniciar sesión con Google. Sos responsable de tu cuenta. Ante acceso no autorizado, notificanos a <strong>dachmathcompany@gmail.com</strong>.</p><h3>5. Contenido del usuario</h3><p>El contenido de las encuestas es responsabilidad de quien lo crea. OPPROS actúa como proveedor de infraestructura y no revisa el contenido de manera preventiva.</p><h3>6. Propiedad intelectual</h3><p>El software, diseño y marca de OPPROS son propiedad de sus desarrolladores. El contenido de tus encuestas sigue siendo tuyo.</p><h3>7. Disponibilidad</h3><p>El Servicio se ofrece "tal cual está". Podemos modificar o discontinuar funcionalidades en cualquier momento.</p><h3>8. Limitación de responsabilidad</h3><p>En la máxima medida permitida por la ley, OPPROS no será responsable por daños indirectos, incidentales o consecuentes derivados del uso del Servicio.</p><h3>9. Legislación aplicable</h3><p>Estos Términos se rigen por las leyes de la República Argentina. Para cualquier disputa, las partes se someten a la jurisdicción de los tribunales ordinarios de la Ciudad Autónoma de Buenos Aires.</p><p style="font-size:12px;color:var(--ink4);margin-top:20px">Última actualización: 2026</p>'
+    },
+    privacy: {
+      title: 'Política de privacidad',
+      body: '<p>Esta política describe qué datos recopilamos, por qué y cómo los usamos.</p><h3>¿Qué datos recopilamos?</h3><ul><li><strong>Datos de cuenta:</strong> nombre, dirección de correo electrónico y foto de perfil proporcionados por Google OAuth al iniciar sesión.</li><li><strong>Datos de encuestas:</strong> el contenido de las encuestas que creás (preguntas, opciones, configuración) y las respuestas que se reciben.</li><li><strong>Datos técnicos:</strong> registros de acceso, dirección IP y tipo de dispositivo/navegador, almacenados automáticamente por Firebase.</li></ul><h3>¿Para qué usamos tus datos?</h3><ul><li>Autenticarte y mostrarte tus encuestas y resultados.</li><li>Permitirte exportar y analizar tus respuestas.</li><li>Enviarte notificaciones sobre tu cuenta si es necesario.</li><li>Detectar y prevenir abusos o accesos no autorizados.</li></ul><h3>¿Con quién los compartimos?</h3><p>No vendemos, alquilamos ni compartimos tus datos personales con terceros con fines comerciales. Usamos Google Firebase (Google Cloud) como proveedor de infraestructura.</p><h3>Tus derechos</h3><p>Podés acceder, rectificar o eliminar tus datos desde tu Perfil → Configuración. Para el ejercicio de derechos ARCO escribinos a <strong>dachmathcompany@gmail.com</strong>.</p><p style="font-size:12px;color:var(--ink4);margin-top:20px">Última actualización: 2026</p>'
+    },
+    cookies: {
+      title: 'Uso de cookies',
+      body: '<p>OPPROS usa exclusivamente <strong>cookies esenciales</strong> para el funcionamiento del sitio.</p><h3>¿Qué cookies usamos?</h3><ul><li><strong>Sesión de autenticación (Firebase):</strong> permite mantenerte conectado/a entre visitas.</li><li><strong>Preferencia de tema:</strong> guardamos en <code>localStorage</code> tu elección de tema claro u oscuro.</li><li><strong>Aceptación de cookies:</strong> registramos que leíste y aceptaste este aviso para no mostrarlo nuevamente.</li></ul><h3>Lo que NO hacemos</h3><ul><li>No usamos cookies de seguimiento publicitario.</li><li>No instalamos cookies de terceros distintos de Google (Firebase).</li><li>No compartimos datos de comportamiento con redes publicitarias.</li></ul><h3>¿Cómo gestionarlas?</h3><p>Podés borrar las cookies desde la configuración de tu navegador en cualquier momento. Hacerlo puede cerrar tu sesión.</p><p style="font-size:12px;color:var(--ink4);margin-top:20px">Última actualización: 2026</p>'
+    },
+    data: {
+      title: 'Manejo de datos',
+      body: '<h3>Dónde se almacenan</h3><p>Todos los datos se almacenan en <strong>Google Firebase (Firestore Database y Firebase Authentication)</strong>, con servidores en la nube de Google Cloud Platform (región <code>us-central1</code>). Firebase aplica cifrado en tránsito (TLS) y en reposo.</p><h3>Reglas de acceso</h3><p>Las reglas de seguridad de Firestore garantizan que cada usuario solo pueda leer y modificar sus propias encuestas y respuestas. Los datos de respuestas anónimas no están vinculados a ninguna cuenta personal.</p><h3>Retención y eliminación</h3><p>Los datos se conservan mientras la cuenta permanezca activa. Al eliminar una encuesta, sus respuestas se eliminan de forma permanente e irreversible. Al solicitar la baja de cuenta (Perfil → Configuración → Eliminar mi cuenta), todos los datos vinculados se eliminan en un plazo máximo de <strong>30 días corridos</strong>.</p><h3>Backups</h3><p>Google Cloud Platform realiza copias de seguridad automáticas de Firestore, utilizadas únicamente para recuperación ante fallos graves del servicio.</p><h3>Incidentes de seguridad</h3><p>En caso de brecha de seguridad que afecte datos personales, notificaremos a los usuarios afectados por correo electrónico en un plazo máximo de <strong>72 horas</strong> desde que tomemos conocimiento.</p><h3>Reporte de vulnerabilidades</h3><p>Si descubrís una vulnerabilidad, escribinos a <a href="mailto:dachmathcompany@gmail.com">dachmathcompany@gmail.com</a> antes de hacerla pública.</p><p style="font-size:12px;color:var(--ink4);margin-top:20px">Última actualización: 2026</p>'
+    },
+    contact: {
+      title: 'Contacto',
+      body: '<p>Si tenés preguntas, sugerencias, querés ejercer tus derechos ARCO, reportar un problema técnico o un contenido inapropiado, podés contactarnos por correo electrónico.</p><div style="background:var(--paper2);border-radius:10px;padding:16px 18px;margin:16px 0"><p style="margin:0;font-weight:700;color:var(--ink)">OPPROS Encuestario</p><p style="margin:6px 0 0;font-size:13px">📧 <a href="mailto:dachmathcompany@gmail.com" style="color:var(--amber)">dachmathcompany@gmail.com</a></p><p style="margin:4px 0 0;font-size:12px;color:var(--ink4)">⏱ Tiempo de respuesta: dentro de los 5 días hábiles.</p></div><h3>¿Para qué podés escribirnos?</h3><ul><li><strong>Derechos ARCO</strong> sobre tus datos personales.</li><li><strong>Eliminación de cuenta</strong> por email.</li><li><strong>Reporte de contenido inapropiado.</strong></li><li><strong>Reporte de vulnerabilidades</strong> de seguridad.</li><li><strong>Sugerencias y mejoras.</strong></li></ul><h3>Organismo de control</h3><p style="font-size:13px">Si considerás que tus derechos no fueron respetados, podés recurrir a la <strong>Agencia de Acceso a la Información Pública (AAIP)</strong>: <a href="https://www.argentina.gob.ar/aaip/datospersonales" target="_blank" style="color:var(--amber)">argentina.gob.ar/aaip</a></p>'
+    }
+  };
+
+  function showLegalModal(key) {
+    var c = legalContents[key];
+    if (!c) return;
+    document.getElementById('legal-modal-title').textContent = c.title;
+    document.getElementById('legal-modal-body').innerHTML = c.body;
+    var modal = document.getElementById('legal-modal');
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLegalModal() {
+    document.getElementById('legal-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLegalModal(); });
+
+  // ── Cookie Banner ──
+  function acceptCookies() {
+    try { localStorage.setItem('oppros_demo_cookies', '1'); } catch(e){}
+    document.getElementById('cookie-banner').style.display = 'none';
+  }
+  (function(){
+    try {
+      if (localStorage.getItem('oppros_demo_cookies') !== '1')
+        setTimeout(function(){ document.getElementById('cookie-banner').style.display = 'block'; }, 1200);
+    } catch(e){}
+  })();
+</script>
+</body>
+</html>

@@ -4,8 +4,8 @@
 import { disableDevTools } from './disable-devtools.js';
 import { renderHomeScreen } from './feed.js?v=2.1';
 import { renderNavUser, openUserLogin, closeUserLogin, doUserLogin, doUserLogout, renderProfileScreen, applyGlobalThemeConfig, getLastRenderedProfileUid } from './profile.js';
-import { onUserChange, currentUser, fetchGlobalThemeFromDb, waitForAuth } from './firebase-config.js';
-import { invalidateAllCache } from './data.js';
+import { onUserChange, currentUser, fetchGlobalThemeFromDb, fetchHeroSurveyConfigFromDb, waitForAuth } from './firebase-config.js';
+import { invalidateAllCache, getSurveyById, getPublicSurveys } from './data.js';
 import { renderAnalysisScreen } from './analysis.js';
 import { renderSearchScreen } from './search.js';
 import { updateDOMTranslations } from './i18n.js';
@@ -49,7 +49,10 @@ let _renderingHome = false;
 function safeRenderHomeScreen() {
   if (_renderingHome) return;
   _renderingHome = true;
-  Promise.resolve(renderHomeScreen()).finally(() => { _renderingHome = false; });
+  Promise.resolve(renderHomeScreen()).finally(() => {
+    _renderingHome = false;
+    initHeroSurvey();
+  });
 }
 
 // ============================================================
@@ -58,16 +61,313 @@ function safeRenderHomeScreen() {
 function updateHeroButtons(user) {
   const heroGuest  = document.getElementById('hero-guest-btns');
   const heroLogged = document.getElementById('hero-logged-btns');
-  if (!heroGuest || !heroLogged) return;
+  if (heroGuest && heroLogged) {
+    if (user) {
+      heroGuest.style.display  = 'none';
+      heroLogged.style.display = 'flex';
+    } else {
+      heroGuest.style.display  = 'flex';
+      heroLogged.style.display = 'none';
+    }
+  }
+  initHeroSurvey();
+}
 
-  if (user) {
-    heroGuest.style.display  = 'none';
-    heroLogged.style.display = 'flex';
-  } else {
-    heroGuest.style.display  = 'flex';
-    heroLogged.style.display = 'none';
+function escapeHtml(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// ============================================================
+// HERO SURVEY EMBEDDED — Carga y renderizado de la encuesta viva
+// ============================================================
+let _currentHeroSurvey = null;
+
+export async function initHeroSurvey(forceRefresh = false) {
+  const container = document.getElementById('hero-embed-container');
+  if (!container) return;
+
+  // 1. Obtener la configuración (caché local inmediato + sync con servidor)
+  let heroConfig = null;
+  try {
+    const cached = localStorage.getItem('oppros_hero_survey_config');
+    if (cached) heroConfig = JSON.parse(cached);
+  } catch (e) {}
+
+  if (!heroConfig || forceRefresh) {
+    try {
+      const serverConfig = await fetchHeroSurveyConfigFromDb();
+      if (serverConfig) {
+        heroConfig = serverConfig;
+        localStorage.setItem('oppros_hero_survey_config', JSON.stringify(serverConfig));
+      }
+    } catch (e) {
+      console.warn('[hero] No se pudo leer config de Firestore:', e);
+    }
+  }
+
+  // 2. Determinar el survey ID con rotación activa entre visitas
+  const user = currentUser ? currentUser() : null;
+  let targetSurveyId = null;
+
+  let pool = [];
+  if (heroConfig && Array.isArray(heroConfig.pool) && heroConfig.pool.length > 0) {
+    pool = heroConfig.pool;
+  } else if (heroConfig && user && Array.isArray(heroConfig.poolLogged) && heroConfig.poolLogged.length > 0) {
+    pool = heroConfig.poolLogged;
+  } else if (heroConfig && !user && Array.isArray(heroConfig.poolGuest) && heroConfig.poolGuest.length > 0) {
+    pool = heroConfig.poolGuest;
+  }
+
+  if (heroConfig && heroConfig.mode === 'single') {
+    // Modo fijo: se usa la primera de la lista definida por el admin
+    targetSurveyId = pool[0] || (user ? (heroConfig.loggedSurveyId || heroConfig.guestSurveyId) : heroConfig.guestSurveyId);
+  } else if (pool.length > 0) {
+    // Modo rotativo: rota entre las encuestas definidas por el admin en la lista
+    if (pool.length === 1) {
+      targetSurveyId = pool[0];
+    } else {
+      let lastSeen = null;
+      try { lastSeen = sessionStorage.getItem('oppros_hero_last_seen_id'); } catch (_) {}
+      const candidates = pool.filter(id => id && id !== lastSeen);
+      const poolToPick = candidates.length > 0 ? candidates : pool;
+      const randIdx = Math.floor(Math.random() * poolToPick.length);
+      targetSurveyId = poolToPick[randIdx];
+      try { sessionStorage.setItem('oppros_hero_last_seen_id', targetSurveyId); } catch (_) {}
+    }
+  } else if (heroConfig) {
+    targetSurveyId = user ? (heroConfig.loggedSurveyId || heroConfig.guestSurveyId) : heroConfig.guestSurveyId;
+  }
+
+  // 3. Cargar la encuesta seleccionada
+  let survey = null;
+  if (targetSurveyId) {
+    try {
+      survey = await getSurveyById(targetSurveyId);
+    } catch (e) {
+      console.warn('[hero] Error al cargar encuesta objetivo:', e);
+    }
+  }
+
+  // Si falló o no tiene preguntas, intentar con los demás IDs del pool
+  if ((!survey || !survey.questions || !survey.questions.length) && pool.length > 1) {
+    for (const altId of pool) {
+      if (altId === targetSurveyId) continue;
+      try {
+        const altSurvey = await getSurveyById(altId);
+        if (altSurvey && altSurvey.questions && altSurvey.questions.length) {
+          survey = altSurvey;
+          targetSurveyId = altId;
+          break;
+        }
+      } catch (_) {}
+    }
+  }
+
+  // Fallback seguro: primera encuesta pública disponible
+  if (!survey || !survey.questions || !survey.questions.length) {
+    try {
+      const publicSurveys = await getPublicSurveys(5);
+      if (publicSurveys && publicSurveys.length > 0) {
+        survey = publicSurveys.find(s => s.questions && s.questions.length > 0);
+      }
+    } catch (_) {}
+  }
+
+  if (survey && survey.questions && survey.questions.length) {
+    _currentHeroSurvey = survey;
+    renderHeroSurveyMockup(survey);
   }
 }
+
+function renderHeroSurveyMockup(survey) {
+  const container = document.getElementById('hero-embed-container');
+  if (!container || !survey) return;
+
+  const q1 = survey.questions[0] || {};
+  const isQuiz = !!survey.isQuiz;
+  const qType = q1.type || 'single';
+  const color = survey.color || '#C86A08';
+
+  let optionsHtml = '';
+  if (['single', 'dropdown'].includes(qType) && q1.options && q1.options.length) {
+    optionsHtml = q1.options.slice(0, 5).map((opt) => `
+      <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
+        <div class="mockup-radio"></div>
+        <span>${escapeHtml(opt)}</span>
+      </div>
+    `).join('');
+  } else if (qType === 'multi' && q1.options && q1.options.length) {
+    optionsHtml = q1.options.slice(0, 5).map((opt) => `
+      <div class="mockup-option" onclick="selectHeroMockupMulti(this)">
+        <div class="mockup-radio" style="border-radius:4px"></div>
+        <span>${escapeHtml(opt)}</span>
+      </div>
+    `).join('');
+  } else if (qType === 'quiz' && q1.quizOpts && q1.quizOpts.length) {
+    optionsHtml = q1.quizOpts.slice(0, 5).map((opt) => `
+      <div class="mockup-option" onclick="selectHeroMockupOpt(this, ${Number(opt.points) > 0})">
+        <div class="mockup-radio"></div>
+        <span>${escapeHtml(opt.label)}</span>
+      </div>
+    `).join('');
+  } else if (qType === 'yes_no') {
+    optionsHtml = `
+      <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
+        <div class="mockup-radio"></div>
+        <span>Sí</span>
+      </div>
+      <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
+        <div class="mockup-radio"></div>
+        <span>No</span>
+      </div>
+    `;
+  } else if (qType === 'rating') {
+    const stars = q1.stars || 5;
+    optionsHtml = `
+      <div style="display:flex;gap:10px;justify-content:center;padding:12px 0" id="hero-rating-stars">
+        ${Array.from({ length: stars }).map((_, i) => `
+          <i class="ti ti-star" style="font-size:28px;color:var(--border2);cursor:pointer;transition:all .15s" onclick="selectHeroRating(this, ${i + 1})" onmouseover="highlightHeroRating(${i + 1})"></i>
+        `).join('')}
+      </div>
+    `;
+  } else if (qType === 'nps') {
+    optionsHtml = `
+      <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:8px 0" id="hero-nps-options">
+        ${Array.from({ length: 11 }).map((_, i) => `
+          <button type="button" class="mockup-nps-btn" onclick="selectHeroNps(this, ${i})" style="width:28px;height:30px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-weight:700;font-size:11.5px;color:var(--text);cursor:pointer;transition:all .15s">${i}</button>
+        `).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3);padding:0 4px">
+        <span>Nada probable (0)</span>
+        <span>Muy probable (10)</span>
+      </div>
+    `;
+  } else if (qType === 'slider') {
+    const min = q1.min ?? 0;
+    const max = q1.max ?? 100;
+    const step = q1.step ?? 1;
+    const mid = Math.round((min + max) / 2);
+    optionsHtml = `
+      <div style="padding:10px 4px 6px">
+        <input type="range" min="${min}" max="${max}" step="${step}" value="${mid}" style="width:100%;accent-color:${color};cursor:pointer" oninput="document.getElementById('hero-slider-val').textContent = this.value">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:6px">
+          <span>${min}</span>
+          <span style="font-weight:700;color:var(--text);font-size:14px" id="hero-slider-val">${mid}</span>
+          <span>${max}</span>
+        </div>
+      </div>
+    `;
+  } else if (['text', 'textarea'].includes(qType)) {
+    optionsHtml = `
+      <div style="padding:6px 0">
+        <input type="text" class="form-input" placeholder="${escapeHtml(q1.placeholder || 'Escribí tu respuesta de prueba acá...')}" style="width:100%;font-size:13px;padding:9px 12px;border-radius:8px">
+      </div>
+    `;
+  } else {
+    optionsHtml = `
+      <div style="padding:14px;background:var(--surface2);border-radius:var(--radius);font-size:13px;color:var(--text2);margin-bottom:8px">
+        Esta encuesta incluye preguntas interactivas avanzadas. Podés completarla tocando el botón de abajo.
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="survey-mockup" id="hero-survey-card" style="border-top:3px solid ${color}">
+      <div class="mockup-label" style="background:${color}">${isQuiz ? '🏆 Quiz en vivo' : '✨ Encuesta en vivo'}</div>
+      <div class="mockup-title" id="hero-survey-title">${escapeHtml(survey.title)}</div>
+      <div class="mockup-desc" id="hero-survey-desc">${escapeHtml(survey.description || 'Respondé la primera pregunta para probarla')}</div>
+
+      <div class="mockup-q-label" id="hero-survey-q-label">Pregunta 01 / ${survey.questions.length}</div>
+      <div class="mockup-q-text" id="hero-survey-q-text">${escapeHtml(q1.text || 'Sin título de pregunta')}</div>
+
+      <div class="mockup-options" id="hero-survey-options">
+        ${optionsHtml}
+      </div>
+
+      <div class="mockup-nav">
+        <span class="mockup-progress" id="hero-survey-progress">1 de ${survey.questions.length} preguntas</span>
+        <button class="mockup-next" id="hero-survey-action-btn" onclick="openHeroSurveyFull()" style="background:${color}">
+          Responder completa <i class="ti ti-arrow-right" style="font-size:13px"></i>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+window.selectHeroMockupOpt = function(el, isCorrect) {
+  const container = document.getElementById('hero-survey-options');
+  if (!container) return;
+  container.querySelectorAll('.mockup-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const btn = document.getElementById('hero-survey-action-btn');
+  if (btn) {
+    btn.style.transform = 'scale(1.04)';
+    setTimeout(() => { btn.style.transform = 'none'; }, 200);
+  }
+};
+
+window.selectHeroMockupMulti = function(el) {
+  el.classList.toggle('selected');
+};
+
+window.selectHeroRating = function(el, val) {
+  const starsWrap = document.getElementById('hero-rating-stars');
+  if (!starsWrap) return;
+  const stars = starsWrap.querySelectorAll('i');
+  stars.forEach((s, idx) => {
+    if (idx < val) {
+      s.className = 'ti ti-star-filled';
+      s.style.color = '#F59E0B';
+    } else {
+      s.className = 'ti ti-star';
+      s.style.color = 'var(--border2)';
+    }
+  });
+};
+
+window.highlightHeroRating = function(val) {
+  const starsWrap = document.getElementById('hero-rating-stars');
+  if (!starsWrap) return;
+  const stars = starsWrap.querySelectorAll('i');
+  stars.forEach((s, idx) => {
+    s.style.transform = idx < val ? 'scale(1.15)' : 'scale(1)';
+  });
+};
+
+window.selectHeroNps = function(btn, val) {
+  const container = document.getElementById('hero-nps-options');
+  if (container) {
+    container.querySelectorAll('.mockup-nps-btn').forEach(b => {
+      b.style.background = 'var(--surface)';
+      b.style.color = 'var(--text)';
+      b.style.borderColor = 'var(--border)';
+    });
+    btn.style.background = 'var(--primary)';
+    btn.style.color = '#fff';
+    btn.style.borderColor = 'var(--primary)';
+  }
+};
+
+window.openHeroSurveyFull = function() {
+  if (_currentHeroSurvey && _currentHeroSurvey.id) {
+    if (window.takeSurvey) {
+      window.takeSurvey(_currentHeroSurvey.id, _currentHeroSurvey._ownerId || _currentHeroSurvey.ownerId || '');
+    }
+  } else {
+    const firstCard = document.querySelector('.feed-card');
+    if (firstCard) firstCard.click();
+    else if (window.renderSearchScreen) window.renderSearchScreen();
+  }
+};
+
+window.initHeroSurvey = initHeroSurvey;
 
 // Expose to global scope for HTML onclick handlers
 window.renderHomeScreen     = safeRenderHomeScreen;
@@ -313,8 +613,12 @@ async function handleHash() {
         else if (window.showScreen) window.showScreen('builder-screen');
       }
     } else if (hashPath.startsWith('admin')) {
+      const parts = hashPath.split('/');
+      const subSection = parts[1] || 'hero';
       if (window.showScreen) window.showScreen('admin-screen');
-      if (window.adminNav) window.adminNav('surveys', null);
+      const targetSec = ['hero', 'theme', 'surveys', 'overview', 'embed-test'].includes(subSection) ? subSection : 'hero';
+      const sidebarBtn = document.querySelector(`.sidebar-item[data-admin-sec="${targetSec}"]`) || document.querySelector(`.sidebar-item[onclick*="'${targetSec}'"]`);
+      if (window.adminNav) window.adminNav(targetSec, sidebarBtn);
     } else if (hashPath.startsWith('login')) {
       if (window.showScreen) window.showScreen('login-screen');
     }

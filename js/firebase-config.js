@@ -191,23 +191,46 @@ export async function fetchSurvey(surveyId, ownerUid = null) {
     if (snap.exists()) return normalizeSurveyDoc(snap, u.uid);
   }
   // 2. Buscar en collectionGroup para acceso público por link
-  // Nota: collectionGroup no admite filtro por id de documento directamente.
-  // En su lugar usamos el collectionGroup + recorremos hasta encontrarlo.
-  // Usamos una query alternativa: buscamos por el campo "id" que guardamos explícitamente.
-  const groupSnap = await getDocs(
-    query(
-      collectionGroup(db, "surveys"),
-      where("id", "==", surveyId),
-      where("status", "==", "active"),
-      where("visibility", "in", ["public", "private_link"])
-    )
-  );
-  if (!groupSnap.empty) {
-    const d = groupSnap.docs[0];
-    // Extraer el uid del path: users/{uid}/surveys/{surveyId}
-    const pathParts = d.ref.path.split('/');
-    const ownerId = pathParts[1];
-    return normalizeSurveyDoc(d, ownerId);
+  // Consulta principal: utiliza índice compuesto (id + status + visibility)
+  try {
+    const groupSnap = await getDocs(
+      query(
+        collectionGroup(db, "surveys"),
+        where("id", "==", surveyId),
+        where("status", "==", "active"),
+        where("visibility", "in", ["public", "private_link"])
+      )
+    );
+    if (!groupSnap.empty) {
+      const d = groupSnap.docs[0];
+      const pathParts = d.ref.path.split('/');
+      const ownerId = pathParts[1];
+      return normalizeSurveyDoc(d, ownerId);
+    }
+  } catch (err) {
+    // Si el índice compuesto aún no se creó en Firebase Console, usamos fallback sin índice compuesto
+    console.warn('[fetchSurvey] Falta índice compuesto en Firestore, usando fallback:', err.message);
+    try {
+      const fallbackSnap = await getDocs(
+        query(
+          collectionGroup(db, "surveys"),
+          where("status", "==", "active")
+        )
+      );
+      const match = fallbackSnap.docs.find(d => {
+        const data = d.data();
+        const matchesId = d.id === surveyId || data.id === surveyId;
+        const matchesVis = data.visibility === 'public' || data.visibility === 'private_link';
+        return matchesId && matchesVis;
+      });
+      if (match) {
+        const pathParts = match.ref.path.split('/');
+        const ownerId = pathParts[1];
+        return normalizeSurveyDoc(match, ownerId);
+      }
+    } catch (fallbackErr) {
+      console.error('[fetchSurvey] Fallback también falló:', fallbackErr.message);
+    }
   }
   return null;
 }
@@ -599,3 +622,23 @@ export async function deleteGlobalThemeFromDb() {
     console.warn('[theme] No se pudo borrar el tema global:', e);
   }
 }
+
+// ============================================================
+// HERO SURVEY CONFIG — config/heroSurvey
+// ============================================================
+const HERO_SURVEY_DOC = () => doc(db, 'config', 'heroSurvey');
+
+export async function saveHeroSurveyConfigToDb(heroConfig) {
+  await setDoc(HERO_SURVEY_DOC(), { ...heroConfig, updatedAt: Date.now() });
+}
+
+export async function fetchHeroSurveyConfigFromDb() {
+  try {
+    const snap = await getDoc(HERO_SURVEY_DOC());
+    if (snap.exists()) return snap.data();
+  } catch (e) {
+    console.warn('[heroSurvey] No se pudo leer la config de encuesta del hero:', e);
+  }
+  return null;
+}
+

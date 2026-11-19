@@ -58,6 +58,628 @@ function escapeHtml(str) {
 }
 
 // ============================================================
+// ADMIN THEME PRESETS & 4-CORNER DEGRADE PRESETS
+// ============================================================
+export const ADMIN_THEME_PRESETS = {
+  amber: {
+    name: 'Amber Sand',
+    desc: 'Cálido, arena y terracota',
+    light: { primary: '#C86A08', bg: '#F7F5F0', accent: '#0C6E67' },
+    dark:  { primary: '#E07A0B', bg: '#12100E', accent: '#18A398' }
+  },
+  emerald: {
+    name: 'Emerald Teal',
+    desc: 'Menta, esmeralda y selva',
+    light: { primary: '#0D9488', bg: '#F4F9F8', accent: '#047857' },
+    dark:  { primary: '#2DD4BF', bg: '#091716', accent: '#10B981' }
+  },
+  violet: {
+    name: 'Royal Violet',
+    desc: 'Púrpura real e índigo',
+    light: { primary: '#7C3AED', bg: '#F8F6FF', accent: '#4F46E5' },
+    dark:  { primary: '#A78BFA', bg: '#110E1C', accent: '#6366F1' }
+  },
+  rose: {
+    name: 'Crimson Rose',
+    desc: 'Carmesí elegante y rosa',
+    light: { primary: '#E11D48', bg: '#FAF5F6', accent: '#9F1239' },
+    dark:  { primary: '#FB7185', bg: '#1C0D12', accent: '#F43F5E' }
+  },
+  ocean: {
+    name: 'Oceanic Azure',
+    desc: 'Azul marino y turquesa',
+    light: { primary: '#0284C7', bg: '#F0F9FF', accent: '#0369A1' },
+    dark:  { primary: '#38BDF8', bg: '#091926', accent: '#0EA5E9' }
+  },
+  obsidian: {
+    name: 'Nordic Slate',
+    desc: 'Grafito minimalista y pizarra',
+    light: { primary: '#475569', bg: '#F8FAFC', accent: '#334155' },
+    dark:  { primary: '#94A3B8', bg: '#0F172A', accent: '#64748B' }
+  },
+  sunset: {
+    name: 'Sunset Orange',
+    desc: 'Naranja atardecer y coral',
+    light: { primary: '#EA580C', bg: '#FFF7ED', accent: '#C2410C' },
+    dark:  { primary: '#FB923C', bg: '#1A0D06', accent: '#F97316' }
+  },
+  cyberpunk: {
+    name: 'Cyberpunk Neon',
+    desc: 'Neón magenta y cian',
+    light: { primary: '#D946EF', bg: '#FDF4FF', accent: '#06B6D4' },
+    dark:  { primary: '#F0ABFC', bg: '#190B1E', accent: '#22D3EE' }
+  },
+  forest: {
+    name: 'Forest Sage',
+    desc: 'Verde oliva y salvia',
+    light: { primary: '#4D7C0F', bg: '#F7FEE7', accent: '#3F6212' },
+    dark:  { primary: '#A3E635', bg: '#0E1605', accent: '#84CC16' }
+  },
+  indigo: {
+    name: 'Indigo Night',
+    desc: 'Índigo medianoche y azul',
+    light: { primary: '#4338CA', bg: '#EEF2FF', accent: '#3730A3' },
+    dark:  { primary: '#818CF8', bg: '#0C0F24', accent: '#6366F1' }
+  },
+  lavender: {
+    name: 'Pastel Lavender',
+    desc: 'Lavanda suave y durazno',
+    light: { primary: '#9333EA', bg: '#FAF5FF', accent: '#C084FC' },
+    dark:  { primary: '#C084FC', bg: '#180D26', accent: '#E9D5FF' }
+  },
+  gold: {
+    name: 'Golden Luxury',
+    desc: 'Dorado imperial y moka',
+    light: { primary: '#B45309', bg: '#FEFCE8', accent: '#854D0E' },
+    dark:  { primary: '#FACC15', bg: '#171407', accent: '#EAB308' }
+  },
+  coral: {
+    name: 'Coral Reef',
+    desc: 'Coral vívido y espuma marina',
+    light: { primary: '#F43F5E', bg: '#FFF1F2', accent: '#0D9488' },
+    dark:  { primary: '#FDA4AF', bg: '#1E0B10', accent: '#2DD4BF' }
+  },
+  coffee: {
+    name: 'Coffee Mocha',
+    desc: 'Café moka y grano toscano',
+    light: { primary: '#78350F', bg: '#FFFBEB', accent: '#92400E' },
+    dark:  { primary: '#F59E0B', bg: '#1A120B', accent: '#D97706' }
+  },
+  monochrome: {
+    name: 'Monochrome Luxe',
+    desc: 'Blanco y negro alto contraste',
+    light: { primary: '#18181B', bg: '#FAFAFA', accent: '#27272A' },
+    dark:  { primary: '#F4F4F5', bg: '#09090B', accent: '#E4E4E7' }
+  }
+};
+window.ADMIN_THEME_PRESETS = ADMIN_THEME_PRESETS;
+
+export const ADMIN_CORNER_PRESETS = {
+  atardecer: {
+    name: 'Atardecer Cálido',
+    desc: 'Ámbar, durazno, lavanda y rosa crepuscular',
+    light: { tl: '#FDE68A', tr: '#FED7AA', bl: '#DDD6FE', br: '#FBCFE8' },
+    dark:  { tl: '#451A03', tr: '#431407', bl: '#2E1065', br: '#500724' }
+  },
+  aurora: {
+    name: 'Aurora Boreal',
+    desc: 'Mareas de esmeralda, cian glacial e índigo',
+    light: { tl: '#CCFBF1', tr: '#CFFAFE', bl: '#E0E7FF', br: '#F3E8FF' },
+    dark:  { tl: '#042F2E', tr: '#083344', bl: '#1E1B4B', br: '#3B0764' }
+  },
+  nordic: {
+    name: 'Océano Nórdico',
+    desc: 'Brisa marina, azul hielo y lavanda escandinavo',
+    light: { tl: '#E0F2FE', tr: '#BAE6FD', bl: '#C7D2FE', br: '#DDD6FE' },
+    dark:  { tl: '#082F49', tr: '#0C4A6E', bl: '#1E293B', br: '#312E81' }
+  },
+  lavender: {
+    name: 'Lavanda & Ciruela',
+    desc: 'Violeta floral sutil con destellos de rubí y amatista',
+    light: { tl: '#FCE7F3', tr: '#F5D0FE', bl: '#E9D5FF', br: '#EDE9FE' },
+    dark:  { tl: '#500724', tr: '#4A044E', bl: '#3B0764', br: '#2E1065' }
+  },
+  cyber: {
+    name: 'Cyber Neon',
+    desc: 'Neón fucsia, cian eléctrico y destello amarillo lima',
+    light: { tl: '#FBCFE8', tr: '#A5F3FC', bl: '#C7D2FE', br: '#FEF08A' },
+    dark:  { tl: '#831843', tr: '#164E63', bl: '#312E81', br: '#713F12' }
+  },
+  moka: {
+    name: 'Moka & Arcilla',
+    desc: 'Tierra orgánica, lino suave y café tostado',
+    light: { tl: '#F5EBE0', tr: '#E3D5CA', bl: '#D5BDAF', br: '#EDE0D4' },
+    dark:  { tl: '#271C19', tr: '#3E2723', bl: '#1F1614', br: '#2B1D19' }
+  },
+  obsidian: {
+    name: 'Obsidiana Minimal',
+    desc: 'Gris antracita con micro-reflejos de cuarzo y titanio',
+    light: { tl: '#F8FAFC', tr: '#F1F5F9', bl: '#E2E8F0', br: '#F8FAFC' },
+    dark:  { tl: '#0F172A', tr: '#020617', bl: '#1E293B', br: '#0F172A' }
+  }
+};
+window.ADMIN_CORNER_PRESETS = ADMIN_CORNER_PRESETS;
+
+export function buildThemeCustomizerInnerHtml(savedCfg = {}) {
+  const currentSavedStyle = savedCfg.uiStyle || 'classic';
+  const curPrimary = savedCfg.primary || '#C86A08';
+  const curBg = savedCfg.bg || '#F7F5F0';
+  const curAccent = savedCfg.accent || '#0C6E67';
+  const curDarkPrimary = savedCfg.darkPrimary || '#E07A0B';
+  const curDarkBg = savedCfg.darkBg || '#12100E';
+  const curDarkAccent = savedCfg.darkAccent || '#18A398';
+  const curHeroPattern = savedCfg.heroPattern || 'none';
+
+  const curCornerEnabled = savedCfg.cornerGradientEnabled !== false && (savedCfg.cornerGradientEnabled === true || !!savedCfg.cornerTL);
+  const curCornerTL = savedCfg.cornerTL || '#FDE68A';
+  const curCornerTR = savedCfg.cornerTR || '#FED7AA';
+  const curCornerBL = savedCfg.cornerBL || '#DDD6FE';
+  const curCornerBR = savedCfg.cornerBR || '#CFFAFE';
+
+  const curDarkCornerTL = savedCfg.darkCornerTL || '#381E05';
+  const curDarkCornerTR = savedCfg.darkCornerTR || '#271406';
+  const curDarkCornerBL = savedCfg.darkCornerBL || '#1E1035';
+  const curDarkCornerBR = savedCfg.darkCornerBR || '#06282E';
+
+  const presetButtonsHtml = Object.entries(ADMIN_THEME_PRESETS).map(([key, p]) => `
+    <button type="button" class="theme-preset-btn" onclick="applyAdminPreset('${key}')" style="padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:transform .15s ease">
+      <div style="position:relative;width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.15)">
+        <div style="position:absolute;inset:0 50% 0 0;background:${p.light.primary}"></div>
+        <div style="position:absolute;inset:0 0 0 50%;background:${p.dark.primary}"></div>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:13px;color:var(--text)">${escapeHtml(p.name)}</div>
+        <div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(p.desc)}</div>
+      </div>
+    </button>
+  `).join('');
+
+  const cornerPresetsHtml = Object.entries(ADMIN_CORNER_PRESETS).map(([k, p]) => `
+    <button type="button" class="theme-preset-btn" onclick="applyCornerPreset('${k}')" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;transition:all .15s ease">
+      <div style="width:24px;height:24px;border-radius:6px;overflow:hidden;flex-shrink:0;position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;box-shadow:0 1px 3px rgba(0,0,0,0.1)">
+        <div style="background:${p.light.tl}"></div>
+        <div style="background:${p.light.tr}"></div>
+        <div style="background:${p.light.bl}"></div>
+        <div style="background:${p.light.br}"></div>
+      </div>
+      <div style="overflow:hidden">
+        <div style="font-weight:700;font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(p.name)}</div>
+      </div>
+    </button>
+  `).join('');
+
+  return `
+    <div class="analysis-card" style="border:1.5px solid var(--primary);padding:1.5rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:gap:10px;flex-wrap:wrap">
+        <div>
+          <h3 style="font-size:1.2rem;display:flex;align-items:center;gap:8px;margin:0">
+            <i class="ti ti-palette" style="color:var(--primary)"></i> Creador de Paletas & Presets Globales
+          </h3>
+          <p class="text-muted" style="font-size:12px;margin-top:4px">
+            Exclusivo para Administradores. Elegí entre 15 paletas de colores con adaptación automática a Tema Claro y Oscuro, o creá tus propias combinaciones y configurá el degradé de fondo de 4 esquinas.
+          </p>
+        </div>
+        <span style="background:var(--primary-light);color:var(--primary);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700">
+          <i class="ti ti-lock"></i> Exclusivo Admin
+        </span>
+      </div>
+
+      <!-- SELECTOR DE SISTEMA DE DISEÑO / ESTILOS -->
+      <div style="margin-bottom:2rem;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.25rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+          <div>
+            <label class="form-label" style="font-weight:800;font-size:14px;margin:0;display:flex;align-items:center;gap:6px;color:var(--text)">
+              <i class="ti ti-layout-grid" style="color:var(--primary)"></i> Arquitectura Visual & Sistema de Diseño
+            </label>
+            <p class="text-muted" style="font-size:12px;margin:3px 0 0">
+              Cambiá la apariencia del Home, botones y tarjetas para toda la plataforma con estéticas de nivel profesional.
+            </p>
+          </div>
+          <span id="adm-active-style-badge" style="background:var(--surface2);color:var(--text);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--border)">
+            Estilo activo: ${currentSavedStyle === 'linear' ? 'Linear Craft' : currentSavedStyle === 'stripe' ? 'Stripe Studio' : currentSavedStyle === 'obsidian' ? 'Obsidian Studio' : currentSavedStyle === 'nova' ? 'Nova Studio' : 'OPPROS Classic'}
+          </span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:14px" id="adm-style-cards-container">
+          <!-- Linear Craft -->
+          <div class="adm-style-card" id="style-card-linear" onclick="selectAdminUiStyle('linear')" style="border:2px solid ${currentSavedStyle === 'linear' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'linear' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'linear' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                <i class="ti ti-terminal-2" style="color:var(--primary)"></i> Linear / Raycast Craft
+              </span>
+              <span class="style-card-check" style="display:${currentSavedStyle === 'linear' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+            </div>
+            <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+              Minimalismo técnico, micro-bordes reflectantes, cuadrícula sutil en el fondo y botones táctiles biselados.
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Bisel Táctil</span>
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Grid Reticular</span>
+            </div>
+          </div>
+
+          <!-- Stripe Studio -->
+          <div class="adm-style-card" id="style-card-stripe" onclick="selectAdminUiStyle('stripe')" style="border:2px solid ${currentSavedStyle === 'stripe' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'stripe' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'stripe' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                <i class="ti ti-brand-stripe" style="color:var(--accent)"></i> Stripe Studio
+              </span>
+              <span class="style-card-check" style="display:${currentSavedStyle === 'stripe' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+            </div>
+            <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+              Corporativo FinTech de alta gama, gradientes mesh orgánicos, tipografía fluida y relieve físico real en botones.
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Relieve Físico</span>
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Mesh Gradient</span>
+            </div>
+          </div>
+
+          <!-- Oppros Classic -->
+          <div class="adm-style-card" id="style-card-classic" onclick="selectAdminUiStyle('classic')" style="border:2px solid ${currentSavedStyle === 'classic' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'classic' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'classic' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                <i class="ti ti-sparkles" style="color:#AF3809"></i> OPPROS Classic
+              </span>
+              <span class="style-card-check" style="display:${currentSavedStyle === 'classic' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+            </div>
+            <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+              El diseño original de OPPROS con degradado diagonal a 135°, patrones geométricos y tarjetas clásicas.
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Estilo Original</span>
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Patrones SVG</span>
+            </div>
+          </div>
+
+          <!-- Obsidian Studio ULTRA PRO -->
+          <div class="adm-style-card" id="style-card-obsidian" onclick="selectAdminUiStyle('obsidian')" style="border:2px solid ${currentSavedStyle === 'obsidian' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'obsidian' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'obsidian' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;right:0;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;font-size:9px;font-weight:800;padding:2px 7px;border-radius:0 10px 0 6px;letter-spacing:0.08em;text-transform:uppercase">ULTRA PRO</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                <i class="ti ti-galaxy" style="color:var(--accent)"></i> Obsidian Studio
+              </span>
+              <span class="style-card-check" style="display:${currentSavedStyle === 'obsidian' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+            </div>
+            <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+              Aurora cinemática, tipografía con degradado, tarjetas Neo-Bento con reflejo láser y FAQ de alta gama.
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Aurora Glow</span>
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Neo-Bento</span>
+            </div>
+          </div>
+
+          <!-- Nova Studio -->
+          <div class="adm-style-card" id="style-card-nova" onclick="selectAdminUiStyle('nova')" style="border:2px solid ${currentSavedStyle === 'nova' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'nova' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'nova' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;right:0;background:var(--text);color:var(--bg);font-size:9px;font-weight:800;padding:2px 7px;border-radius:0 10px 0 0;letter-spacing:0.08em;text-transform:uppercase">NUEVO</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+                <i class="ti ti-layout-columns" style="color:var(--primary)"></i> Nova Studio
+              </span>
+              <span class="style-card-check" style="display:${currentSavedStyle === 'nova' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
+            </div>
+            <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
+              Layout editorial de dos columnas, tipografía de gran escala, feed masonry y botones angulares.
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">2 Columnas</span>
+              <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Editorial</span>
+            </div>
+          </div>
+        </div>
+        <input type="hidden" id="adm-selected-ui-style" value="${currentSavedStyle}">
+      </div>
+
+      <!-- COLECCION DE PALETAS -->
+      <div style="margin-bottom:2rem">
+        <label class="form-label" style="font-weight:700;margin-bottom:10px;display:block">
+          <i class="ti ti-swatch"></i> Colección de 15 Paletas Predefinidas (Modo Claro & Oscuro)
+        </label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));gap:12px">
+          ${presetButtonsHtml}
+        </div>
+      </div>
+
+      <!-- CREADOR DE PALETAS PERSONALIZADAS -->
+      <div style="background:var(--surface2);padding:1.5rem;border-radius:16px;border:1px solid var(--border);margin-bottom:1.5rem">
+        <h4 style="font-size:1rem;font-weight:700;margin:0 0 1rem;color:var(--text);display:flex;align-items:center;gap:6px">
+          <i class="ti ti-color-filter" style="color:var(--accent)"></i> Creador de Paletas Personalizadas
+        </h4>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:1.25rem;margin-bottom:1.5rem">
+          <div style="background:var(--surface);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
+            <div style="font-weight:700;font-size:13px;color:var(--primary);margin-bottom:12px;display:flex;align-items:center;gap:6px">
+              <i class="ti ti-sun"></i> Paleta Tema Claro (Light)
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label class="form-label" style="font-size:11px">Color Principal (--primary)</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="color" id="adm-color-primary" value="${curPrimary}" oninput="syncColorFromPicker('adm-color-primary','adm-hex-primary'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                <input class="form-input" type="text" id="adm-hex-primary" value="${curPrimary}" oninput="syncPickerFromHex('adm-color-primary','adm-hex-primary'); updateLivePalettePreview()" placeholder="#C86A08" style="font-family:monospace;font-size:12px">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:12px">
+              <label class="form-label" style="font-size:11px">Fondo General (--bg)</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="color" id="adm-color-bg" value="${curBg}" oninput="syncColorFromPicker('adm-color-bg','adm-hex-bg'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                <input class="form-input" type="text" id="adm-hex-bg" value="${curBg}" oninput="syncPickerFromHex('adm-color-bg','adm-hex-bg'); updateLivePalettePreview()" placeholder="#F7F5F0" style="font-family:monospace;font-size:12px">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-size:11px">Acento Secundario (--accent)</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="color" id="adm-color-accent" value="${curAccent}" oninput="syncColorFromPicker('adm-color-accent','adm-hex-accent'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                <input class="form-input" type="text" id="adm-hex-accent" value="${curAccent}" oninput="syncPickerFromHex('adm-color-accent','adm-hex-accent'); updateLivePalettePreview()" placeholder="#0C6E67" style="font-family:monospace;font-size:12px">
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--surface);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
+            <div style="font-weight:700;font-size:13px;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:6px">
+              <i class="ti ti-moon"></i> Paleta Tema Oscuro (Dark)
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label class="form-label" style="font-size:11px">Color Principal Oscuro (--dark-primary)</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="color" id="adm-color-dark-primary" value="${curDarkPrimary}" oninput="syncColorFromPicker('adm-color-dark-primary','adm-hex-dark-primary'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                <input class="form-input" type="text" id="adm-hex-dark-primary" value="${curDarkPrimary}" oninput="syncPickerFromHex('adm-color-dark-primary','adm-hex-dark-primary'); updateLivePalettePreview()" placeholder="#E07A0B" style="font-family:monospace;font-size:12px">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:12px">
+              <label class="form-label" style="font-size:11px">Fondo General Oscuro (--dark-bg)</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="color" id="adm-color-dark-bg" value="${curDarkBg}" oninput="syncColorFromPicker('adm-color-dark-bg','adm-hex-dark-bg'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                <input class="form-input" type="text" id="adm-hex-dark-bg" value="${curDarkBg}" oninput="syncPickerFromHex('adm-color-dark-bg','adm-hex-dark-bg'); updateLivePalettePreview()" placeholder="#12100E" style="font-family:monospace;font-size:12px">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-size:11px">Acento Secundario Oscuro (--dark-accent)</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="color" id="adm-color-dark-accent" value="${curDarkAccent}" oninput="syncColorFromPicker('adm-color-dark-accent','adm-hex-dark-accent'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                <input class="form-input" type="text" id="adm-hex-dark-accent" value="${curDarkAccent}" oninput="syncPickerFromHex('adm-color-dark-accent','adm-hex-dark-accent'); updateLivePalettePreview()" placeholder="#18A398" style="font-family:monospace;font-size:12px">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:1rem">
+          <label class="form-label" style="font-size:11px;font-weight:700;margin-bottom:6px;display:block">Vista Previa de la Paleta Creada</label>
+          <div id="adm-live-preview-box" style="padding:1rem;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button id="adm-preview-btn-primary" type="button" style="padding:8px 14px;border-radius:8px;border:none;font-weight:700;font-size:12px;color:white">Botón Principal</button>
+              <button id="adm-preview-btn-accent" type="button" style="padding:8px 14px;border-radius:8px;border:none;font-weight:700;font-size:12px;color:white">Botón Acento</button>
+            </div>
+            <span id="adm-preview-badge" style="padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">Insignia de Estado</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:0.5rem">
+          <label class="form-label" style="font-size:11px;font-weight:700;margin-bottom:6px;display:block">
+            <i class="ti ti-grid-pattern"></i> Patrón de Fondo del Hero
+          </label>
+          <select id="adm-hero-pattern" class="form-select" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);font-size:13px">
+            <option value="none" ${curHeroPattern === 'none' ? 'selected' : ''}>Sin patrón (degradado limpio)</option>
+            <option value="dots" ${curHeroPattern === 'dots' ? 'selected' : ''}>Lunares</option>
+            <option value="stripes" ${curHeroPattern === 'stripes' ? 'selected' : ''}>Rayas diagonales</option>
+            <option value="squares" ${curHeroPattern === 'squares' ? 'selected' : ''}>Cuadrados</option>
+            <option value="hearts" ${curHeroPattern === 'hearts' ? 'selected' : ''}>Corazones</option>
+            <option value="leaves" ${curHeroPattern === 'leaves' ? 'selected' : ''}>Hojas</option>
+            <option value="waves" ${curHeroPattern === 'waves' ? 'selected' : ''}>Ondas</option>
+            <option value="triangles" ${curHeroPattern === 'triangles' ? 'selected' : ''}>Triángulos</option>
+            <option value="hexagons" ${curHeroPattern === 'hexagons' ? 'selected' : ''}>Hexágonos</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- DEGRADE DE 4 PUNTAS DEL FONDO (MESH BACKGROUND) -->
+      <div style="background:var(--surface2);padding:1.5rem;border-radius:16px;border:1px solid var(--border);margin-bottom:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px">
+          <div>
+            <h4 style="font-size:1rem;font-weight:700;margin:0;color:var(--text);display:flex;align-items:center;gap:6px">
+              <i class="ti ti-gradienter" style="color:var(--primary)"></i> Degradé de 4 Puntas del Fondo (Mesh Background)
+            </h4>
+            <p class="text-muted" style="font-size:12px;margin:3px 0 0">
+              Elegí libremente los colores de cada una de las 4 esquinas de la pantalla para crear un degradado orgánico envolvente en todo OPPROS.
+            </p>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:13px;background:var(--surface);padding:6px 14px;border-radius:20px;border:1px solid var(--border)">
+            <input type="checkbox" id="adm-corner-gradient-toggle" ${curCornerEnabled ? 'checked' : ''} onchange="toggleCornerGradient(this.checked)" style="cursor:pointer;width:16px;height:16px;accent-color:var(--primary)">
+            <span>Activar degradé de 4 esquinas</span>
+          </label>
+        </div>
+
+        <!-- PRESETS RÁPIDOS DE 4 PUNTAS -->
+        <div style="margin-bottom:1.25rem">
+          <label class="form-label" style="font-size:11px;font-weight:700;margin-bottom:8px;display:block">
+            <i class="ti ti-sparkles"></i> Presets Rápidos de Degradé de 4 Puntas
+          </label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(170px, 1fr));gap:8px">
+            ${cornerPresetsHtml}
+          </div>
+        </div>
+
+        <!-- SELECTORES DE 4 PUNTAS (MODO CLARO Y OSCURO) -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1.25rem;margin-bottom:1.25rem">
+          
+          <!-- ESQUINAS TEMA CLARO -->
+          <div style="background:var(--surface);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div style="font-weight:700;font-size:13px;color:var(--primary);display:flex;align-items:center;gap:6px">
+                <i class="ti ti-sun"></i> Esquinas en Modo Claro (Light)
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <!-- TOP-LEFT -->
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <i class="ti ti-arrow-up-left" style="font-size:12px"></i> Sup. Izquierda (TL)
+                </label>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="color" id="adm-corner-tl" value="${curCornerTL}" oninput="syncCornerPicker('adm-corner-tl','adm-hex-corner-tl')" style="width:36px;height:32px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                  <input class="form-input" type="text" id="adm-hex-corner-tl" value="${curCornerTL}" oninput="syncCornerHex('adm-corner-tl','adm-hex-corner-tl')" placeholder="#FDE68A" style="font-family:monospace;font-size:11px;padding:4px 6px">
+                </div>
+              </div>
+
+              <!-- TOP-RIGHT -->
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <i class="ti ti-arrow-up-right" style="font-size:12px"></i> Sup. Derecha (TR)
+                </label>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="color" id="adm-corner-tr" value="${curCornerTR}" oninput="syncCornerPicker('adm-corner-tr','adm-hex-corner-tr')" style="width:36px;height:32px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                  <input class="form-input" type="text" id="adm-hex-corner-tr" value="${curCornerTR}" oninput="syncCornerHex('adm-corner-tr','adm-hex-corner-tr')" placeholder="#FED7AA" style="font-family:monospace;font-size:11px;padding:4px 6px">
+                </div>
+              </div>
+
+              <!-- BOTTOM-LEFT -->
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <i class="ti ti-arrow-down-left" style="font-size:12px"></i> Inf. Izquierda (BL)
+                </label>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="color" id="adm-corner-bl" value="${curCornerBL}" oninput="syncCornerPicker('adm-corner-bl','adm-hex-corner-bl')" style="width:36px;height:32px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                  <input class="form-input" type="text" id="adm-hex-corner-bl" value="${curCornerBL}" oninput="syncCornerHex('adm-corner-bl','adm-hex-corner-bl')" placeholder="#DDD6FE" style="font-family:monospace;font-size:11px;padding:4px 6px">
+                </div>
+              </div>
+
+              <!-- BOTTOM-RIGHT -->
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <i class="ti ti-arrow-down-right" style="font-size:12px"></i> Inf. Derecha (BR)
+                </label>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="color" id="adm-corner-br" value="${curCornerBR}" oninput="syncCornerPicker('adm-corner-br','adm-hex-corner-br')" style="width:36px;height:32px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                  <input class="form-input" type="text" id="adm-hex-corner-br" value="${curCornerBR}" oninput="syncCornerHex('adm-corner-br','adm-hex-corner-br')" placeholder="#CFFAFE" style="font-family:monospace;font-size:11px;padding:4px 6px">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ESQUINAS TEMA OSCURO -->
+          <div style="background:var(--surface);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div style="font-weight:700;font-size:13px;color:var(--accent);display:flex;align-items:center;gap:6px">
+                <i class="ti ti-moon"></i> Esquinas en Modo Oscuro (Dark)
+              </div>
+              <button type="button" class="btn-sm" onclick="autoGenerateDarkCorners()" style="font-size:11px;padding:3px 8px;display:flex;align-items:center;gap:4px" title="Genera versiones oscuras automáticas basadas en el tema claro">
+                <i class="ti ti-wand"></i> Auto-generar
+              </button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <!-- DARK TOP-LEFT -->
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <i class="ti ti-arrow-up-left" style="font-size:12px"></i> Sup. Izquierda (TL)
+                </label>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="color" id="adm-dark-corner-tl" value="${curDarkCornerTL}" oninput="syncCornerPicker('adm-dark-corner-tl','adm-hex-dark-corner-tl')" style="width:36px;height:32px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                  <input class="form-input" type="text" id="adm-hex-dark-corner-tl" value="${curDarkCornerTL}" oninput="syncCornerHex('adm-dark-corner-tl','adm-hex-dark-corner-tl')" placeholder="#381E05" style="font-family:monospace;font-size:11px;padding:4px 6px">
+                </div>
+              </div>
+
+              <!-- DARK TOP-RIGHT -->
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <i class="ti ti-arrow-up-right" style="font-size:12px"></i> Sup. Derecha (TR)
+                </label>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="color" id="adm-dark-corner-tr" value="${curDarkCornerTR}" oninput="syncCornerPicker('adm-dark-corner-tr','adm-hex-dark-corner-tr')" style="width:36px;height:32px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                  <input class="form-input" type="text" id="adm-hex-dark-corner-tr" value="${curDarkCornerTR}" oninput="syncCornerHex('adm-dark-corner-tr','adm-hex-dark-corner-tr')" placeholder="#271406" style="font-family:monospace;font-size:11px;padding:4px 6px">
+                </div>
+              </div>
+
+              <!-- DARK BOTTOM-LEFT -->
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <i class="ti ti-arrow-down-left" style="font-size:12px"></i> Inf. Izquierda (BL)
+                </label>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="color" id="adm-dark-corner-bl" value="${curDarkCornerBL}" oninput="syncCornerPicker('adm-dark-corner-bl','adm-hex-dark-corner-bl')" style="width:36px;height:32px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                  <input class="form-input" type="text" id="adm-hex-dark-corner-bl" value="${curDarkCornerBL}" oninput="syncCornerHex('adm-dark-corner-bl','adm-hex-dark-corner-bl')" placeholder="#1E1035" style="font-family:monospace;font-size:11px;padding:4px 6px">
+                </div>
+              </div>
+
+              <!-- DARK BOTTOM-RIGHT -->
+              <div class="form-group" style="margin:0">
+                <label class="form-label" style="font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <i class="ti ti-arrow-down-right" style="font-size:12px"></i> Inf. Derecha (BR)
+                </label>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <input type="color" id="adm-dark-corner-br" value="${curDarkCornerBR}" oninput="syncCornerPicker('adm-dark-corner-br','adm-hex-dark-corner-br')" style="width:36px;height:32px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
+                  <input class="form-input" type="text" id="adm-hex-dark-corner-br" value="${curDarkCornerBR}" oninput="syncCornerHex('adm-dark-corner-br','adm-hex-dark-corner-br')" placeholder="#06282E" style="font-family:monospace;font-size:11px;padding:4px 6px">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR EN VIVO DEL DEGRADÉ DE 4 PUNTAS -->
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px">
+            <label class="form-label" style="font-size:11px;font-weight:700;margin:0">
+              <i class="ti ti-eye"></i> Simulador en Tiempo Real del Degradé
+            </label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:2px">
+                <button type="button" id="corner-prev-mode-light" onclick="setCornerPreviewTheme('light')" style="border:none;background:var(--primary);color:white;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer">Modo Claro</button>
+                <button type="button" id="corner-prev-mode-dark" onclick="setCornerPreviewTheme('dark')" style="border:none;background:transparent;color:var(--text);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer">Modo Oscuro</button>
+              </div>
+              <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;color:var(--text2)">
+                <input type="checkbox" id="adm-corner-live-sync" checked onchange="updateLiveCornerPreview()">
+                <span>Reflejar en pantalla en vivo</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="adm-corner-preview-canvas" style="position:relative;height:180px;border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:inset 0 0 20px rgba(0,0,0,0.06);transition:all .3s ease">
+            <!-- 4 Corner badges -->
+            <div id="badge-tl" style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.6);color:white;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700;font-family:monospace;backdrop-filter:blur(4px);display:flex;align-items:center;gap:4px">
+              <span id="dot-tl" style="width:8px;height:8px;border-radius:50%;display:inline-block"></span> TL: <span id="label-tl"></span>
+            </div>
+            <div id="badge-tr" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);color:white;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700;font-family:monospace;backdrop-filter:blur(4px);display:flex;align-items:center;gap:4px">
+              <span id="dot-tr" style="width:8px;height:8px;border-radius:50%;display:inline-block"></span> TR: <span id="label-tr"></span>
+            </div>
+            <div id="badge-bl" style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.6);color:white;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700;font-family:monospace;backdrop-filter:blur(4px);display:flex;align-items:center;gap:4px">
+              <span id="dot-bl" style="width:8px;height:8px;border-radius:50%;display:inline-block"></span> BL: <span id="label-bl"></span>
+            </div>
+            <div id="badge-br" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.6);color:white;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700;font-family:monospace;backdrop-filter:blur(4px);display:flex;align-items:center;gap:4px">
+              <span id="dot-br" style="width:8px;height:8px;border-radius:50%;display:inline-block"></span> BR: <span id="label-br"></span>
+            </div>
+
+            <!-- Mini simulated UI in center -->
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,0.08);text-align:center;max-width:260px;width:90%">
+              <div style="font-weight:800;font-size:12px;color:var(--text);margin-bottom:2px">OPPROS Preview</div>
+              <div style="font-size:10px;color:var(--text3);margin-bottom:8px">Visualización con degradé activo</div>
+              <div style="display:flex;gap:6px;justify-content:center">
+                <span style="background:var(--primary);color:white;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px">Votar</span>
+                <span style="background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px">Ver Stats</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn-primary-sm" type="button" onclick="saveAdminCustomTheme()" style="padding:10px 20px;font-size:13px">
+          <i class="ti ti-check"></i> Aplicar y Guardar Tema Global
+        </button>
+        <button class="btn-sm" type="button" onclick="resetAdminThemeToDefault()" style="padding:10px 16px;font-size:13px">
+          <i class="ti ti-refresh"></i> Restablecer por defecto
+        </button>
+        <span id="adm-theme-status" style="font-size:12px;font-weight:600;color:var(--success)"></span>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
 // RENDER PROFILE SCREEN
 // ============================================================
 let _renderingProfile = false;
@@ -319,265 +941,24 @@ async function _doRenderProfile(targetUid) {
     `;
   }
 
+  let adminHeroTabHtml = '';
+  if (isOwn && isSA) {
+    adminHeroTabHtml = `
+      <div id="ptab-content-adminhero" class="ptab-content">
+        <div id="profile-admin-hero-container"></div>
+      </div>
+    `;
+  }
+
   let adminThemeTabHtml = '';
   if (isOwn && isSA) {
-    let currentSavedStyle = 'classic';
+    let savedCfg = {};
     try {
-      const savedCfg = JSON.parse(localStorage.getItem('oppros_admin_theme') || '{}');
-      if (savedCfg.uiStyle) currentSavedStyle = savedCfg.uiStyle;
+      savedCfg = JSON.parse(localStorage.getItem('oppros_admin_theme') || '{}');
     } catch(e) {}
-
-    const presetButtonsHtml = Object.entries(ADMIN_THEME_PRESETS).map(([key, p]) => `
-      <button class="theme-preset-btn" onclick="applyAdminPreset('${key}')" style="padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:transform .15s ease">
-        <div style="position:relative;width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.15)">
-          <div style="position:absolute;inset:0 50% 0 0;background:${p.light.primary}"></div>
-          <div style="position:absolute;inset:0 0 0 50%;background:${p.dark.primary}"></div>
-        </div>
-        <div>
-          <div style="font-weight:700;font-size:13px;color:var(--text)">${escapeHtml(p.name)}</div>
-          <div style="font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(p.desc)}</div>
-        </div>
-      </button>
-    `).join('');
-
     adminThemeTabHtml = `
       <div id="ptab-content-admintheme" class="ptab-content">
-        <div class="analysis-card" style="border:1.5px solid var(--primary);padding:1.5rem">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px">
-            <div>
-              <h3 style="font-size:1.2rem;display:flex;align-items:center;gap:8px;margin:0">
-                <i class="ti ti-palette" style="color:var(--primary)"></i> Creador de Paletas & Presets Globales
-              </h3>
-              <p class="text-muted" style="font-size:12px;margin-top:4px">
-                Exclusivo para Administradores. Elegí entre 15 paletas de colores con adaptación automática a Tema Claro y Oscuro, o creá tus propias combinaciones.
-              </p>
-            </div>
-            <span style="background:var(--primary-light);color:var(--primary);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700">
-              <i class="ti ti-lock"></i> Exclusivo Admin
-            </span>
-          </div>
-
-          <!-- SELECTOR DE SISTEMA DE DISEÑO / ESTILOS -->
-          <div style="margin-bottom:2rem;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.25rem">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
-              <div>
-                <label class="form-label" style="font-weight:800;font-size:14px;margin:0;display:flex;align-items:center;gap:6px;color:var(--text)">
-                  <i class="ti ti-layout-grid" style="color:var(--primary)"></i> Arquitectura Visual & Sistema de Diseño
-                </label>
-                <p class="text-muted" style="font-size:12px;margin:3px 0 0">
-                  Cambiá la apariencia del Home, botones y tarjetas para toda la plataforma con estéticas de nivel profesional.
-                </p>
-              </div>
-              <span id="adm-active-style-badge" style="background:var(--surface2);color:var(--text);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--border)">
-                Estilo activo: ${currentSavedStyle === 'linear' ? 'Linear Craft' : currentSavedStyle === 'stripe' ? 'Stripe Studio' : currentSavedStyle === 'obsidian' ? 'Obsidian Studio' : currentSavedStyle === 'nova' ? 'Nova Studio' : 'OPPROS Classic'}
-              </span>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:14px" id="adm-style-cards-container">
-              <!-- Linear Craft -->
-              <div class="adm-style-card" id="style-card-linear" onclick="selectAdminUiStyle('linear')" style="border:2px solid ${currentSavedStyle === 'linear' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'linear' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'linear' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
-                    <i class="ti ti-terminal-2" style="color:var(--primary)"></i> Linear / Raycast Craft
-                  </span>
-                  <span class="style-card-check" style="display:${currentSavedStyle === 'linear' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
-                </div>
-                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
-                  Minimalismo técnico, micro-bordes reflectantes, cuadrícula sutil en el fondo y botones táctiles biselados.
-                </p>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Bisel Táctil</span>
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Grid Reticular</span>
-                </div>
-              </div>
-
-              <!-- Stripe Studio -->
-              <div class="adm-style-card" id="style-card-stripe" onclick="selectAdminUiStyle('stripe')" style="border:2px solid ${currentSavedStyle === 'stripe' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'stripe' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'stripe' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
-                    <i class="ti ti-brand-stripe" style="color:var(--accent)"></i> Stripe Studio
-                  </span>
-                  <span class="style-card-check" style="display:${currentSavedStyle === 'stripe' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
-                </div>
-                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
-                  Corporativo FinTech de alta gama, gradientes mesh orgánicos, tipografía fluida y relieve físico real en botones.
-                </p>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Relieve Físico</span>
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Mesh Gradient</span>
-                </div>
-              </div>
-
-              <!-- Oppros Classic -->
-              <div class="adm-style-card" id="style-card-classic" onclick="selectAdminUiStyle('classic')" style="border:2px solid ${currentSavedStyle === 'classic' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'classic' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'classic' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
-                    <i class="ti ti-sparkles" style="color:#AF3809"></i> OPPROS Classic
-                  </span>
-                  <span class="style-card-check" style="display:${currentSavedStyle === 'classic' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
-                </div>
-                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
-                  El diseño original de OPPROS con degradado diagonal a 135°, patrones geométricos y tarjetas clásicas.
-                </p>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Estilo Original</span>
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Patrones SVG</span>
-                </div>
-              </div>
-
-              <!-- Obsidian Studio ULTRA PRO -->
-              <div class="adm-style-card" id="style-card-obsidian" onclick="selectAdminUiStyle('obsidian')" style="border:2px solid ${currentSavedStyle === 'obsidian' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'obsidian' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'obsidian' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease;position:relative;overflow:hidden">
-                <div style="position:absolute;top:0;right:0;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;font-size:9px;font-weight:800;padding:2px 7px;border-radius:0 10px 0 6px;letter-spacing:0.08em;text-transform:uppercase">ULTRA PRO</div>
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
-                    <i class="ti ti-galaxy" style="color:var(--accent)"></i> Obsidian Studio
-                  </span>
-                  <span class="style-card-check" style="display:${currentSavedStyle === 'obsidian' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
-                </div>
-                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
-                  Aurora cinemática, tipografía con degradado, tarjetas Neo-Bento con reflejo láser y FAQ de alta gama. El estilo más premium.
-                </p>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Aurora Glow</span>
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Neo-Bento</span>
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Texto Gradiente</span>
-                </div>
-              </div>
-              <!-- Nova Studio -->
-              <div class="adm-style-card" id="style-card-nova" onclick="selectAdminUiStyle('nova')" style="border:2px solid ${currentSavedStyle === 'nova' ? 'var(--primary)' : 'var(--border)'};border-radius:12px;padding:14px;cursor:pointer;background:${currentSavedStyle === 'nova' ? 'var(--surface)' : 'var(--surface2)'};box-shadow:${currentSavedStyle === 'nova' ? '0 0 0 1px var(--primary), 0 4px 12px rgba(0,0,0,0.08)' : 'none'};transition:all .2s ease;position:relative;overflow:hidden">
-                <div style="position:absolute;top:0;right:0;background:var(--text);color:var(--bg);font-size:9px;font-weight:800;padding:2px 7px;border-radius:0 10px 0 0;letter-spacing:0.08em;text-transform:uppercase">NUEVO</div>
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                  <span style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
-                    <i class="ti ti-layout-columns" style="color:var(--primary)"></i> Nova Studio
-                  </span>
-                  <span class="style-card-check" style="display:${currentSavedStyle === 'nova' ? 'inline-flex' : 'none'};color:var(--success)"><i class="ti ti-circle-check-filled"></i></span>
-                </div>
-                <p style="font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4">
-                  Layout editorial de dos columnas, tipografía de gran escala, feed masonry, botones angulares y micro-animaciones secuenciales.
-                </p>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">2 Columnas</span>
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Masonry Feed</span>
-                  <span style="font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,0.05);border:1px solid var(--border)">Editorial</span>
-                </div>
-              </div>
-            </div>
-            <input type="hidden" id="adm-selected-ui-style" value="${currentSavedStyle}">
-          </div>
-
-          <div style="margin-bottom:2rem">
-            <label class="form-label" style="font-weight:700;margin-bottom:10px;display:block">
-              <i class="ti ti-swatch"></i> Colección de 15 Paletas Predefinidas (Modo Claro & Oscuro)
-            </label>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));gap:12px">
-              ${presetButtonsHtml}
-            </div>
-          </div>
-
-          <div style="background:var(--surface2);padding:1.5rem;border-radius:16px;border:1px solid var(--border);margin-bottom:1.5rem">
-            <h4 style="font-size:1rem;font-weight:700;margin:0 0 1rem;color:var(--text);display:flex;align-items:center;gap:6px">
-              <i class="ti ti-color-filter" style="color:var(--accent)"></i> Creador de Paletas Personalizadas
-            </h4>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:1.25rem;margin-bottom:1.5rem">
-              <div style="background:var(--surface);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
-                <div style="font-weight:700;font-size:13px;color:var(--primary);margin-bottom:12px;display:flex;align-items:center;gap:6px">
-                  <i class="ti ti-sun"></i> Paleta Tema Claro (Light)
-                </div>
-                <div class="form-group" style="margin-bottom:12px">
-                  <label class="form-label" style="font-size:11px">Color Principal (--primary)</label>
-                  <div style="display:flex;gap:6px;align-items:center">
-                    <input type="color" id="adm-color-primary" value="#C86A08" oninput="syncColorFromPicker('adm-color-primary','adm-hex-primary'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
-                    <input class="form-input" type="text" id="adm-hex-primary" value="#C86A08" oninput="syncPickerFromHex('adm-color-primary','adm-hex-primary'); updateLivePalettePreview()" placeholder="#C86A08" style="font-family:monospace;font-size:12px">
-                  </div>
-                </div>
-
-                <div class="form-group" style="margin-bottom:12px">
-                  <label class="form-label" style="font-size:11px">Fondo General (--bg)</label>
-                  <div style="display:flex;gap:6px;align-items:center">
-                    <input type="color" id="adm-color-bg" value="#F7F5F0" oninput="syncColorFromPicker('adm-color-bg','adm-hex-bg'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
-                    <input class="form-input" type="text" id="adm-hex-bg" value="#F7F5F0" oninput="syncPickerFromHex('adm-color-bg','adm-hex-bg'); updateLivePalettePreview()" placeholder="#F7F5F0" style="font-family:monospace;font-size:12px">
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" style="font-size:11px">Acento Secundario (--accent)</label>
-                  <div style="display:flex;gap:6px;align-items:center">
-                    <input type="color" id="adm-color-accent" value="#0C6E67" oninput="syncColorFromPicker('adm-color-accent','adm-hex-accent'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
-                    <input class="form-input" type="text" id="adm-hex-accent" value="#0C6E67" oninput="syncPickerFromHex('adm-color-accent','adm-hex-accent'); updateLivePalettePreview()" placeholder="#0C6E67" style="font-family:monospace;font-size:12px">
-                  </div>
-                </div>
-              </div>
-
-              <div style="background:var(--surface);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
-                <div style="font-weight:700;font-size:13px;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:6px">
-                  <i class="ti ti-moon"></i> Paleta Tema Oscuro (Dark)
-                </div>
-                <div class="form-group" style="margin-bottom:12px">
-                  <label class="form-label" style="font-size:11px">Color Principal Oscuro (--dark-primary)</label>
-                  <div style="display:flex;gap:6px;align-items:center">
-                    <input type="color" id="adm-color-dark-primary" value="#E07A0B" oninput="syncColorFromPicker('adm-color-dark-primary','adm-hex-dark-primary'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
-                    <input class="form-input" type="text" id="adm-hex-dark-primary" value="#E07A0B" oninput="syncPickerFromHex('adm-color-dark-primary','adm-hex-dark-primary'); updateLivePalettePreview()" placeholder="#E07A0B" style="font-family:monospace;font-size:12px">
-                  </div>
-                </div>
-
-                <div class="form-group" style="margin-bottom:12px">
-                  <label class="form-label" style="font-size:11px">Fondo General Oscuro (--dark-bg)</label>
-                  <div style="display:flex;gap:6px;align-items:center">
-                    <input type="color" id="adm-color-dark-bg" value="#12100E" oninput="syncColorFromPicker('adm-color-dark-bg','adm-hex-dark-bg'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
-                    <input class="form-input" type="text" id="adm-hex-dark-bg" value="#12100E" oninput="syncPickerFromHex('adm-color-dark-bg','adm-hex-dark-bg'); updateLivePalettePreview()" placeholder="#12100E" style="font-family:monospace;font-size:12px">
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" style="font-size:11px">Acento Secundario Oscuro (--dark-accent)</label>
-                  <div style="display:flex;gap:6px;align-items:center">
-                    <input type="color" id="adm-color-dark-accent" value="#18A398" oninput="syncColorFromPicker('adm-color-dark-accent','adm-hex-dark-accent'); updateLivePalettePreview()" style="width:38px;height:34px;padding:2px;border-radius:6px;border:1px solid var(--border);cursor:pointer">
-                    <input class="form-input" type="text" id="adm-hex-dark-accent" value="#18A398" oninput="syncPickerFromHex('adm-color-dark-accent','adm-hex-dark-accent'); updateLivePalettePreview()" placeholder="#18A398" style="font-family:monospace;font-size:12px">
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div style="margin-bottom:1rem">
-              <label class="form-label" style="font-size:11px;font-weight:700;margin-bottom:6px;display:block">Vista Previa de la Paleta Creada</label>
-              <div id="adm-live-preview-box" style="padding:1rem;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--border)">
-                <div style="display:flex;align-items:center;gap:8px">
-                  <button id="adm-preview-btn-primary" style="padding:8px 14px;border-radius:8px;border:none;font-weight:700;font-size:12px;color:white">Botón Principal</button>
-                  <button id="adm-preview-btn-accent" style="padding:8px 14px;border-radius:8px;border:none;font-weight:700;font-size:12px;color:white">Botón Acento</button>
-                </div>
-                <span id="adm-preview-badge" style="padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">Insignia de Estado</span>
-              </div>
-            </div>
-
-            <div style="margin-bottom:1.5rem">
-              <label class="form-label" style="font-size:11px;font-weight:700;margin-bottom:6px;display:block">
-                <i class="ti ti-grid-pattern"></i> Patrón de Fondo del Hero
-              </label>
-              <select id="adm-hero-pattern" class="form-select" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);font-size:13px">
-                <option value="none">Sin patrón (degradado limpio)</option>
-                <option value="dots">Lunares</option>
-                <option value="stripes">Rayas diagonales</option>
-                <option value="squares">Cuadrados</option>
-                <option value="hearts">Corazones</option>
-                <option value="leaves">Hojas</option>
-                <option value="waves">Ondas</option>
-                <option value="triangles">Triángulos</option>
-                <option value="hexagons">Hexágonos</option>
-              </select>
-            </div>
-          </div>
-
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button class="btn-primary-sm" onclick="saveAdminCustomTheme()" style="padding:10px 20px;font-size:13px">
-              <i class="ti ti-check"></i> Aplicar y Guardar Tema Global
-            </button>
-            <button class="btn-sm" onclick="resetAdminThemeToDefault()" style="padding:10px 16px;font-size:13px">
-              <i class="ti ti-refresh"></i> Restablecer por defecto
-            </button>
-            <span id="adm-theme-status" style="font-size:12px;font-weight:600;color:var(--success)"></span>
-          </div>
-        </div>
+        ${buildThemeCustomizerInnerHtml(savedCfg)}
       </div>
     `;
   }
@@ -634,14 +1015,15 @@ async function _doRenderProfile(targetUid) {
       <i class="ti ti-settings"></i> ${t('profile.settings')}
     </button>
     ${isSA ? `
+    <button class="profile-tab profile-tab-accent" id="ptab-adminhero" onclick="switchProfileTab('adminhero')">
+      <i class="ti ti-home-star" style="color:var(--primary)"></i> Encuesta del Hero
+    </button>
     <button class="profile-tab profile-tab-accent" id="ptab-admintheme" onclick="switchProfileTab('admintheme')">
       <i class="ti ti-palette" style="color:var(--accent)"></i> ${t('profile.themeCustomizer')}
     </button>
-    ` : ''}
-    ${isSA ? `
-      <button class="profile-tab profile-tab-sa" id="ptab-superadmin" onclick="switchProfileTab('superadmin')">
-        <i class="ti ti-shield-lock" style="color:var(--primary)"></i> ${t('profile.superadmin')}
-      </button>
+    <button class="profile-tab profile-tab-sa" id="ptab-superadmin" onclick="switchProfileTab('superadmin')">
+      <i class="ti ti-shield-lock" style="color:var(--primary)"></i> ${t('profile.superadmin')}
+    </button>
     ` : ''}
   ` : '';
 
@@ -721,6 +1103,9 @@ async function _doRenderProfile(targetUid) {
 
       <!-- TAB: Configuración -->
       ${settingsTabHtml}
+
+      <!-- TAB: Encuesta del Hero (Exclusivo Admin) -->
+      ${adminHeroTabHtml}
 
       <!-- TAB: Personalización de Tema App (Exclusivo Admin) -->
       ${adminThemeTabHtml}
@@ -1282,6 +1667,18 @@ window.switchProfileTab = function(tab) {
     } catch (_) {}
   }
   if (tabContent) tabContent.classList.add('active');
+  if (tab === 'adminhero') {
+    setTimeout(() => {
+      const container = document.getElementById('profile-admin-hero-container');
+      if (container && window.renderAdminHero) window.renderAdminHero(container);
+    }, 40);
+  }
+  if (tab === 'admintheme') {
+    setTimeout(() => {
+      if (window.updateLivePalettePreview) window.updateLivePalettePreview();
+      if (window.updateLiveCornerPreview) window.updateLiveCornerPreview();
+    }, 40);
+  }
 };
 
 // ============================================================
@@ -1499,7 +1896,13 @@ export function renderNavUser(user) {
   const navRight = document.getElementById('nav-user-area');
   if (!navRight) return;
   if (user) {
+    const isSA = typeof isAdmin === 'function' ? isAdmin() : false;
     navRight.innerHTML = `
+      ${isSA ? `
+      <button class="nav-btn" onclick="openAdminPanel('hero')" style="border:1.5px solid var(--primary);color:var(--primary);font-weight:700;display:inline-flex;align-items:center;gap:6px" title="Abrir Panel de Administración">
+        <i class="ti ti-shield-lock"></i><span class="nav-txt"> Panel Admin</span>
+      </button>
+      ` : ''}
       <button class="nav-btn primary" onclick="requireLoginThenCreate()" title="Nueva encuesta"><i class="ti ti-plus"></i><span class="nav-txt" data-i18n="nav.createSurvey"> ${t('nav.createSurvey')}</span></button>
       <img src="${user.photoURL||''}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
         style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--border);cursor:pointer;flex-shrink:0"
@@ -1566,106 +1969,16 @@ window.doUserLogout        = doUserLogout;
 window.renderProfileScreen = renderProfileScreen;
 
 // ============================================================
-// ADMIN THEME CUSTOMIZER HANDLERS & 15 PRESETS (LIGHT / DARK)
+// ADMIN THEME & 4-CORNER DEGRADE INTERACTIVE HANDLERS
 // ============================================================
-window.ADMIN_THEME_PRESETS = {
-  amber: {
-    name: 'Amber Sand',
-    desc: 'Cálido, arena y terracota',
-    light: { primary: '#C86A08', bg: '#F7F5F0', accent: '#0C6E67' },
-    dark:  { primary: '#E07A0B', bg: '#12100E', accent: '#18A398' }
-  },
-  emerald: {
-    name: 'Emerald Teal',
-    desc: 'Menta, esmeralda y selva',
-    light: { primary: '#0D9488', bg: '#F4F9F8', accent: '#047857' },
-    dark:  { primary: '#2DD4BF', bg: '#091716', accent: '#10B981' }
-  },
-  violet: {
-    name: 'Royal Violet',
-    desc: 'Púrpura real e índigo',
-    light: { primary: '#7C3AED', bg: '#F8F6FF', accent: '#4F46E5' },
-    dark:  { primary: '#A78BFA', bg: '#110E1C', accent: '#6366F1' }
-  },
-  rose: {
-    name: 'Crimson Rose',
-    desc: 'Carmesí elegante y rosa',
-    light: { primary: '#E11D48', bg: '#FAF5F6', accent: '#9F1239' },
-    dark:  { primary: '#FB7185', bg: '#1C0D12', accent: '#F43F5E' }
-  },
-  ocean: {
-    name: 'Oceanic Azure',
-    desc: 'Azul marino y turquesa',
-    light: { primary: '#0284C7', bg: '#F0F9FF', accent: '#0369A1' },
-    dark:  { primary: '#38BDF8', bg: '#091926', accent: '#0EA5E9' }
-  },
-  obsidian: {
-    name: 'Nordic Slate',
-    desc: 'Grafito minimalista y pizarra',
-    light: { primary: '#475569', bg: '#F8FAFC', accent: '#334155' },
-    dark:  { primary: '#94A3B8', bg: '#0F172A', accent: '#64748B' }
-  },
-  sunset: {
-    name: 'Sunset Orange',
-    desc: 'Naranja atardecer y coral',
-    light: { primary: '#EA580C', bg: '#FFF7ED', accent: '#C2410C' },
-    dark:  { primary: '#FB923C', bg: '#1A0D06', accent: '#F97316' }
-  },
-  cyberpunk: {
-    name: 'Cyberpunk Neon',
-    desc: 'Neón magenta y cian',
-    light: { primary: '#D946EF', bg: '#FDF4FF', accent: '#06B6D4' },
-    dark:  { primary: '#F0ABFC', bg: '#190B1E', accent: '#22D3EE' }
-  },
-  forest: {
-    name: 'Forest Sage',
-    desc: 'Verde oliva y salvia',
-    light: { primary: '#4D7C0F', bg: '#F7FEE7', accent: '#3F6212' },
-    dark:  { primary: '#A3E635', bg: '#0E1605', accent: '#84CC16' }
-  },
-  indigo: {
-    name: 'Indigo Night',
-    desc: 'Índigo medianoche y azul',
-    light: { primary: '#4338CA', bg: '#EEF2FF', accent: '#3730A3' },
-    dark:  { primary: '#818CF8', bg: '#0C0F24', accent: '#6366F1' }
-  },
-  lavender: {
-    name: 'Pastel Lavender',
-    desc: 'Lavanda suave y durazno',
-    light: { primary: '#9333EA', bg: '#FAF5FF', accent: '#C084FC' },
-    dark:  { primary: '#C084FC', bg: '#180D26', accent: '#E9D5FF' }
-  },
-  gold: {
-    name: 'Golden Luxury',
-    desc: 'Dorado imperial y moka',
-    light: { primary: '#B45309', bg: '#FEFCE8', accent: '#854D0E' },
-    dark:  { primary: '#FACC15', bg: '#171407', accent: '#EAB308' }
-  },
-  coral: {
-    name: 'Coral Reef',
-    desc: 'Coral vívido y espuma marina',
-    light: { primary: '#F43F5E', bg: '#FFF1F2', accent: '#0D9488' },
-    dark:  { primary: '#FDA4AF', bg: '#1E0B10', accent: '#2DD4BF' }
-  },
-  coffee: {
-    name: 'Coffee Mocha',
-    desc: 'Café moka y grano toscano',
-    light: { primary: '#78350F', bg: '#FFFBEB', accent: '#92400E' },
-    dark:  { primary: '#F59E0B', bg: '#1A120B', accent: '#D97706' }
-  },
-  monochrome: {
-    name: 'Monochrome Luxe',
-    desc: 'Blanco y negro alto contraste',
-    light: { primary: '#18181B', bg: '#FAFAFA', accent: '#27272A' },
-    dark:  { primary: '#F4F4F5', bg: '#09090B', accent: '#E4E4E7' }
-  }
-};
+let _currentCornerPreviewTheme = 'light';
 
 window.syncColorFromPicker = function(colorId, hexId) {
   const picker = document.getElementById(colorId);
   const hex = document.getElementById(hexId);
   if (picker && hex) {
     hex.value = picker.value.toUpperCase();
+    if (window.updateLivePalettePreview) window.updateLivePalettePreview();
   }
 };
 
@@ -1675,9 +1988,104 @@ window.syncPickerFromHex = function(colorId, hexId) {
   if (picker && hex) {
     let val = hex.value.trim();
     if (!val.startsWith('#')) val = '#' + val;
-    if (/^#([0-9A-F]{3}){1,2}$/i.test(val)) {
+    if (/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(val)) {
       picker.value = val;
+      if (window.updateLivePalettePreview) window.updateLivePalettePreview();
     }
+  }
+};
+
+window.syncCornerPicker = function(colorId, hexId) {
+  const picker = document.getElementById(colorId);
+  const hex = document.getElementById(hexId);
+  if (picker && hex) {
+    hex.value = picker.value.toUpperCase();
+    if (window.updateLiveCornerPreview) window.updateLiveCornerPreview();
+  }
+};
+
+window.syncCornerHex = function(colorId, hexId) {
+  const picker = document.getElementById(colorId);
+  const hex = document.getElementById(hexId);
+  if (picker && hex) {
+    let val = hex.value.trim();
+    if (!val.startsWith('#')) val = '#' + val;
+    if (/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(val)) {
+      picker.value = val;
+      if (window.updateLiveCornerPreview) window.updateLiveCornerPreview();
+    }
+  }
+};
+
+window.setCornerPreviewTheme = function(theme) {
+  _currentCornerPreviewTheme = theme;
+  const btnL = document.getElementById('corner-prev-mode-light');
+  const btnD = document.getElementById('corner-prev-mode-dark');
+  if (btnL && btnD) {
+    if (theme === 'dark') {
+      btnD.style.background = 'var(--accent)';
+      btnD.style.color = 'white';
+      btnL.style.background = 'transparent';
+      btnL.style.color = 'var(--text)';
+    } else {
+      btnL.style.background = 'var(--primary)';
+      btnL.style.color = 'white';
+      btnD.style.background = 'transparent';
+      btnD.style.color = 'var(--text)';
+    }
+  }
+  if (window.updateLiveCornerPreview) window.updateLiveCornerPreview(theme);
+};
+
+window.toggleCornerGradient = function(enabled) {
+  const root = document.documentElement;
+  if (!enabled) {
+    root.removeAttribute('data-corner-gradient');
+  } else {
+    if (window.updateLiveCornerPreview) window.updateLiveCornerPreview();
+  }
+};
+
+window.autoGenerateDarkCorners = function() {
+  const tl = document.getElementById('adm-hex-corner-tl')?.value || document.getElementById('adm-corner-tl')?.value || '#FDE68A';
+  const tr = document.getElementById('adm-hex-corner-tr')?.value || document.getElementById('adm-corner-tr')?.value || '#FED7AA';
+  const bl = document.getElementById('adm-hex-corner-bl')?.value || document.getElementById('adm-corner-bl')?.value || '#DDD6FE';
+  const br = document.getElementById('adm-hex-corner-br')?.value || document.getElementById('adm-corner-br')?.value || '#CFFAFE';
+
+  function darken(hex) {
+    let c = hex.replace('#', '').trim();
+    if (c.length === 3) c = c.split('').map(x => x + x).join('');
+    const num = parseInt(c, 16);
+    if (isNaN(num)) return '#1A1A1A';
+    // Factor 0.22 para lograr tonos profundos y ricos
+    const r = Math.round(((num >> 16) & 255) * 0.22);
+    const g = Math.round(((num >> 8) & 255) * 0.22);
+    const b = Math.round((num & 255) * 0.22);
+    return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  const dTL = darken(tl);
+  const dTR = darken(tr);
+  const dBL = darken(bl);
+  const dBR = darken(br);
+
+  const setVal = (colorId, hexId, val) => {
+    const p = document.getElementById(colorId);
+    const h = document.getElementById(hexId);
+    if (p) p.value = val;
+    if (h) h.value = val.toUpperCase();
+  };
+
+  setVal('adm-dark-corner-tl', 'adm-hex-dark-corner-tl', dTL);
+  setVal('adm-dark-corner-tr', 'adm-hex-dark-corner-tr', dTR);
+  setVal('adm-dark-corner-bl', 'adm-hex-dark-corner-bl', dBL);
+  setVal('adm-dark-corner-br', 'adm-hex-dark-corner-br', dBR);
+
+  window.setCornerPreviewTheme('dark');
+  const status = document.getElementById('adm-theme-status');
+  if (status) {
+    status.textContent = '✓ Esquinas oscuras generadas automáticamente';
+    setTimeout(() => { status.textContent = ''; }, 3000);
   }
 };
 
@@ -1698,6 +2106,66 @@ window.updateLivePalettePreview = function() {
     badge.style.background = p1 + '22';
     badge.style.color = p1;
     badge.style.border = `1px solid ${p1}44`;
+  }
+};
+
+window.updateLiveCornerPreview = function(forcedTheme) {
+  const theme = forcedTheme || _currentCornerPreviewTheme || 'light';
+  const isDark = theme === 'dark';
+
+  let tl, tr, bl, br, bg;
+  if (isDark) {
+    tl = document.getElementById('adm-dark-corner-tl')?.value || document.getElementById('adm-hex-dark-corner-tl')?.value || '#381E05';
+    tr = document.getElementById('adm-dark-corner-tr')?.value || document.getElementById('adm-hex-dark-corner-tr')?.value || '#271406';
+    bl = document.getElementById('adm-dark-corner-bl')?.value || document.getElementById('adm-hex-dark-corner-bl')?.value || '#1E1035';
+    br = document.getElementById('adm-dark-corner-br')?.value || document.getElementById('adm-hex-dark-corner-br')?.value || '#06282E';
+    bg = document.getElementById('adm-color-dark-bg')?.value || document.getElementById('adm-hex-dark-bg')?.value || '#12100E';
+  } else {
+    tl = document.getElementById('adm-corner-tl')?.value || document.getElementById('adm-hex-corner-tl')?.value || '#FDE68A';
+    tr = document.getElementById('adm-corner-tr')?.value || document.getElementById('adm-hex-corner-tr')?.value || '#FED7AA';
+    bl = document.getElementById('adm-corner-bl')?.value || document.getElementById('adm-hex-corner-bl')?.value || '#DDD6FE';
+    br = document.getElementById('adm-corner-br')?.value || document.getElementById('adm-hex-corner-br')?.value || '#CFFAFE';
+    bg = document.getElementById('adm-color-bg')?.value || document.getElementById('adm-hex-bg')?.value || '#F7F5F0';
+  }
+
+  const canvas = document.getElementById('adm-corner-preview-canvas');
+  if (canvas) {
+    canvas.style.backgroundColor = bg;
+    canvas.style.backgroundImage = `
+      radial-gradient(ellipse 70% 70% at 0% 0%, ${tl} 0%, transparent 70%),
+      radial-gradient(ellipse 70% 70% at 100% 0%, ${tr} 0%, transparent 70%),
+      radial-gradient(ellipse 70% 70% at 0% 100%, ${bl} 0%, transparent 70%),
+      radial-gradient(ellipse 70% 70% at 100% 100%, ${br} 0%, transparent 70%)
+    `;
+
+    const setBadge = (idDot, idLabel, color) => {
+      const dot = document.getElementById(idDot);
+      const lbl = document.getElementById(idLabel);
+      if (dot) dot.style.background = color;
+      if (lbl) lbl.textContent = color.toUpperCase();
+    };
+    setBadge('dot-tl', 'label-tl', tl);
+    setBadge('dot-tr', 'label-tr', tr);
+    setBadge('dot-bl', 'label-bl', bl);
+    setBadge('dot-br', 'label-br', br);
+  }
+
+  // Previsualización en vivo en toda la pantalla
+  const liveSync = document.getElementById('adm-corner-live-sync')?.checked;
+  const isCornerGradEnabled = document.getElementById('adm-corner-gradient-toggle')?.checked;
+  if (liveSync && isCornerGradEnabled) {
+    const root = document.documentElement;
+    const currentSiteTheme = root.getAttribute('data-theme') || 'light';
+    const activeTL = currentSiteTheme === 'dark' ? (document.getElementById('adm-dark-corner-tl')?.value || tl) : (document.getElementById('adm-corner-tl')?.value || tl);
+    const activeTR = currentSiteTheme === 'dark' ? (document.getElementById('adm-dark-corner-tr')?.value || tr) : (document.getElementById('adm-corner-tr')?.value || tr);
+    const activeBL = currentSiteTheme === 'dark' ? (document.getElementById('adm-dark-corner-bl')?.value || bl) : (document.getElementById('adm-corner-bl')?.value || bl);
+    const activeBR = currentSiteTheme === 'dark' ? (document.getElementById('adm-dark-corner-br')?.value || br) : (document.getElementById('adm-corner-br')?.value || br);
+
+    root.setAttribute('data-corner-gradient', 'true');
+    root.style.setProperty('--corner-tl', activeTL);
+    root.style.setProperty('--corner-tr', activeTR);
+    root.style.setProperty('--corner-bl', activeBL);
+    root.style.setProperty('--corner-br', activeBR);
   }
 };
 
@@ -1735,6 +2203,33 @@ window.applyAdminPreset = function(presetKey) {
   if (da2) da2.value = p.dark.accent;
 
   window.updateLivePalettePreview();
+  window.saveAdminCustomTheme();
+};
+
+window.applyCornerPreset = function(presetKey) {
+  const p = window.ADMIN_CORNER_PRESETS[presetKey] || window.ADMIN_CORNER_PRESETS.atardecer;
+
+  const setVal = (colorId, hexId, val) => {
+    const elColor = document.getElementById(colorId);
+    const elHex = document.getElementById(hexId);
+    if (elColor) elColor.value = val;
+    if (elHex) elHex.value = val.toUpperCase();
+  };
+
+  setVal('adm-corner-tl', 'adm-hex-corner-tl', p.light.tl);
+  setVal('adm-corner-tr', 'adm-hex-corner-tr', p.light.tr);
+  setVal('adm-corner-bl', 'adm-hex-corner-bl', p.light.bl);
+  setVal('adm-corner-br', 'adm-hex-corner-br', p.light.br);
+
+  setVal('adm-dark-corner-tl', 'adm-hex-dark-corner-tl', p.dark.tl);
+  setVal('adm-dark-corner-tr', 'adm-hex-dark-corner-tr', p.dark.tr);
+  setVal('adm-dark-corner-bl', 'adm-hex-dark-corner-bl', p.dark.bl);
+  setVal('adm-dark-corner-br', 'adm-hex-dark-corner-br', p.dark.br);
+
+  const toggle = document.getElementById('adm-corner-gradient-toggle');
+  if (toggle) toggle.checked = true;
+
+  window.updateLiveCornerPreview();
   window.saveAdminCustomTheme();
 };
 
@@ -1781,7 +2276,26 @@ window.saveAdminCustomTheme = async function() {
   const heroPattern = document.getElementById('adm-hero-pattern')?.value || 'none';
   const uiStyle     = document.getElementById('adm-selected-ui-style')?.value || 'classic';
 
-  const themeConfig = { primary, bg, accent, darkPrimary, darkBg, darkAccent, heroPattern, uiStyle };
+  const cornerGradientEnabled = document.getElementById('adm-corner-gradient-toggle')?.checked ?? false;
+  const cornerTL = document.getElementById('adm-hex-corner-tl')?.value || document.getElementById('adm-corner-tl')?.value || '#FDE68A';
+  const cornerTR = document.getElementById('adm-hex-corner-tr')?.value || document.getElementById('adm-corner-tr')?.value || '#FED7AA';
+  const cornerBL = document.getElementById('adm-hex-corner-bl')?.value || document.getElementById('adm-corner-bl')?.value || '#DDD6FE';
+  const cornerBR = document.getElementById('adm-hex-corner-br')?.value || document.getElementById('adm-corner-br')?.value || '#CFFAFE';
+
+  const darkCornerTL = document.getElementById('adm-hex-dark-corner-tl')?.value || document.getElementById('adm-dark-corner-tl')?.value || '#381E05';
+  const darkCornerTR = document.getElementById('adm-hex-dark-corner-tr')?.value || document.getElementById('adm-dark-corner-tr')?.value || '#271406';
+  const darkCornerBL = document.getElementById('adm-hex-dark-corner-bl')?.value || document.getElementById('adm-dark-corner-bl')?.value || '#1E1035';
+  const darkCornerBR = document.getElementById('adm-hex-dark-corner-br')?.value || document.getElementById('adm-dark-corner-br')?.value || '#06282E';
+
+  const themeConfig = { 
+    primary, bg, accent, 
+    darkPrimary, darkBg, darkAccent, 
+    heroPattern, uiStyle,
+    cornerGradientEnabled,
+    cornerTL, cornerTR, cornerBL, cornerBR,
+    darkCornerTL, darkCornerTR, darkCornerBL, darkCornerBR
+  };
+
   localStorage.setItem('oppros_admin_theme', JSON.stringify(themeConfig));
   applyGlobalThemeConfig(themeConfig);
 
@@ -1789,7 +2303,7 @@ window.saveAdminCustomTheme = async function() {
   try {
     await saveGlobalThemeToDb(themeConfig);
     if (status) {
-      status.textContent = '✓ Tema global guardado y aplicado a todos los usuarios';
+      status.textContent = '✓ Tema y degradé de 4 esquinas guardados y sincronizados globalmente';
       setTimeout(() => { status.textContent = ''; }, 3500);
     }
   } catch (e) {
@@ -1823,10 +2337,45 @@ export function applyGlobalThemeConfig(cfg) {
   if (cfg.darkBg)      root.style.setProperty('--theme-dark-bg', cfg.darkBg);
   if (cfg.darkAccent)  root.style.setProperty('--theme-dark-accent', cfg.darkAccent);
 
+  const isDark = (root.getAttribute('data-theme') || localStorage.getItem('oppros_theme')) === 'dark';
+  const cTL = isDark ? (cfg.darkCornerTL || cfg.cornerTL) : cfg.cornerTL;
+  const cTR = isDark ? (cfg.darkCornerTR || cfg.cornerTR) : cfg.cornerTR;
+  const cBL = isDark ? (cfg.darkCornerBL || cfg.cornerBL) : cfg.cornerBL;
+  const cBR = isDark ? (cfg.darkCornerBR || cfg.cornerBR) : cfg.cornerBR;
+
+  if (cfg.cornerGradientEnabled && (cTL || cTR || cBL || cBR)) {
+    root.setAttribute('data-corner-gradient', 'true');
+    if (cTL) root.style.setProperty('--corner-tl', cTL);
+    if (cTR) root.style.setProperty('--corner-tr', cTR);
+    if (cBL) root.style.setProperty('--corner-bl', cBL);
+    if (cBR) root.style.setProperty('--corner-br', cBR);
+  } else {
+    root.removeAttribute('data-corner-gradient');
+    root.style.removeProperty('--corner-tl');
+    root.style.removeProperty('--corner-tr');
+    root.style.removeProperty('--corner-bl');
+    root.style.removeProperty('--corner-br');
+  }
+
   if (cfg.heroPattern) root.setAttribute('data-hero-pattern', cfg.heroPattern);
   if (cfg.uiStyle) root.setAttribute('data-ui-style', cfg.uiStyle);
   else root.setAttribute('data-ui-style', 'classic');
 }
+window.applyGlobalThemeConfig = applyGlobalThemeConfig;
+
+export function renderThemeCustomizerInContainer(container) {
+  if (!container) return;
+  let savedCfg = {};
+  try {
+    savedCfg = JSON.parse(localStorage.getItem('oppros_admin_theme') || '{}');
+  } catch(e) {}
+  container.innerHTML = buildThemeCustomizerInnerHtml(savedCfg);
+  setTimeout(() => {
+    if (window.updateLivePalettePreview) window.updateLivePalettePreview();
+    if (window.updateLiveCornerPreview) window.updateLiveCornerPreview();
+  }, 50);
+}
+window.renderThemeCustomizerInContainer = renderThemeCustomizerInContainer;
 
 // Apply on load if saved
 try {

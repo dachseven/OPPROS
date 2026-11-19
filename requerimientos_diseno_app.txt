@@ -1,0 +1,119 @@
+================================================================================
+GUIA Y CUESTIONARIO DE DISENO Y ARQUITECTURA DE APP MOVIL
+================================================================================
+Objetivo: Completar este archivo con la informacion de tu idea para poder
+diseñar juntos la arquitectura, el modelo de datos, la UX y el roadmap de
+desarrollo paso a paso. Vos la programas, aca estructuramos toda la solucion.
+================================================================================
+
+--------------------------------------------------------------------------------
+1. VISION GENERAL Y OBJETIVO DEL PRODUCTO
+--------------------------------------------------------------------------------
+1.1. ¿Cual es el nombre (o nombre tentativo) de la app?
+     > 
+
+1.2. ¿Que problema principal resuelve y por que es necesaria?
+     > 
+
+1.3. ¿Quienes seran los usuarios finales? (Perfil, edad, contexto de uso):
+     > 
+
+1.4. ¿Esta app se relaciona con la plataforma actual ("oppros" / encuestas) 
+     o es un proyecto 100% independiente y desde cero?
+     > 
+
+--------------------------------------------------------------------------------
+2. PLATAFORMA Y PREFERENCIAS TECNICAS
+--------------------------------------------------------------------------------
+2.1. ¿En que sistemas operativos debe funcionar?
+     [ ] Solo Android
+     [ ] Solo iOS
+     [ ] Ambos (Cross-platform)
+
+2.2. ¿Que lenguaje / framework preferis o tenes pensado utilizar?
+     [ ] Flutter (Dart) - Recomendado si buscas multiplataforma rapido y fluido
+     [ ] React Native / Expo (JavaScript / TypeScript)
+     [ ] Android Nativo (Kotlin + Jetpack Compose)
+     [ ] Hibrido / Web Wrapper (Capacitor / Ionic sobre web existente)
+     [ ] No estoy seguro, quiero que me recomiendes segun el caso
+
+2.3. ¿Requisitos minimos de dispositivos? (gama baja, versiones minimas de OS):
+     > 
+
+--------------------------------------------------------------------------------
+3. ALCANCE FUNCIONAL (MVP: PRODUCTO MINIMO VIABLE)
+--------------------------------------------------------------------------------
+Enumera las 3 a 5 caracteristicas indispensables sin las cuales la app 
+no podria lanzarse (MVP):
+1. > 
+2. > 
+3. > 
+4. > 
+5. > 
+
+Funcionalidades secundarias (para versiones posteriores / Fase 2):
+- > 
+- > 
+
+--------------------------------------------------------------------------------
+4. ARQUITECTURA DE DATOS Y CONECTIVIDAD
+--------------------------------------------------------------------------------
+4.1. ¿Como debe comportarse la conexion a internet?
+     [ ] Requiere conexion constante a internet
+     [ ] Debe funcionar offline y sincronizar cuando haya señal (Offline-First)
+     [ ] Funciona 100% local en el celular sin servidor
+
+4.2. ¿Que backend / base de datos tenes pensado o te gustaria usar?
+     [ ] Firebase (Firestore, Authentication, Cloud Storage, Functions)
+     [ ] Supabase (PostgreSQL, Auth, Storage)
+     [ ] API REST / GraphQL propia (Node.js, Python, etc.)
+     [ ] Base de datos puramente local (SQLite / Room / Hive / WatermelonDB)
+     [ ] A definir
+
+4.3. Tipos de usuarios y niveles de acceso:
+     ¿Requiere registro/login? (Email, Google, anonimo, telefono, sin login):
+     > 
+     ¿Hay roles diferentes? (Ej: Administrador, Usuario comun, Supervisor):
+     > 
+
+--------------------------------------------------------------------------------
+5. HARDWARE Y CAPACIDADES DEL TELEFONO
+--------------------------------------------------------------------------------
+Marca con [X] las funciones nativas que necesitara usar la app:
+[ ] Camara / Galeria de fotos o videos
+[ ] Ubicacion / GPS en tiempo real o por consulta
+[ ] Notificaciones Push (Firebase Cloud Messaging)
+[ ] Almacenamiento local de archivos / descargas
+[ ] Sensores (Acelerometro, giroscopio, lector biometrico/huella)
+[ ] Bluetooth / NFC
+[ ] Pagos / Suscripciones (Google Play Billing, Mercado Pago, Stripe)
+[ ] Ninguna especial, solo interfaz de usuario y datos
+
+--------------------------------------------------------------------------------
+6. PANTALLAS Y FLUJO DE EXPERIENCIA (UX/UI)
+--------------------------------------------------------------------------------
+6.1. ¿Cuales serian las pantallas principales de la aplicacion?
+     (Ej: Splash/Bienvenida, Login, Home/Feed, Detalle, Crear item, Perfil, etc.)
+     > 
+
+6.2. ¿Tenes alguna referencia visual, estilo o app parecida en el mercado?
+     > 
+
+--------------------------------------------------------------------------------
+7. SEGURIDAD Y REGLAS DE NEGOCIO CRITICAS
+--------------------------------------------------------------------------------
+7.1. ¿Que datos sensibles maneja la app? (Datos personales, pagos, ubicaciones):
+     > 
+
+7.2. ¿Hay alguna regla de negocio critica que deba validarse siempre?
+     > 
+
+================================================================================
+COMO CONTINUAMOS UNA VEZ COMPLETADO:
+================================================================================
+1. Guarda tus respuestas en este archivo o pegamelas por el chat.
+2. Definiremos la arquitectura tecnica recomendada (Clean Architecture / MVVM).
+3. Crearemos el diagrama de entidad-relacion y contratos de API / datos.
+4. Armaremos un Roadmap de desarrollo por fases y sprints para que avances 
+   modulo por modulo con codigo limpio, modular y testeado.
+================================================================================

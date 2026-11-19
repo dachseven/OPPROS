@@ -14,7 +14,11 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         request.auth.token.admin == true ||
-        (request.auth.token.email != null && request.auth.token.email.lower() == "oviedoagustin46337@gmail.com")
+        (
+          request.auth.token.email != null &&
+          request.auth.token.email_verified == true &&
+          request.auth.token.email.lower() == "oviedoagustin46337@gmail.com"
+        )
       );
     }
 
@@ -25,7 +29,7 @@ service cloud.firestore {
           resource.data.visibility == "private_access" &&
           isSignedIn() &&
           request.auth.token.email != null &&
-          request.auth.token.email in resource.data.restrictedEmails
+          request.auth.token.email.lower() in resource.data.restrictedEmails
         )
       );
     }
@@ -79,9 +83,11 @@ service cloud.firestore {
         allow update: if
           isOwner(uid) ||
           isAdmin() ||
-          request.resource.data.diff(resource.data)
-            .affectedKeys()
-            .hasOnly(["responseCount"]);
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(["responseCount"]) &&
+            request.resource.data.responseCount is int &&
+            request.resource.data.responseCount >= resource.data.responseCount
+          );
 
         // ========================================================
         // RESPONSES
@@ -143,6 +149,7 @@ service cloud.firestore {
       allow create: if
         request.resource.data.surveyId != null &&
         request.resource.data.surveyOwnerId != null &&
+        isValidResponsePayload() &&
         get(/databases/$(database)/documents/users/$(request.resource.data.surveyOwnerId)/surveys/$(request.resource.data.surveyId)).data.status == "active";
       allow update, delete: if
         isOwner(resource.data.ownerId) ||
@@ -152,6 +159,11 @@ service cloud.firestore {
 
     match /{path=**}/feedback/{feedbackId} {
       allow read, delete: if isOwner(resource.data.ownerId) || isAdmin();
+      allow create: if
+        request.resource.data.surveyId != null &&
+        request.resource.data.surveyOwnerId != null &&
+        isValidFeedbackPayload() &&
+        get(/databases/$(database)/documents/users/$(request.resource.data.surveyOwnerId)/surveys/$(request.resource.data.surveyId)).data.status == "active";
     }
 
     // ============================================================

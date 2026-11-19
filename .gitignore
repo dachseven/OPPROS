@@ -13,6 +13,10 @@ firebase-debug.log*
 firestore-debug.log*
 
 # Environment & OS files
+.env
+.env.*
+*.env
+*serviceAccount*.json
 .DS_Store
 Thumbs.db
 *.tmp

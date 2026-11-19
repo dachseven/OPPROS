@@ -22,7 +22,7 @@ export const dictionaries = {
     },
     hero: {
       badge: "Plataforma de encuestas y evaluaciones",
-      title: "Creá encuestas y tests<br>que la gente sí responde",
+      title: "creá encuestas que la gente <br> quiera <em>responder</em>",
       subtitle: "17 tipos de preguntas, lógica condicional, modo examen con cronómetro, tests de perfiles y análisis en tiempo real.<br>Simple de armar, fácil de compartir y cómodo para responder desde cualquier celular.",
       createBtn: "Crear encuesta gratis",
       exploreBtn: "Explorar encuestas públicas",

@@ -2,9 +2,8 @@
 // admin.js — Admin login con Google, panel, análisis
 // ============================================================
 
-import { loginWithGoogle, logoutUser, onUserChange, currentUser, isAdmin, db } from './firebase-config.js';
-import { getAllSurveysAdmin } from './data.js';
-import { showScreen } from './data.js';
+import { loginWithGoogle, logoutUser, onUserChange, currentUser, isAdmin, db, fetchHeroSurveyConfigFromDb, saveHeroSurveyConfigToDb } from './firebase-config.js';
+import { getAllSurveysAdmin, getSurveyById, hexToRgb, showScreen } from './data.js';
 import { t } from './i18n.js';
 import { doc, setDoc, collection, getDocs, deleteDoc, arrayUnion }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
@@ -67,6 +66,8 @@ export function adminNav(section, btn) {
   if (section === 'overview') renderOverview();
   if (section === 'surveys') renderAdminSurveys();
   if (section === 'embed-test') renderAdminEmbedTest();
+  if (section === 'hero') renderAdminHero();
+  if (section === 'theme') renderAdminThemeSettings();
 }
 
 export async function renderAdmin() {
@@ -609,12 +610,484 @@ window.addEventListener('message', function(e) {
   }
 });
 
+// ============================================================
+// ADMIN HERO SURVEY CONFIGURATION
+// ============================================================
+// ADMIN HERO SURVEY MANAGER
+// ============================================================
+let _adminHeroSurveysCache = [];
+let _heroPoolIds = [];
+let _lastHeroAdminContainer = null;
+
+export async function renderAdminHero(targetContainer = null) {
+  const container = targetContainer || document.getElementById('admin-hero') || document.getElementById('profile-admin-hero-container');
+  if (!container) return;
+  _lastHeroAdminContainer = container;
+
+  container.innerHTML = `
+    <div style="text-align:center;padding:3rem;color:var(--text3)">
+      <div class="spinner" style="margin:0 auto 1rem"></div>
+      <p>Cargando lista de encuestas del servidor...</p>
+    </div>
+  `;
+
+  try {
+    const [config, allSurveys] = await Promise.all([
+      fetchHeroSurveyConfigFromDb(),
+      getAllSurveysAdmin()
+    ]);
+    _adminHeroSurveysCache = allSurveys || [];
+
+    const activeConfig = config || {
+      mode: 'random',
+      guestSurveyId: '',
+      loggedSurveyId: '',
+      pool: []
+    };
+
+    const publicActiveSurveys = _adminHeroSurveysCache.filter(s => s.status === 'active');
+
+    const optionsHtml = publicActiveSurveys.map(s => {
+      const qCount = s.questions?.length || 0;
+      const firstQType = s.questions?.[0]?.type || 'sin preguntas';
+      const label = `${escapeHtml(s.title)} (${qCount} preg, 1a: ${firstQType}) [${s.id}]`;
+      return `<option value="${s.id}">${label}</option>`;
+    }).join('');
+
+    _heroPoolIds = Array.isArray(activeConfig.pool) ? [...activeConfig.pool] : [];
+
+    container.innerHTML = `
+      <div class="page-title">Encuestas de la Portada (Hero)</div>
+      <div class="page-subtitle">
+        Definí la lista exacta de encuestas que van a ir apareciendo y rotando en la portada principal del sitio.
+        Podés agregar las que quieras escribiendo su ID o seleccionándolas de tus encuestas activas, reordenarlas o eliminarlas.
+      </div>
+
+      <div id="admin-hero-alert" style="display:none;margin-bottom:1.5rem;padding:12px 16px;border-radius:var(--radius);font-size:13.5px;font-weight:600"></div>
+
+      <!-- CARD 1: FORMULARIO DE AGREGADO -->
+      <div class="analysis-card" style="margin-bottom:1.5rem">
+        <h3 style="margin-bottom:1rem;display:flex;align-items:center;gap:8px">
+          <i class="ti ti-plus" style="color:var(--primary)"></i> Agregar Encuesta a la Lista
+        </h3>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;margin-bottom:1rem">
+          <!-- A: Escribir o pegar ID manual -->
+          <div style="background:var(--surface2);padding:14px;border-radius:10px;border:1px solid var(--border)">
+            <label class="form-label" style="font-size:12.5px;font-weight:700;margin-bottom:6px">
+              <i class="ti ti-writing"></i> 1. Escribir o pegar ID de encuesta:
+            </label>
+            <div style="display:flex;gap:6px">
+              <input type="text" class="form-input" id="admin-hero-manual-id" placeholder="Pegá o escribí un ID (ej: abc123xyz)" style="font-family:monospace;font-size:12.5px;flex:1">
+              <button class="btn-sm primary" type="button" onclick="addManualSurveyToHeroPool()" style="white-space:nowrap">
+                <i class="ti ti-plus"></i> Agregar ID
+              </button>
+            </div>
+            <p style="font-size:11px;color:var(--text3);margin:5px 0 0">
+              Podés pegar cualquier ID de encuesta pública que quieras sumar a la rotación.
+            </p>
+          </div>
+
+          <!-- B: Seleccionar de existentes -->
+          <div style="background:var(--surface2);padding:14px;border-radius:10px;border:1px solid var(--border)">
+            <label class="form-label" style="font-size:12.5px;font-weight:700;margin-bottom:6px">
+              <i class="ti ti-list"></i> 2. O seleccionar de encuestas activas:
+            </label>
+            <div style="display:flex;gap:6px">
+              <select class="form-select" id="admin-hero-pool-add-select" style="font-size:12.5px;flex:1">
+                <option value="">-- Seleccionar encuesta --</option>
+                ${optionsHtml}
+              </select>
+              <button class="btn-sm" type="button" onclick="addSurveyToHeroPool()" style="white-space:nowrap">
+                <i class="ti ti-plus"></i> Agregar
+              </button>
+            </div>
+            <p style="font-size:11px;color:var(--text3);margin:5px 0 0">
+              Elegí una encuesta de la lista desplegable y pulsá "Agregar".
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;align-items:center">
+          <span style="font-size:12px;color:var(--text3);font-weight:600">Acciones rápidas:</span>
+          <button class="btn-sm" type="button" onclick="populateAdminHeroPoolFromPublic()">
+            <i class="ti ti-list-check"></i> Cargar todas las públicas (${publicActiveSurveys.length})
+          </button>
+          <button class="btn-sm" type="button" onclick="clearHeroPool()" style="color:var(--danger);border-color:var(--danger)">
+            <i class="ti ti-trash"></i> Vaciar toda la lista
+          </button>
+        </div>
+      </div>
+
+      <!-- CARD 2: LISTA DE ENCUESTAS CONFIGURADAS -->
+      <div class="analysis-card" style="margin-bottom:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+          <h3 style="margin:0;display:flex;align-items:center;gap:8px">
+            <i class="ti ti-arrows-shuffle" style="color:var(--primary)"></i> Encuestas en Rotación
+          </h3>
+          <span id="admin-hero-pool-count" style="font-size:13px;font-weight:700;color:var(--primary);background:var(--surface2);padding:4px 10px;border-radius:12px">
+            ${_heroPoolIds.length} encuesta(s)
+          </span>
+        </div>
+
+        <p style="font-size:12.5px;color:var(--text2);margin-bottom:12px">
+          Estas son las encuestas que se mostrarán en la portada. Solo aparecerán las que tengas en esta lista.
+        </p>
+
+        <!-- Contenedor dinámico de chips/tarjetas -->
+        <div id="admin-hero-pool-chips" style="display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem"></div>
+
+        <input type="hidden" id="admin-hero-pool" value="${escapeHtml(JSON.stringify(_heroPoolIds))}">
+
+        <!-- MODO DE VISUALIZACIÓN -->
+        <div style="border-top:1px solid var(--border);padding-top:1.25rem;margin-top:1rem">
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:8px">
+            <i class="ti ti-adjustments"></i> Modo de visualización:
+          </label>
+          <div style="display:flex;gap:20px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;font-weight:600">
+              <input type="radio" name="admin-hero-mode" value="random" ${activeConfig.mode !== 'single' ? 'checked' : ''}>
+              <span>🔄 Rotación en cada visita (cada persona que entra o recarga ve una encuesta diferente de la lista)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;font-weight:600">
+              <input type="radio" name="admin-hero-mode" value="single" ${activeConfig.mode === 'single' ? 'checked' : ''}>
+              <span>🔒 Fija (mostrar siempre la primera encuesta #1 de la lista)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ACCIONES PRINCIPALES: GUARDAR Y VERIFICAR -->
+        <div style="display:flex;gap:12px;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);align-items:center;flex-wrap:wrap">
+          <button class="hero-btn white" style="background:var(--primary);color:#fff;font-weight:700;font-size:14px;padding:12px 24px;border-radius:10px" onclick="saveAdminHeroConfig()">
+            <i class="ti ti-device-floppy"></i> Guardar Lista en el Servidor (Firestore)
+          </button>
+          <button class="btn-sm" type="button" onclick="verifyWholeHeroPool()">
+            <i class="ti ti-search"></i> Verificar y Analizar IDs
+          </button>
+          <span class="text-muted" style="font-size:12px;margin-left:auto">
+            <i class="ti ti-cloud-check"></i> Sincronización en tiempo real vía Firestore
+          </span>
+        </div>
+        <div id="admin-hero-pool-verify-results" style="margin-top:0.75rem"></div>
+      </div>
+
+      <!-- GUIA DE TIPOS DE PREGUNTA COMPATIBLES -->
+      <div class="analysis-card">
+        <h4 style="margin-bottom:8px"><i class="ti ti-info-circle" style="color:var(--primary)"></i> Compatibilidad de Preguntas para el Hero</h4>
+        <p class="text-muted" style="font-size:12.5px;line-height:1.6;margin-bottom:12px">
+          El Hero embebe interactivamente la primera pregunta de la encuesta. Los tipos de pregunta ideales son los directos y táctiles:
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:10px;font-size:12px">
+          <div style="background:var(--surface2);padding:8px 12px;border-radius:6px;border-left:3px solid #10b981">
+            <strong>✅ Opción única / Sí-No</strong><br><span style="color:var(--text3)">Excelente para clics rápidos</span>
+          </div>
+          <div style="background:var(--surface2);padding:8px 12px;border-radius:6px;border-left:3px solid #10b981">
+            <strong>✅ Test / Quiz con puntos</strong><br><span style="color:var(--text3)">Muestra feedback inmediato</span>
+          </div>
+          <div style="background:var(--surface2);padding:8px 12px;border-radius:6px;border-left:3px solid #10b981">
+            <strong>✅ Calificación / Estrellas / NPS</strong><br><span style="color:var(--text3)">Muy intuitivo en móvil y PC</span>
+          </div>
+          <div style="background:var(--surface2);padding:8px 12px;border-radius:6px;border-left:3px solid #10b981">
+            <strong>✅ Slider / Multi / Texto</strong><br><span style="color:var(--text3)">Mockup táctil interactivo</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    _syncHeroPoolToHidden();
+    _renderHeroPoolChips();
+  } catch (err) {
+    container.innerHTML = `
+      <div class="analysis-card" style="color:var(--danger)">
+        <h3>Error al cargar configuración</h3>
+        <p>${err.message}</p>
+        <button class="btn-sm" onclick="renderAdminHero()">Reintentar</button>
+      </div>
+    `;
+  }
+}
+
+function _syncHeroPoolToHidden() {
+  const hidden = document.getElementById('admin-hero-pool');
+  if (hidden) hidden.value = JSON.stringify(_heroPoolIds);
+  const countEl = document.getElementById('admin-hero-pool-count');
+  if (countEl) countEl.textContent = `${_heroPoolIds.length} encuesta(s)`;
+}
+
+function _renderHeroPoolChips() {
+  const container = document.getElementById('admin-hero-pool-chips');
+  if (!container) return;
+  if (!_heroPoolIds.length) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:2rem 1rem;background:var(--surface2);border-radius:10px;border:1px dashed var(--border);color:var(--text3)">
+        <i class="ti ti-clipboard-list" style="font-size:2rem;margin-bottom:6px;display:block"></i>
+        <strong style="color:var(--text)">La lista de encuestas está vacía</strong>
+        <p style="margin:4px 0 0;font-size:12.5px">Agregá uno o más IDs arriba para que se muestren en la portada. Si la lista está vacía, el sistema mostrará la encuesta pública más reciente.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = _heroPoolIds.map((id, idx) => {
+    const survey = _adminHeroSurveysCache.find(s => s.id === id);
+    const title = survey ? escapeHtml(survey.title) : escapeHtml(id);
+    const qCount = survey?.questions?.length ?? '?';
+    const firstQ = survey?.questions?.[0];
+    const firstType = firstQ ? firstQ.type : 'sin preguntas';
+    const isActive = survey ? survey.status === 'active' : null;
+    const dotColor = survey ? (isActive ? '#10b981' : '#f59e0b') : 'var(--danger)';
+    const statusText = survey ? (isActive ? 'Activa' : 'Inactiva') : 'No encontrada';
+
+    return `
+      <div style="display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px">
+        <span style="font-weight:700;font-size:12px;color:var(--text3);min-width:26px">#${idx + 1}</span>
+        <span style="width:9px;height:9px;border-radius:50%;background:${dotColor};flex-shrink:0" title="${statusText}"></span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${title}">${title}</div>
+          <div style="font-size:11.5px;color:var(--text3);display:flex;gap:8px;align-items:center;margin-top:2px;flex-wrap:wrap">
+            <span><strong>${qCount}</strong> preg</span>
+            <span>·</span>
+            <span>1a: <strong style="color:var(--text2)">${firstType}</strong></span>
+            <span>·</span>
+            <code style="font-size:10.5px;background:var(--bg);padding:1px 5px;border-radius:4px">${escapeHtml(id)}</code>
+            <span style="color:${dotColor};font-size:11px;font-weight:600">(${statusText})</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;flex-shrink:0">
+          <button class="btn-sm" type="button" onclick="moveHeroPoolItem(${idx}, ${idx - 1})" ${idx === 0 ? 'disabled style="opacity:0.3;cursor:not-allowed"' : ''} title="Subir en el orden">▲</button>
+          <button class="btn-sm" type="button" onclick="moveHeroPoolItem(${idx}, ${idx + 1})" ${idx === _heroPoolIds.length - 1 ? 'disabled style="opacity:0.3;cursor:not-allowed"' : ''} title="Bajar en el orden">▼</button>
+          <button class="btn-sm" type="button" onclick="removeFromHeroPool(${idx})" style="color:var(--danger);border-color:var(--danger);margin-left:4px" title="Eliminar de la lista">
+            <i class="ti ti-trash"></i> Eliminar
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.removeFromHeroPool = function(idx) {
+  _heroPoolIds.splice(idx, 1);
+  _syncHeroPoolToHidden();
+  _renderHeroPoolChips();
+};
+
+window.moveHeroPoolItem = function(fromIdx, toIdx) {
+  if (toIdx < 0 || toIdx >= _heroPoolIds.length) return;
+  const item = _heroPoolIds.splice(fromIdx, 1)[0];
+  _heroPoolIds.splice(toIdx, 0, item);
+  _syncHeroPoolToHidden();
+  _renderHeroPoolChips();
+};
+
+window.addSurveyToHeroPool = function() {
+  const sel = document.getElementById('admin-hero-pool-add-select');
+  const id = sel?.value?.trim();
+  if (!id) return;
+  if (!_heroPoolIds.includes(id)) {
+    _heroPoolIds.push(id);
+    _syncHeroPoolToHidden();
+    _renderHeroPoolChips();
+  } else {
+    alert('Esta encuesta ya se encuentra en la lista.');
+  }
+  if (sel) sel.value = '';
+};
+
+window.addManualSurveyToHeroPool = async function() {
+  const input = document.getElementById('admin-hero-manual-id');
+  const id = input?.value?.trim();
+  const alertEl = document.getElementById('admin-hero-alert');
+  if (!id) {
+    if (alertEl) {
+      alertEl.style.display = 'block';
+      alertEl.style.background = '#FEF2F2';
+      alertEl.style.color = '#991B1B';
+      alertEl.innerHTML = '<i class="ti ti-alert-circle"></i> Escribí o pegá un ID de encuesta válido.';
+      setTimeout(() => { alertEl.style.display = 'none'; }, 3000);
+    }
+    return;
+  }
+  if (_heroPoolIds.includes(id)) {
+    alert('Esta encuesta ya se encuentra en la lista.');
+    return;
+  }
+
+  let found = _adminHeroSurveysCache.find(s => s.id === id);
+  if (!found) {
+    try {
+      found = await getSurveyById(id);
+      if (found) _adminHeroSurveysCache.push(found);
+    } catch (_) {}
+  }
+
+  _heroPoolIds.push(id);
+  _syncHeroPoolToHidden();
+  _renderHeroPoolChips();
+  if (input) input.value = '';
+
+  if (alertEl) {
+    alertEl.style.display = 'block';
+    alertEl.style.background = '#ECFDF5';
+    alertEl.style.color = '#065F46';
+    alertEl.innerHTML = found ? `✓ Encuesta "${escapeHtml(found.title)}" agregada a la lista.` : `✓ ID "${escapeHtml(id)}" agregado a la lista.`;
+    setTimeout(() => { alertEl.style.display = 'none'; }, 4000);
+  }
+};
+
+window.populateAdminHeroPoolFromPublic = function() {
+  const publicActiveSurveys = _adminHeroSurveysCache.filter(s => s.status === 'active');
+  if (!publicActiveSurveys.length) return;
+  _heroPoolIds = [...new Set(publicActiveSurveys.map(s => s.id))];
+  _syncHeroPoolToHidden();
+  _renderHeroPoolChips();
+  const alertEl = document.getElementById('admin-hero-alert');
+  if (alertEl) {
+    alertEl.style.display = 'block';
+    alertEl.style.background = '#ECFDF5';
+    alertEl.style.color = '#065F46';
+    alertEl.innerHTML = `✓ ${_heroPoolIds.length} encuestas públicas cargadas a la lista.`;
+    setTimeout(() => { alertEl.style.display = 'none'; }, 4000);
+  }
+};
+
+window.clearHeroPool = function() {
+  if (!_heroPoolIds.length) return;
+  if (!confirm('¿Seguro que querés vaciar la lista de encuestas del Hero?')) return;
+  _heroPoolIds = [];
+  _syncHeroPoolToHidden();
+  _renderHeroPoolChips();
+};
+
+window.verifyWholeHeroPool = async function() {
+  const resultsEl = document.getElementById('admin-hero-pool-verify-results');
+  if (!resultsEl) return;
+
+  if (!_heroPoolIds.length) {
+    resultsEl.innerHTML = '<div style="padding:10px;color:var(--text3);font-size:13px">La lista está vacía. Agregá IDs primero para verificarlos.</div>';
+    return;
+  }
+
+  resultsEl.innerHTML = '<span style="color:var(--text3)"><i class="ti ti-loader"></i> Verificando encuestas en el servidor...</span>';
+
+  const rows = await Promise.all(_heroPoolIds.map(async id => {
+    let found = _adminHeroSurveysCache.find(s => s.id === id);
+    if (!found) {
+      try { found = await getSurveyById(id); } catch (e) {}
+    }
+    if (found) {
+      const qCount = found.questions?.length || 0;
+      const firstType = found.questions?.[0]?.type || 'ninguna';
+      const isActive = found.status === 'active';
+      const optimal = ['single', 'multi', 'yes_no', 'quiz', 'rating', 'nps', 'slider'].includes(firstType);
+      const statusColor = isActive ? '#10b981' : '#f59e0b';
+      const typeBadge = optimal
+        ? `<span style="color:#10b981;font-weight:600">✅ Óptimo (${firstType})</span>`
+        : `<span style="color:#f59e0b;font-weight:600">⚠️ Complejo (${firstType})</span>`;
+      return `
+        <tr>
+          <td style="font-family:monospace;font-size:12px">${escapeHtml(id)}</td>
+          <td style="font-weight:600">${escapeHtml(found.title)}</td>
+          <td style="color:${statusColor}">${isActive ? '✓ Activa' : '⚠ Inactiva'}</td>
+          <td>${qCount} preg.</td>
+          <td>${typeBadge}</td>
+        </tr>`;
+    } else {
+      return `
+        <tr style="background:#FEF2F2">
+          <td style="font-family:monospace;font-size:12px;color:var(--danger)">${escapeHtml(id)}</td>
+          <td colspan="4" style="color:var(--danger)">❌ No encontrada en la base de datos o sin acceso</td>
+        </tr>`;
+    }
+  }));
+
+  resultsEl.innerHTML = `
+    <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:0.75rem">
+      <div style="background:var(--surface2);padding:8px 14px;font-size:12px;font-weight:700;border-bottom:1px solid var(--border)">
+        Resultado — ${_heroPoolIds.length} encuesta(s) verificadas en tiempo real
+      </div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+          <thead>
+            <tr style="background:var(--surface2);border-bottom:1px solid var(--border)">
+              <th style="padding:6px 10px;text-align:left">ID</th>
+              <th style="padding:6px 10px;text-align:left">Título</th>
+              <th style="padding:6px 10px;text-align:left">Estado</th>
+              <th style="padding:6px 10px;text-align:left">Preguntas</th>
+              <th style="padding:6px 10px;text-align:left">1a pregunta</th>
+            </tr>
+          </thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+};
+
+window.saveAdminHeroConfig = async function() {
+  const alertEl = document.getElementById('admin-hero-alert');
+  const mode = document.querySelector('input[name="admin-hero-mode"]:checked')?.value || 'random';
+  const pool = [..._heroPoolIds];
+  const firstId = pool[0] || '';
+
+  const payload = {
+    mode,
+    guestSurveyId: firstId,
+    loggedSurveyId: firstId,
+    pool: pool,
+    poolGuest: pool,
+    poolLogged: pool,
+    separatePools: false,
+    updatedAt: Date.now()
+  };
+
+  try {
+    await saveHeroSurveyConfigToDb(payload);
+    localStorage.setItem('oppros_hero_survey_config', JSON.stringify(payload));
+    if (alertEl) {
+      alertEl.style.display = 'block';
+      alertEl.style.background = '#ECFDF5';
+      alertEl.style.color = '#065F46';
+      alertEl.style.border = '1px solid #A7F3D0';
+      alertEl.innerHTML = '<i class="ti ti-circle-check"></i> ¡Lista guardada exitosamente en Firestore! La portada ya está actualizada con tus encuestas.';
+      setTimeout(() => { alertEl.style.display = 'none'; }, 6000);
+    }
+    if (window.initHeroSurvey) window.initHeroSurvey(true);
+  } catch (e) {
+    if (alertEl) {
+      alertEl.style.display = 'block';
+      alertEl.style.background = '#FEF2F2';
+      alertEl.style.color = '#991B1B';
+      alertEl.style.border = '1px solid #FECACA';
+      alertEl.innerHTML = '<i class="ti ti-alert-triangle"></i> Error al guardar en el servidor: ' + e.message;
+    }
+  }
+};
+
+export function renderAdminThemeSettings() {
+  const container = document.getElementById('admin-theme');
+  if (!container) return;
+  if (window.renderThemeCustomizerInContainer) {
+    window.renderThemeCustomizerInContainer(container);
+  }
+}
+
+export function openAdminPanel(section = 'hero') {
+  if (window.showScreen) window.showScreen('admin-screen');
+  const btn = document.querySelector(`.sidebar-item[data-admin-sec="${section}"]`) || document.querySelector(`.sidebar-item[onclick*="'${section}'"]`);
+  if (window.adminNav) window.adminNav(section, btn);
+}
+
 window.doLogin = doLogin;
 window.doLogout = doLogout;
 window.adminNav = adminNav;
+window.openAdminPanel = openAdminPanel;
+window.renderAdminHero = renderAdminHero;
+window.renderAdminThemeSettings = renderAdminThemeSettings;
 window.deleteSurveyFromAdmin = deleteSurveyFromAdmin;
 window.checkAdminNotifications = checkAdminNotifications;
 window.renderAdminEmbedTest = renderAdminEmbedTest;
 window._doLogin = doLogin;
 window._doLogout = doLogout;
 window._adminNav = adminNav;
+window._openAdminPanel = openAdminPanel;
+window._renderAdminHero = renderAdminHero;
+window._renderAdminThemeSettings = renderAdminThemeSettings;
