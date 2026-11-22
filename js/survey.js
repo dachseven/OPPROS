@@ -416,6 +416,8 @@ function renderTakeSurvey(editMode = false) {
 function prefillAnswer(q, a) {
   switch (q.type) {
     case 'yes_no': setYesNo(q.id, a); break;
+    case 'likert': { const k = (q.likertOpts||[]).indexOf(a); if(k>=0) setScaleOpt(q.id, a, k, 'likert'); break; }
+    case 'probabilidad': { const k = (q.probOpts||[]).indexOf(a); if(k>=0) setScaleOpt(q.id, a, k, 'prob'); break; }
     case 'single': if (q.options) { const k = q.options.indexOf(a); if (k >= 0) setSingle(q.id, a, k); } break;
     case 'multi':
       if (Array.isArray(a) && q.options) a.forEach(val => { const k = q.options.indexOf(val); if (k >= 0) { const el = document.getElementById(`multi-${q.id}-${k}`); if (el && !el.classList.contains('selected')) toggleMulti(q.id, val, el); } });
@@ -520,6 +522,20 @@ function renderTakeQuestion(q, i) {
         <div class="take-option" id="yn-no-${q.id}" onclick="setYesNo('${q.id}','No')" style="flex:1;justify-content:center"><i class="ti ti-thumb-down" style="margin-right:6px"></i> No</div>
       </div>`;
       break;
+    case 'likert': {
+      const lopts = q.likertOpts || ['Muy de acuerdo','De acuerdo','Neutral','En desacuerdo','Muy en desacuerdo'];
+      input = `<div style="display:flex;gap:6px;flex-wrap:wrap">${lopts.map((o,k) =>
+        `<div class="take-option" id="likert-${q.id}-${k}" onclick="setScaleOpt('${q.id}','${escapeJs(o)}',${k},'likert')"
+          style="flex:1;min-width:0;text-align:center;justify-content:center;font-size:12px">${escapeHtml(o)}</div>`).join('')}</div>`;
+      break;
+    }
+    case 'probabilidad': {
+      const popts = q.probOpts || ['Sí','Probablemente sí','Probablemente no','No'];
+      input = `<div style="display:flex;gap:6px;flex-wrap:wrap">${popts.map((o,k) =>
+        `<div class="take-option" id="prob-${q.id}-${k}" onclick="setScaleOpt('${q.id}','${escapeJs(o)}',${k},'prob')"
+          style="flex:1;min-width:0;text-align:center;justify-content:center;font-size:12px">${escapeHtml(o)}</div>`).join('')}</div>`;
+      break;
+    }
     case 'single':
       input = (q.options || []).map((opt, k) => `<div class="take-option" id="single-${q.id}-${k}" onclick="setSingle('${q.id}','${escapeJs(opt)}',${k})"><input type="radio" name="${q.id}"> ${escapeHtml(opt)}</div>`).join('');
       break;
@@ -617,8 +633,8 @@ function renderTakeQuestion(q, i) {
             <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px;flex-shrink:0">${k+1}</span>
             <span style="flex:1;font-weight:500;font-size:14px">${escapeHtml(item)}</span>
             <div style="display:flex;align-items:center;gap:4px">
-              <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();moveRankingItem('${q.id}',${k},-1)" ${k===0?'disabled style="opacity:0.3;cursor:not-allowed"':''} title="Subir"><i class="ti ti-chevron-up"></i></button>
-              <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();moveRankingItem('${q.id}',${k},1)" ${k===answer.length-1?'disabled style="opacity:0.3;cursor:not-allowed"':''} title="Bajar"><i class="ti ti-chevron-down"></i></button>
+              <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer;color:var(--text)" onclick="event.stopPropagation();moveRankingItem('${q.id}',${k},-1)" ${k===0?'disabled style="opacity:0.3;cursor:not-allowed;color:var(--text)"':''} title="Subir"><i class="ti ti-chevron-up" style="color:var(--text)"></i></button>
+              <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer;color:var(--text)" onclick="event.stopPropagation();moveRankingItem('${q.id}',${k},1)" ${k===answer.length-1?'disabled style="opacity:0.3;cursor:not-allowed;color:var(--text)"':''} title="Bajar"><i class="ti ti-chevron-down" style="color:var(--text)"></i></button>
               <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px;margin-left:4px" title="Arrastrar para ordenar"></i>
             </div>
           </div>
@@ -661,6 +677,14 @@ window.setYesNo = (id, val) => {
   takeAnswers[id] = val;
   ['yes','no'].forEach(k => { const el = document.getElementById(`yn-${k}-${id}`); if(el) el.classList.remove('selected'); });
   const el = document.getElementById(`yn-${val==='Sí'?'yes':'no'}-${id}`);
+  if(el) el.classList.add('selected');
+  refreshVisibility(); updateProgress();
+};
+
+window.setScaleOpt = (id, val, k, prefix) => {
+  takeAnswers[id] = val;
+  document.querySelectorAll(`[id^="${prefix}-${id}-"]`).forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById(`${prefix}-${id}-${k}`);
   if(el) el.classList.add('selected');
   refreshVisibility(); updateProgress();
 };
@@ -798,8 +822,8 @@ function renderRankingDOM(id) {
       <span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-weight:600;font-size:12px;flex-shrink:0">${k+1}</span>
       <span style="flex:1;font-weight:500;font-size:14px">${escapeHtml(item)}</span>
       <div style="display:flex;align-items:center;gap:4px">
-        <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();moveRankingItem('${id}',${k},-1)" ${k===0?'disabled style="opacity:0.3;cursor:not-allowed"':''} title="Subir"><i class="ti ti-chevron-up"></i></button>
-        <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();moveRankingItem('${id}',${k},1)" ${k===arr.length-1?'disabled style="opacity:0.3;cursor:not-allowed"':''} title="Bajar"><i class="ti ti-chevron-down"></i></button>
+        <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer;color:var(--text)" onclick="event.stopPropagation();moveRankingItem('${id}',${k},-1)" ${k===0?'disabled style="opacity:0.3;cursor:not-allowed;color:var(--text)"':''} title="Subir"><i class="ti ti-chevron-up" style="color:var(--text)"></i></button>
+        <button type="button" class="btn-sm" style="padding:2px 6px;font-size:12px;cursor:pointer;color:var(--text)" onclick="event.stopPropagation();moveRankingItem('${id}',${k},1)" ${k===arr.length-1?'disabled style="opacity:0.3;cursor:not-allowed;color:var(--text)"':''} title="Bajar"><i class="ti ti-chevron-down" style="color:var(--text)"></i></button>
         <i class="ti ti-arrows-move" style="color:var(--text3);cursor:grab;font-size:16px;margin-left:4px" title="Arrastrar para ordenar"></i>
       </div>
     </div>

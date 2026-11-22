@@ -7,20 +7,23 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'><rect x='2.5' y='2.5' width='19' height='19' rx='6.5' fill='%23C86A08' fill-opacity='0.18' stroke='%23C86A08' stroke-width='2'/><path d='M7.5 12L10.5 15L16.5 8.5' stroke='%23C86A08' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
-  
+
   <style>
     :root {
       --primary: #C86A08;
       --primary-hover: #A05206;
       --primary-light: rgba(200, 106, 8, 0.08);
+      --primary-mid: rgba(200, 106, 8, 0.15);
       --bg: #FAFAF9;
       --surface: #FFFFFF;
       --border: #E7E5E4;
       --text: #1C1917;
       --text-muted: #78716C;
-      --radius: 16px;
+      --text-subtle: #A8A29E;
+      --radius: 20px;
+      --radius-sm: 12px;
     }
 
     * {
@@ -32,253 +35,742 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 10%, rgba(200, 106, 8, 0.06) 0%, var(--bg) 65%);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2.5rem 1.25rem;
-      text-align: center;
+      overflow-x: hidden;
     }
 
-    .container {
-      width: 100%;
-      max-width: 540px;
+    /* ───── FONDO DECORATIVO ───── */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-mesh::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -10%;
+      width: 55%;
+      height: 65%;
+      background: radial-gradient(ellipse at center, rgba(200,106,8,0.09) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .bg-mesh::after {
+      content: '';
+      position: absolute;
+      bottom: -15%;
+      right: -10%;
+      width: 50%;
+      height: 55%;
+      background: radial-gradient(ellipse at center, rgba(200,106,8,0.06) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .dots {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: radial-gradient(rgba(200,106,8,0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    /* ───── LAYOUT PRINCIPAL ───── */
+    .page {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      min-height: 100vh;
+    }
+
+    /* ───── PANEL IZQUIERDO ───── */
+    .left-panel {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      justify-content: center;
+      padding: 3rem 4rem 3rem 5rem;
     }
 
     .logo {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       text-decoration: none;
       color: var(--text);
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       letter-spacing: -0.02em;
-      margin-bottom: 1.75rem;
+      margin-bottom: 3.5rem;
       transition: transform 0.15s ease;
+      width: fit-content;
     }
 
-    .logo:hover {
-      transform: scale(1.03);
-    }
+    .logo:hover { transform: scale(1.03); }
 
-    .badge-404 {
+    .error-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
+      gap: 7px;
+      padding: 6px 14px 6px 10px;
       background: var(--primary-light);
-      border: 1px solid rgba(200, 106, 8, 0.2);
+      border: 1px solid rgba(200, 106, 8, 0.25);
       border-radius: 9999px;
       color: var(--primary);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      margin-bottom: 0.75rem;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+      width: fit-content;
+      animation: slideDown 0.5s ease-out 0.1s both;
+    }
+
+    .error-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
     }
 
     .big-number {
-      font-size: clamp(4.5rem, 15vw, 6.5rem);
+      font-size: clamp(5rem, 10vw, 8.5rem);
       font-weight: 800;
-      color: var(--primary);
-      line-height: 1;
-      letter-spacing: -0.06em;
-      margin-bottom: 0.5rem;
+      line-height: 0.9;
+      letter-spacing: -0.07em;
+      margin-bottom: 1.25rem;
+      animation: slideDown 0.5s ease-out 0.15s both;
+      /* Degradé del número */
+      background: linear-gradient(135deg, var(--primary) 0%, #E8890A 50%, #F5A623 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      /* Sombra sutil para profundidad */
+      filter: drop-shadow(0 4px 16px rgba(200,106,8,0.2));
+      position: relative;
     }
 
     .headline {
-      font-size: clamp(1.2rem, 4vw, 1.45rem);
+      font-size: clamp(1.4rem, 2.5vw, 1.9rem);
       font-weight: 800;
       color: var(--text);
-      letter-spacing: -0.025em;
-      margin-bottom: 0.6rem;
-      line-height: 1.3;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      margin-bottom: 0.9rem;
+      animation: slideDown 0.5s ease-out 0.2s both;
     }
 
     .sub {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-muted);
-      max-width: 440px;
-      line-height: 1.55;
-      margin-bottom: 1.75rem;
-    }
-
-    /* Tarjeta moderna del iframe embebido */
-    .embed-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
-      padding: 1.25rem 1rem;
-      width: 100%;
-      margin-bottom: 1.5rem;
-      position: relative;
-      overflow: hidden;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .embed-card:hover {
-      border-color: rgba(200, 106, 8, 0.35);
-      box-shadow: 0 8px 30px -4px rgba(200, 106, 8, 0.08);
-    }
-
-    .embed-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 0 0.5rem 0.85rem;
-      margin-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-align: left;
-    }
-
-    .embed-header span {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--primary);
-    }
-
-    iframe {
-      display: block;
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      transition: height 0.2s ease;
+      line-height: 1.65;
+      margin-bottom: 2.25rem;
+      max-width: 400px;
+      animation: slideDown 0.5s ease-out 0.25s both;
     }
 
     .actions {
       display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: center;
+      gap: 10px;
       flex-wrap: wrap;
+      animation: slideDown 0.5s ease-out 0.3s both;
     }
 
-    .back-btn {
+    .btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 22px;
+      padding: 11px 22px;
       border-radius: 9999px;
-      background: var(--surface);
-      color: var(--text);
-      border: 1.5px solid var(--border);
       font-size: 13.5px;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-      transition: all 0.15s ease;
+      border: 1.5px solid transparent;
+      transition: all 0.18s ease;
+      letter-spacing: -0.01em;
     }
 
-    .back-btn:hover {
+    .btn-primary {
+      background: var(--primary);
+      color: #FFF;
       border-color: var(--primary);
+      box-shadow: 0 4px 14px rgba(200,106,8,0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 20px rgba(200,106,8,0.35);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(200,106,8,0.4);
       color: var(--primary);
       background: var(--primary-light);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
 
-    .primary-btn {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
+    /* Stat de la página */
+    .meta-info {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 1.5rem;
+      animation: slideDown 0.5s ease-out 0.35s both;
     }
 
-    .primary-btn:hover {
-      background: var(--primary-hover);
-      color: #FFFFFF;
-      border-color: var(--primary-hover);
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    /* Animación sutil de entrada */
-    .fade-in {
-      animation: fadeIn 0.4s ease-out;
+    .meta-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.04em;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+    .meta-label {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .meta-divider {
+      width: 1px;
+      background: var(--border);
+      height: 36px;
+      align-self: center;
+    }
+
+    /* ───── PANEL DERECHO ───── */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem 4rem 3rem 2.5rem;
+      position: relative;
+    }
+
+    /* Separador vertical decorativo */
+    .right-panel::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10%;
+      height: 80%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    }
+
+    /* ───── SURVEY CARD ───── */
+    .survey-wrapper {
+      width: 100%;
+      max-width: 420px;
+      animation: slideUp 0.55s ease-out 0.2s both;
+    }
+
+    .survey-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow:
+        0 0 0 4px rgba(200,106,8,0.04),
+        0 4px 6px -1px rgba(0,0,0,0.04),
+        0 12px 40px -8px rgba(0,0,0,0.08);
+      overflow: hidden;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .survey-card:hover {
+      border-color: rgba(200,106,8,0.3);
+      box-shadow:
+        0 0 0 4px rgba(200,106,8,0.06),
+        0 4px 6px -1px rgba(0,0,0,0.04),
+        0 20px 50px -10px rgba(200,106,8,0.12);
+    }
+
+    .survey-header {
+      padding: 1rem 1.25rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to right, rgba(200,106,8,0.03), transparent);
+    }
+
+    .survey-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .survey-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      border: 1px solid rgba(200,106,8,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .survey-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .survey-subtitle {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 1px;
+    }
+
+    .survey-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.2);
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #16A34A;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .survey-badge::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #22C55E;
+    }
+
+    .survey-body {
+      padding: 1rem;
+    }
+
+    iframe#oppros-embed-frame {
+      display: block;
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      transition: height 0.25s ease;
+    }
+
+    /* Branding footer de la card */
+    .survey-footer {
+      padding: 0.6rem 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.015);
+    }
+
+    .survey-footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .survey-footer-brand svg { opacity: 0.6; }
+    .survey-footer-brand:hover { color: var(--primary); }
+    .survey-footer-brand:hover svg { opacity: 1; }
+
+    .survey-footer-anon {
+      font-size: 11px;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ───── DECORACIÓN FLOTANTE ───── */
+    .float-deco {
+      position: absolute;
+      pointer-events: none;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .float-deco-1 {
+      top: 12%;
+      right: 8%;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(200,106,8,0.12), rgba(200,106,8,0.04));
+      border: 1.5px solid rgba(200,106,8,0.15);
+      animation-delay: 0s;
+    }
+
+    .float-deco-2 {
+      bottom: 18%;
+      right: 5%;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(200,106,8,0.08);
+      border: 1px solid rgba(200,106,8,0.12);
+      animation-delay: -2s;
+    }
+
+    .float-deco-3 {
+      top: 35%;
+      right: 3%;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(200,106,8,0.1);
+      animation-delay: -4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      33% { transform: translateY(-8px) rotate(3deg); }
+      66% { transform: translateY(4px) rotate(-2deg); }
+    }
+
+    /* ───── ANIMACIONES DE ENTRADA ───── */
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-16px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ───── CONFETTI AL SUBMIT ───── */
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+    }
+
+    .confetti-particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: confettiFall 3s ease-in forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ───── TOAST DE GRACIAS ───── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      background: var(--text);
+      color: #FFF;
+      padding: 12px 20px;
+      border-radius: 9999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      z-index: 1000;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-emoji { font-size: 16px; }
+
+    /* ───── RESPONSIVE ───── */
+    @media (max-width: 860px) {
+      .page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+      }
+
+      .left-panel {
+        padding: 2.5rem 1.5rem 2rem;
+        align-items: center;
+        text-align: center;
+      }
+
+      .logo { margin-bottom: 2.5rem; }
+
+      .error-pill, .meta-info { justify-content: center; }
+
+      .sub { max-width: 100%; }
+
+      .actions { justify-content: center; }
+
+      .right-panel {
+        padding: 0.5rem 1.5rem 2.5rem;
+      }
+
+      .right-panel::before { display: none; }
+
+      .float-deco { display: none; }
+
+      .big-number { font-size: clamp(4.5rem, 20vw, 7rem); }
+    }
+
+    @media (max-width: 480px) {
+      .left-panel { padding: 2rem 1.25rem 1.5rem; }
+      .right-panel { padding: 0 1.25rem 2rem; }
+      .meta-info { gap: 1rem; }
     }
   </style>
 </head>
 <body>
 
-  <div class="container fade-in">
-    <!-- LOGO OFICIAL -->
-    <a href="/" class="logo" title="Ir al inicio de OPPROS">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
-        <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="#C86A08" fill-opacity="0.18" stroke="#C86A08" stroke-width="2"/>
-        <path d="M7.5 12L10.5 15L16.5 8.5" stroke="#C86A08" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span>OPPROS</span>
-    </a>
+  <!-- Fondo decorativo -->
+  <div class="bg-mesh"></div>
+  <div class="dots"></div>
 
-    <!-- NÚMERO Y BADGE -->
-    <div class="badge-404">
-      <i class="ti ti-compass"></i> Error 404
-    </div>
-    <div class="big-number">404</div>
+  <!-- Toast de agradecimiento -->
+  <div class="toast" id="thanks-toast">
+    <span class="toast-emoji">🙌</span>
+    ¡Gracias! Tu respuesta nos ayuda a mejorar.
+  </div>
 
-    <h1 class="headline">Nos encontramos con un 404 😅 ¿Nos contás qué pasó?</h1>
-    <p class="sub">Esta página no existe o fue movida. Tus respuestas nos ayudan a entender por qué llegaste acá y a seguir mejorando.</p>
+  <!-- Confetti container -->
+  <div class="confetti-container" id="confetti-container"></div>
 
-    <!-- TARJETA CON EL EMBEBIDO REAL DE OPPROS -->
-    <div class="embed-card">
-      <div class="embed-header">
-        <span><i class="ti ti-brand-hipchat"></i> Encuesta rápida</span>
-        <span>1 minuto • Anónimo</span>
+  <div class="page">
+
+    <!-- ═══════════ PANEL IZQUIERDO ═══════════ -->
+    <div class="left-panel">
+
+      <!-- Logo -->
+      <a href="/" class="logo" title="Ir al inicio de OPPROS">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="#C86A08" fill-opacity="0.18" stroke="#C86A08" stroke-width="2"/>
+          <path d="M7.5 12L10.5 15L16.5 8.5" stroke="#C86A08" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>OPPROS</span>
+      </a>
+
+      <!-- Error pill -->
+      <div class="error-pill">
+        <span class="dot"></span>
+        Error 404
       </div>
 
-      <iframe
-        id="oppros-embed-frame"
-        src="https://oppros.web.app/embed.html?id=mult3o8w73mf&owner=eAtIp01TGTSA41NmVzCVMWdK1z52&transparent=true"
-        width="100%"
-        height="260"
-        frameborder="0"
-        style="border-radius:12px;overflow:hidden;border:none;"
-        allowtransparency="true"
-        loading="lazy"
-        title="Encuesta 404 OPPROS">
-      </iframe>
+      <!-- Número grande -->
+      <div class="big-number">404</div>
+
+      <!-- Texto -->
+      <h1 class="headline">Esta página<br>se perdió en el camino.</h1>
+      <p class="sub">
+        La URL que buscás no existe o fue movida. Mientras tanto,
+        contanos cómo llegaste acá — tu respuesta nos ayuda a arreglarlo. 👇
+      </p>
+
+      <!-- Botones -->
+      <div class="actions">
+        <a href="/" class="btn btn-primary">
+          <i class="ti ti-home" style="font-size:15px"></i>
+          Volver al inicio
+        </a>
+        <button onclick="window.history.back()" class="btn btn-ghost" type="button">
+          <i class="ti ti-arrow-left" style="font-size:15px"></i>
+          Página anterior
+        </button>
+      </div>
+
+      <!-- Mini stats decorativas -->
+      <div class="meta-info">
+        <div class="meta-item">
+          <span class="meta-value">404</span>
+          <span class="meta-label">Código HTTP</span>
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-item">
+          <span class="meta-value">~1 min</span>
+          <span class="meta-label">La encuesta</span>
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-item">
+          <span class="meta-value">Anónima</span>
+          <span class="meta-label">Tu privacidad</span>
+        </div>
+      </div>
+
     </div>
 
-    <!-- BOTONES DE NAVEGACIÓN -->
-    <div class="actions">
-      <a href="/" class="back-btn primary-btn">
-        <i class="ti ti-home" style="font-size:16px"></i> Volver al inicio
-      </a>
-      <button onclick="window.history.back()" class="back-btn" type="button">
-        <i class="ti ti-arrow-left" style="font-size:16px"></i> Página anterior
-      </button>
+    <!-- ═══════════ PANEL DERECHO ═══════════ -->
+    <div class="right-panel">
+
+      <!-- Decoraciones flotantes -->
+      <div class="float-deco float-deco-1"></div>
+      <div class="float-deco float-deco-2"></div>
+      <div class="float-deco float-deco-3"></div>
+
+      <!-- Survey card -->
+      <div class="survey-wrapper">
+        <div class="survey-card">
+
+          <!-- Header -->
+          <div class="survey-header">
+            <div class="survey-title-row">
+              <div class="survey-icon">
+                <i class="ti ti-message-question"></i>
+              </div>
+              <div>
+                <div class="survey-title">¿Cómo llegaste acá?</div>
+                <div class="survey-subtitle">Rápida, 1 minuto · sin cuenta</div>
+              </div>
+            </div>
+            <div class="survey-badge">Activa</div>
+          </div>
+
+          <!-- Iframe embed -->
+          <div class="survey-body">
+            <iframe
+              id="oppros-embed-frame"
+              src="https://oppros.web.app/embed.html?id=mult3o8w73mf&owner=eAtIp01TGTSA41NmVzCVMWdK1z52&transparent=true"
+              width="100%"
+              height="300"
+              frameborder="0"
+              style="border-radius:10px;overflow:hidden;border:none;"
+              allowtransparency="true"
+              loading="lazy"
+              title="Encuesta 404 OPPROS">
+            </iframe>
+          </div>
+
+          <!-- Footer -->
+          <div class="survey-footer">
+            <a href="/" class="survey-footer-brand">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="#C86A08" fill-opacity="0.3" stroke="#C86A08" stroke-width="2"/>
+                <path d="M7.5 12L10.5 15L16.5 8.5" stroke="#C86A08" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Hecho con OPPROS
+            </a>
+            <div class="survey-footer-anon">
+              <i class="ti ti-shield-check" style="font-size:12px;color:#22C55E"></i>
+              100% anónima
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+
   </div>
 
   <script>
-    // Auto-ajuste de altura dinámico mediante postMessage enviado por el embebido de OPPROS
-    window.addEventListener('message', function(event) {
-      if (!event.data) return;
-      var frame = document.getElementById('oppros-embed-frame');
-      if (!frame) return;
+    // ── Auto-resize dinámico por postMessage del embed ──
+    var frame = document.getElementById('oppros-embed-frame');
 
-      if (event.data.type === 'oppros:resize' && event.data.height) {
-        frame.style.height = (event.data.height + 10) + 'px';
+    window.addEventListener('message', function(e) {
+      if (!e.data || !frame) return;
+
+      if (e.data.type === 'oppros:resize' && e.data.height) {
+        frame.style.height = (e.data.height + 12) + 'px';
       }
-      if (event.data.type === 'oppros:survey_submitted') {
+
+      if (e.data.type === 'oppros:survey_submitted') {
         frame.style.height = '180px';
+        showThanks();
+        launchConfetti();
       }
     });
+
+    // ── Toast de gracias ──
+    function showThanks() {
+      var toast = document.getElementById('thanks-toast');
+      toast.classList.add('show');
+      setTimeout(function() { toast.classList.remove('show'); }, 4000);
+    }
+
+    // ── Mini confetti ──
+    function launchConfetti() {
+      var container = document.getElementById('confetti-container');
+      container.style.display = 'block';
+      var colors = ['#C86A08','#F5A623','#E8890A','#FCD34D','#FDE68A','#FBBF24'];
+      for (var i = 0; i < 48; i++) {
+        (function(i) {
+          setTimeout(function() {
+            var el = document.createElement('div');
+            el.classList.add('confetti-particle');
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.background = colors[Math.floor(Math.random() * colors.length)];
+            el.style.width = (Math.random() * 8 + 5) + 'px';
+            el.style.height = (Math.random() * 6 + 4) + 'px';
+            el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            el.style.animationDelay = (Math.random() * 0.5) + 's';
+            container.appendChild(el);
+            setTimeout(function() { el.remove(); }, 4000);
+          }, i * 20);
+        })(i);
+      }
+      setTimeout(function() { container.style.display = 'none'; }, 5000);
+    }
+
+    // ── Relleno automático del referrer como contexto ──
+    (function() {
+      try {
+        var ref = document.referrer;
+        var url = window.location.href;
+        // Lo guardamos por si el embed lo puede leer vía postMessage en el futuro
+        window._oppros404context = { referrer: ref, url: url, ts: Date.now() };
+      } catch(e) {}
+    })();
   </script>
 
 </body>

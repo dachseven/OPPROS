@@ -101,8 +101,10 @@ export const dictionaries = {
     categories: {
       all: "Todas las categorías",
       educacion: "Educación & Universidad",
+      education: "Educación & Universidad",
       tecnologia: "Tecnología & Software",
       negocios: "Negocios & Empresa",
+      business: "Negocios & Empresa",
       entretenimiento: "Entretenimiento & Juegos",
       salud: "Salud & Bienestar",
       opinion: "Opinión Pública & Sociedad",
@@ -172,7 +174,9 @@ export const dictionaries = {
       consentNotice: "Solo el administrador de esta encuesta verá esta información. Solo podés responder una vez.",
       consentBtn: "Entendido, continuar",
       timeRemaining: "Tiempo restante:",
+      submit: "Enviar respuestas",
       submitAnswers: "Enviar respuestas",
+      required: "Obligatorio",
       saveChanges: "Guardar cambios",
       testCompleted: "¡Test completado!",
       pointsRatio: "{score} / {total} pts",
@@ -226,6 +230,8 @@ export const dictionaries = {
       ranking: "Ranking",
       dropdown: "Desplegable",
       yes_no: "Sí / No",
+      likert: "Escala Likert",
+      probabilidad: "Escala de Probabilidad",
       quiz: "Test / Quiz"
     },
     builder: {
@@ -475,8 +481,10 @@ export const dictionaries = {
     categories: {
       all: "All categories",
       educacion: "Education & Academic",
+      education: "Education & Academic",
       tecnologia: "Technology & Software",
       negocios: "Business & Corporate",
+      business: "Business & Corporate",
       entretenimiento: "Entertainment & Gaming",
       salud: "Health & Wellness",
       opinion: "Public Opinion & Society",
@@ -546,7 +554,9 @@ export const dictionaries = {
       consentNotice: "Only the survey administrator will see this information. You can only respond once.",
       consentBtn: "Got it, continue",
       timeRemaining: "Time remaining:",
+      submit: "Submit answers",
       submitAnswers: "Submit answers",
+      required: "Required",
       saveChanges: "Save changes",
       testCompleted: "Quiz completed!",
       pointsRatio: "{score} / {total} pts",
@@ -600,6 +610,8 @@ export const dictionaries = {
       ranking: "Ranking",
       dropdown: "Dropdown",
       yes_no: "Yes / No",
+      likert: "Likert Scale",
+      probabilidad: "Probability Scale",
       quiz: "Test / Quiz"
     },
     builder: {

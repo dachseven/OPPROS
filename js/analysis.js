@@ -802,7 +802,7 @@ function getQuestionAnalysisContentHTML(q, i, responses) {
   }
 
   // Determine visualization type
-  const isPieChartType = ['single', 'yes_no', 'dropdown', 'image_choice'].includes(q.type) || (q.type === 'quiz' && !q.quizMulti);
+  const isPieChartType = ['single', 'yes_no', 'dropdown', 'image_choice', 'likert', 'probabilidad'].includes(q.type) || (q.type === 'quiz' && !q.quizMulti);
   const isBarChartType = ['multi', 'rating', 'nps', 'slider', 'number'].includes(q.type) || (q.type === 'quiz' && q.quizMulti);
 
   if (isPieChartType || isBarChartType) {
@@ -980,9 +980,12 @@ function renderOptionSummaryTable(q, answers) {
         arr.forEach(val => { counts[val] = (counts[val] || 0) + 1; totalCount++; });
       }
     });
-  } else if (['single', 'dropdown', 'yes_no'].includes(q.type)) {
-    const opts = q.options || (q.type === 'yes_no' ? ['Sí', 'No'] : []);
-    opts.forEach(opt => { counts[opt] = 0; });
+  } else if (['single', 'dropdown', 'yes_no', 'likert', 'probabilidad'].includes(q.type)) {
+    const resolvedOpts = q.type === 'likert' ? (q.likertOpts || ['Muy de acuerdo','De acuerdo','Neutral','En desacuerdo','Muy en desacuerdo'])
+      : q.type === 'probabilidad' ? (q.probOpts || ['Sí','Probablemente sí','Probablemente no','No'])
+      : q.type === 'yes_no' ? ['Sí','No']
+      : (q.options || []);
+    resolvedOpts.forEach(opt => { counts[opt] = 0; });
     answers.forEach(val => {
       const s = String(val);
       counts[s] = (counts[s] || 0) + 1;
@@ -1137,8 +1140,10 @@ function initChartsForSurvey(survey, responses) {
     let labels = [];
     let dataCounts = [];
 
-    if (['single', 'dropdown', 'yes_no'].includes(q.type)) {
-      labels = q.options || (q.type === 'yes_no' ? ['Sí', 'No'] : []);
+    if (['single', 'dropdown', 'yes_no', 'likert', 'probabilidad'].includes(q.type)) {
+      labels = q.type === 'likert' ? (q.likertOpts || ['Muy de acuerdo','De acuerdo','Neutral','En desacuerdo','Muy en desacuerdo'])
+        : q.type === 'probabilidad' ? (q.probOpts || ['Sí','Probablemente sí','Probablemente no','No'])
+        : q.options || (q.type === 'yes_no' ? ['Sí', 'No'] : []);
       const countMap = {};
       labels.forEach(l => countMap[l] = 0);
       answers.forEach(a => { const s = String(a); countMap[s] = (countMap[s]||0)+1; });

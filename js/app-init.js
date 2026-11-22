@@ -4,8 +4,8 @@
 import { disableDevTools } from './disable-devtools.js';
 import { renderHomeScreen } from './feed.js?v=2.1';
 import { renderNavUser, openUserLogin, closeUserLogin, doUserLogin, doUserLogout, renderProfileScreen, applyGlobalThemeConfig, getLastRenderedProfileUid } from './profile.js';
-import { onUserChange, currentUser, fetchGlobalThemeFromDb, fetchHeroSurveyConfigFromDb, waitForAuth } from './firebase-config.js';
-import { invalidateAllCache, getSurveyById, getPublicSurveys } from './data.js';
+import { onUserChange, currentUser, fetchGlobalThemeFromDb, fetchHeroSurveyConfigFromDb, waitForAuth, isAdmin } from './firebase-config.js';
+import { invalidateAllCache, getSurveyById, getPublicSurveys, addResponse, uid } from './data.js';
 import { renderAnalysisScreen } from './analysis.js';
 import { renderSearchScreen } from './search.js';
 import { updateDOMTranslations } from './i18n.js';
@@ -181,81 +181,174 @@ export async function initHeroSurvey(forceRefresh = false) {
 
   if (survey && survey.questions && survey.questions.length) {
     _currentHeroSurvey = survey;
-    renderHeroSurveyMockup(survey);
+    _heroSurveyStep = 0;
+    _heroSurveyAnswers = {};
+    _heroSurveyStartTime = Date.now();
+    _heroSurveySubmitting = false;
+    _heroSurveySubmitted = false;
+    _heroSurveyResult = null;
+    renderHeroActiveQuestion();
+  } else {
+    const container = document.getElementById('hero-embed-container');
+    if (container) {
+      container.innerHTML = `
+        <div class="survey-mockup" id="hero-survey-card" style="text-align:center;padding:36px 20px">
+          <div style="font-size:32px;margin-bottom:12px;color:var(--text3)"><i class="ti ti-notes"></i></div>
+          <div class="mockup-title" style="font-size:16px;margin-bottom:6px">No hay encuestas públicas activas</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:18px">¡Sé el primero en crear una y compartirla con el mundo!</div>
+          <button class="mockup-next" onclick="requireLoginThenCreate()" style="font-size:12.5px;padding:8px 16px;margin:0 auto">
+            <i class="ti ti-plus"></i> Crear encuesta
+          </button>
+        </div>
+      `;
+    }
   }
 }
 
-function renderHeroSurveyMockup(survey) {
-  const container = document.getElementById('hero-embed-container');
-  if (!container || !survey) return;
+let _heroSurveyStep = 0;
+let _heroSurveyAnswers = {};
+let _heroSurveyStartTime = null;
+let _heroSurveySubmitting = false;
+let _heroSurveySubmitted = false;
+let _heroSurveyResult = null;
+let _heroAutoAdvanceTimer = null;
 
-  const q1 = survey.questions[0] || {};
+function renderHeroActiveQuestion() {
+  const container = document.getElementById('hero-embed-container');
+  if (!container || !_currentHeroSurvey) return;
+
+  if (_heroSurveySubmitted) {
+    renderHeroCompletedState();
+    return;
+  }
+
+  const survey = _currentHeroSurvey;
+  const questions = survey.questions || [];
+  const totalQ = questions.length;
+  if (!totalQ) return;
+
+  if (_heroSurveyStep >= totalQ) _heroSurveyStep = totalQ - 1;
+  if (_heroSurveyStep < 0) _heroSurveyStep = 0;
+
+  const q = questions[_heroSurveyStep] || {};
   const isQuiz = !!survey.isQuiz;
-  const qType = q1.type || 'single';
+  const qType = q.type || 'single';
   const color = survey.color || '#C86A08';
+  const isLast = _heroSurveyStep === totalQ - 1;
+  const currentAns = _heroSurveyAnswers[q.id];
+
+  const getOptLabel = (opt, idx) => {
+    if (typeof opt === 'object' && opt !== null) {
+      return opt.label || opt.text || opt.title || `Opción ${idx + 1}`;
+    }
+    return String(opt || `Opción ${idx + 1}`);
+  };
 
   let optionsHtml = '';
-  if (['single', 'dropdown'].includes(qType) && q1.options && q1.options.length) {
-    optionsHtml = q1.options.slice(0, 5).map((opt) => `
-      <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
-        <div class="mockup-radio"></div>
-        <span>${escapeHtml(opt)}</span>
-      </div>
-    `).join('');
-  } else if (qType === 'multi' && q1.options && q1.options.length) {
-    optionsHtml = q1.options.slice(0, 5).map((opt) => `
-      <div class="mockup-option" onclick="selectHeroMockupMulti(this)">
-        <div class="mockup-radio" style="border-radius:4px"></div>
-        <span>${escapeHtml(opt)}</span>
-      </div>
-    `).join('');
-  } else if (qType === 'quiz' && q1.quizOpts && q1.quizOpts.length) {
-    optionsHtml = q1.quizOpts.slice(0, 5).map((opt) => `
-      <div class="mockup-option" onclick="selectHeroMockupOpt(this, ${Number(opt.points) > 0})">
-        <div class="mockup-radio"></div>
-        <span>${escapeHtml(opt.label)}</span>
-      </div>
-    `).join('');
+  if (['single', 'dropdown', 'choice'].includes(qType)) {
+    const rawOpts = (q.options && q.options.length) ? q.options : (q.quizOpts || ['Opción 1', 'Opción 2']);
+    optionsHtml = rawOpts.slice(0, 6).map((opt, i) => {
+      const lbl = getOptLabel(opt, i);
+      const isSel = currentAns === lbl;
+      return `
+        <div class="mockup-option ${isSel ? 'selected' : ''}" onclick="selectHeroAnswer(this, '${escapeHtml(lbl)}', false)">
+          <div class="mockup-radio"></div>
+          <span>${escapeHtml(lbl)}</span>
+        </div>
+      `;
+    }).join('');
+  } else if (qType === 'multi') {
+    const rawOpts = (q.options && q.options.length) ? q.options : ['Opción 1', 'Opción 2'];
+    const selectedArr = Array.isArray(currentAns) ? currentAns : [];
+    optionsHtml = rawOpts.slice(0, 6).map((opt, i) => {
+      const lbl = getOptLabel(opt, i);
+      const isSel = selectedArr.includes(lbl);
+      return `
+        <div class="mockup-option ${isSel ? 'selected' : ''}" onclick="toggleHeroMultiAnswer(this, '${escapeHtml(lbl)}')">
+          <div class="mockup-radio" style="border-radius:4px"></div>
+          <span>${escapeHtml(lbl)}</span>
+        </div>
+      `;
+    }).join('');
+  } else if (qType === 'quiz') {
+    const qOpts = (q.quizOpts && q.quizOpts.length) ? q.quizOpts : (q.options || [{ label: 'Opción 1' }, { label: 'Opción 2' }]);
+    optionsHtml = qOpts.slice(0, 6).map((opt, i) => {
+      const lbl = getOptLabel(opt, i);
+      const isSel = currentAns === lbl;
+      return `
+        <div class="mockup-option ${isSel ? 'selected' : ''}" onclick="selectHeroAnswer(this, '${escapeHtml(lbl)}', ${Number(opt?.points) > 0})">
+          <div class="mockup-radio"></div>
+          <span>${escapeHtml(lbl)}</span>
+        </div>
+      `;
+    }).join('');
   } else if (qType === 'yes_no') {
+    const isSi = currentAns === 'Sí';
+    const isNo = currentAns === 'No';
     optionsHtml = `
-      <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
+      <div class="mockup-option ${isSi ? 'selected' : ''}" onclick="selectHeroAnswer(this, 'Sí', false)">
         <div class="mockup-radio"></div>
         <span>Sí</span>
       </div>
-      <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
+      <div class="mockup-option ${isNo ? 'selected' : ''}" onclick="selectHeroAnswer(this, 'No', false)">
         <div class="mockup-radio"></div>
         <span>No</span>
       </div>
     `;
   } else if (qType === 'rating') {
-    const stars = q1.stars || 5;
+    const stars = q.stars || q.maxStars || 5;
+    const currentVal = Number(currentAns) || 0;
     optionsHtml = `
       <div style="display:flex;gap:10px;justify-content:center;padding:12px 0" id="hero-rating-stars">
-        ${Array.from({ length: stars }).map((_, i) => `
-          <i class="ti ti-star" style="font-size:28px;color:var(--border2);cursor:pointer;transition:all .15s" onclick="selectHeroRating(this, ${i + 1})" onmouseover="highlightHeroRating(${i + 1})"></i>
-        `).join('')}
+        ${Array.from({ length: stars }).map((_, i) => {
+          const sVal = i + 1;
+          const isFilled = sVal <= currentVal;
+          return `
+            <i class="ti ${isFilled ? 'ti-star-filled' : 'ti-star'}" style="font-size:28px;color:${isFilled ? '#F59E0B' : 'var(--border2)'};cursor:pointer;transition:all .15s" onclick="setHeroRatingAnswer(${sVal})" onmouseover="highlightHeroRating(${sVal})" onmouseleave="highlightHeroRating(${currentVal})"></i>
+          `;
+        }).join('')}
       </div>
     `;
   } else if (qType === 'nps') {
     optionsHtml = `
       <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:8px 0" id="hero-nps-options">
-        ${Array.from({ length: 11 }).map((_, i) => `
-          <button type="button" class="mockup-nps-btn" onclick="selectHeroNps(this, ${i})" style="width:28px;height:30px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-weight:700;font-size:11.5px;color:var(--text);cursor:pointer;transition:all .15s">${i}</button>
-        `).join('')}
+        ${Array.from({ length: 11 }).map((_, i) => {
+          const isSel = currentAns === i;
+          return `
+            <button type="button" class="mockup-nps-btn" onclick="setHeroNpsAnswer(${i})" style="width:28px;height:30px;border:1px solid ${isSel ? color : 'var(--border)'};border-radius:6px;background:${isSel ? color : 'var(--surface)'};font-weight:700;font-size:11.5px;color:${isSel ? '#fff' : 'var(--text)'};cursor:pointer;transition:all .15s">${i}</button>
+          `;
+        }).join('')}
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3);padding:0 4px">
         <span>Nada probable (0)</span>
         <span>Muy probable (10)</span>
       </div>
     `;
+  } else if (qType === 'opinion_scale') {
+    const minS = q.minScale ?? 1;
+    const maxS = q.maxScale ?? 5;
+    const count = Math.max(2, Math.min(10, maxS - minS + 1));
+    optionsHtml = `
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 0" id="hero-scale-options">
+        ${Array.from({ length: count }).map((_, i) => {
+          const val = minS + i;
+          const isSel = currentAns === val;
+          return `<button type="button" class="mockup-nps-btn" onclick="setHeroNpsAnswer(${val})" style="min-width:32px;height:32px;padding:0 8px;border:1px solid ${isSel ? color : 'var(--border)'};border-radius:6px;background:${isSel ? color : 'var(--surface)'};font-weight:700;font-size:12px;color:${isSel ? '#fff' : 'var(--text)'};cursor:pointer;transition:all .15s">${val}</button>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3);padding:0 4px">
+        <span>${escapeHtml(q.scaleLabels?.[0] || 'Bajo')}</span>
+        <span>${escapeHtml(q.scaleLabels?.[1] || 'Alto')}</span>
+      </div>
+    `;
   } else if (qType === 'slider') {
-    const min = q1.min ?? 0;
-    const max = q1.max ?? 100;
-    const step = q1.step ?? 1;
-    const mid = Math.round((min + max) / 2);
+    const min = q.min ?? q.sliderMin ?? 0;
+    const max = q.max ?? q.sliderMax ?? 100;
+    const step = q.step ?? q.sliderStep ?? 1;
+    const mid = currentAns !== undefined ? currentAns : Math.round((min + max) / 2);
     optionsHtml = `
       <div style="padding:10px 4px 6px">
-        <input type="range" min="${min}" max="${max}" step="${step}" value="${mid}" style="width:100%;accent-color:${color};cursor:pointer" oninput="document.getElementById('hero-slider-val').textContent = this.value">
+        <input type="range" min="${min}" max="${max}" step="${step}" value="${mid}" style="width:100%;accent-color:${color};cursor:pointer" oninput="setHeroSliderAnswer(this.value)">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:6px">
           <span>${min}</span>
           <span style="font-weight:700;color:var(--text);font-size:14px" id="hero-slider-val">${mid}</span>
@@ -264,72 +357,361 @@ function renderHeroSurveyMockup(survey) {
       </div>
     `;
   } else if (['text', 'textarea'].includes(qType)) {
+    const val = currentAns || '';
     optionsHtml = `
       <div style="padding:6px 0">
-        <input type="text" class="form-input" placeholder="${escapeHtml(q1.placeholder || 'Escribí tu respuesta de prueba acá...')}" style="width:100%;font-size:13px;padding:9px 12px;border-radius:8px">
+        <input type="text" id="hero-active-input" class="form-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(q.placeholder || 'Escribí tu respuesta acá...')}" style="width:100%;font-size:13px;padding:9px 12px;border-radius:8px" oninput="setHeroTextAnswer(this.value)">
+      </div>
+    `;
+  } else if (qType === 'email') {
+    const val = currentAns || '';
+    optionsHtml = `
+      <div style="padding:6px 0;position:relative">
+        <input type="email" id="hero-active-input" class="form-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(q.placeholder || 'tu@email.com')}" style="width:100%;font-size:13px;padding:9px 12px 9px 36px;border-radius:8px" oninput="setHeroTextAnswer(this.value)">
+        <i class="ti ti-mail" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px"></i>
+      </div>
+    `;
+  } else if (qType === 'number') {
+    const val = currentAns !== undefined ? currentAns : '';
+    optionsHtml = `
+      <div style="padding:6px 0">
+        <input type="number" id="hero-active-input" class="form-input" value="${escapeHtml(String(val))}" placeholder="${escapeHtml(q.placeholder || 'Ingresá un número...')}" style="width:100%;font-size:13px;padding:9px 12px;border-radius:8px" oninput="setHeroTextAnswer(this.value)">
+      </div>
+    `;
+  } else if (qType === 'date') {
+    const val = currentAns || '';
+    optionsHtml = `
+      <div style="padding:6px 0">
+        <input type="date" id="hero-active-input" class="form-input" value="${escapeHtml(val)}" style="width:100%;font-size:13px;padding:9px 12px;border-radius:8px" onchange="setHeroTextAnswer(this.value)">
+      </div>
+    `;
+  } else if (qType === 'time') {
+    const val = currentAns || '';
+    optionsHtml = `
+      <div style="padding:6px 0">
+        <input type="time" id="hero-active-input" class="form-input" value="${escapeHtml(val)}" style="width:100%;font-size:13px;padding:9px 12px;border-radius:8px" onchange="setHeroTextAnswer(this.value)">
+      </div>
+    `;
+  } else if (qType === 'image_choice') {
+    const imgOpts = (q.imageOpts && q.imageOpts.length) ? q.imageOpts : [{ label: 'Opción A' }, { label: 'Opción B' }];
+    optionsHtml = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(95px, 1fr));gap:8px;padding:4px 0">
+        ${imgOpts.slice(0, 4).map((opt, i) => {
+          const lbl = getOptLabel(opt, i);
+          const isSel = currentAns === lbl;
+          return `
+            <div class="mockup-option ${isSel ? 'selected' : ''}" onclick="selectHeroAnswer(this, '${escapeHtml(lbl)}', false)" style="display:flex;flex-direction:column;align-items:center;padding:8px;text-align:center;gap:6px">
+              ${opt.imageUrl
+                ? `<img src="${opt.imageUrl}" alt="" style="width:100%;height:56px;object-fit:cover;border-radius:6px">`
+                : `<div style="height:56px;width:100%;background:var(--surface2);display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--text3)"><i class="ti ti-photo" style="font-size:22px"></i></div>`
+              }
+              <span style="font-size:11.5px;font-weight:600;line-height:1.2">${escapeHtml(lbl)}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else if (qType === 'matrix') {
+    const rows = (q.matrixRows && q.matrixRows.length) ? q.matrixRows.slice(0, 3) : ['Aspecto 1', 'Aspecto 2'];
+    const cols = (q.matrixCols && q.matrixCols.length) ? q.matrixCols.slice(0, 3) : ['Bajo', 'Medio', 'Alto'];
+    const matAns = (typeof currentAns === 'object' && currentAns !== null) ? currentAns : {};
+    optionsHtml = `
+      <div style="padding:4px 0;overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+          <thead>
+            <tr>
+              <th style="padding:6px 4px;text-align:left;color:var(--text2)"></th>
+              ${cols.map(c => `<th style="padding:6px 4px;text-align:center;font-weight:600;color:var(--text2)">${escapeHtml(c)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, ri) => `
+              <tr style="border-top:1px solid var(--border)">
+                <td style="padding:6px 4px;font-weight:500;color:var(--text)">${escapeHtml(r)}</td>
+                ${cols.map((c) => {
+                  const isChecked = matAns[r] === c;
+                  return `
+                    <td style="padding:6px 4px;text-align:center">
+                      <input type="radio" name="hero-mat-radio-${ri}" ${isChecked ? 'checked' : ''} style="accent-color:${color};cursor:pointer" onchange="setHeroMatrixAnswer('${escapeHtml(r)}', '${escapeHtml(c)}')">
+                    </td>
+                  `;
+                }).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else if (qType === 'ranking') {
+    const rankItems = Array.isArray(currentAns) ? currentAns : ((q.rankingItems && q.rankingItems.length) ? [...q.rankingItems.slice(0, 4)] : ['Elemento 1', 'Elemento 2', 'Elemento 3']);
+    _heroSurveyAnswers[q.id] = rankItems;
+    optionsHtml = `
+      <div style="display:flex;flex-direction:column;gap:6px;padding:4px 0" id="hero-ranking-list">
+        ${rankItems.map((item, i) => `
+          <div class="mockup-option" style="display:flex;align-items:center;gap:8px;padding:8px 10px;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:${color};color:#fff;font-size:11px;font-weight:700">${i + 1}</span>
+              <span style="font-size:12.5px;font-weight:500">${escapeHtml(item)}</span>
+            </div>
+            <div style="display:flex;gap:5px">
+              <button type="button" onclick="moveHeroRankingItem(${i}, -1)" style="border:1px solid var(--border2);background:var(--surface2);color:var(--text);border-radius:5px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;${i === 0 ? 'opacity:0.25;pointer-events:none' : ''}" title="Subir">
+                <i class="ti ti-chevron-up" style="color:var(--text);font-size:15px"></i>
+              </button>
+              <button type="button" onclick="moveHeroRankingItem(${i}, 1)" style="border:1px solid var(--border2);background:var(--surface2);color:var(--text);border-radius:5px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;${i === rankItems.length - 1 ? 'opacity:0.25;pointer-events:none' : ''}" title="Bajar">
+                <i class="ti ti-chevron-down" style="color:var(--text);font-size:15px"></i>
+              </button>
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
   } else {
-    optionsHtml = `
-      <div style="padding:14px;background:var(--surface2);border-radius:var(--radius);font-size:13px;color:var(--text2);margin-bottom:8px">
-        Esta encuesta incluye preguntas interactivas avanzadas. Podés completarla tocando el botón de abajo.
-      </div>
-    `;
+    const fallbackOpts = (q.options && q.options.length) ? q.options : ['Opción A', 'Opción B'];
+    optionsHtml = fallbackOpts.slice(0, 4).map((opt, i) => {
+      const lbl = getOptLabel(opt, i);
+      const isSel = currentAns === lbl;
+      return `
+        <div class="mockup-option ${isSel ? 'selected' : ''}" onclick="selectHeroAnswer(this, '${escapeHtml(lbl)}', false)">
+          <div class="mockup-radio"></div>
+          <span>${escapeHtml(lbl)}</span>
+        </div>
+      `;
+    }).join('');
   }
+
+  const pct = Math.round(((_heroSurveyStep + 1) / totalQ) * 100);
 
   container.innerHTML = `
     <div class="survey-mockup" id="hero-survey-card" style="border-top:3px solid ${color}">
-      <div class="mockup-label" style="background:${color}">${isQuiz ? '🏆 Quiz en vivo' : '✨ Encuesta en vivo'}</div>
       <div class="mockup-title" id="hero-survey-title">${escapeHtml(survey.title)}</div>
-      <div class="mockup-desc" id="hero-survey-desc">${escapeHtml(survey.description || 'Respondé la primera pregunta para probarla')}</div>
+      <div class="mockup-desc" id="hero-survey-desc">${escapeHtml(survey.description || 'Respondé directamente desde acá')}</div>
 
-      <div class="mockup-q-label" id="hero-survey-q-label">Pregunta 01 / ${survey.questions.length}</div>
-      <div class="mockup-q-text" id="hero-survey-q-text">${escapeHtml(q1.text || 'Sin título de pregunta')}</div>
+      <div style="width:100%;height:3px;background:var(--surface2);border-radius:2px;margin:0 0 14px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${color};transition:width .25s ease"></div>
+      </div>
+
+      <div class="mockup-q-label" id="hero-survey-q-label">Pregunta ${(_heroSurveyStep + 1).toString().padStart(2, '0')} / ${totalQ.toString().padStart(2, '0')}</div>
+      <div class="mockup-q-text" id="hero-survey-q-text">${escapeHtml(q.text || 'Sin título de pregunta')}${q.required ? ' <span style="color:#ef4444">*</span>' : ''}</div>
+      ${q.description ? `<div style="font-size:12px;color:var(--text3);margin:-8px 0 12px">${escapeHtml(q.description)}</div>` : ''}
 
       <div class="mockup-options" id="hero-survey-options">
         ${optionsHtml}
       </div>
+      <div id="hero-survey-warn" style="display:none;color:#ef4444;font-size:12px;font-weight:600;margin-top:6px"></div>
 
       <div class="mockup-nav">
-        <span class="mockup-progress" id="hero-survey-progress">1 de ${survey.questions.length} preguntas</span>
-        <button class="mockup-next" id="hero-survey-action-btn" onclick="openHeroSurveyFull()" style="background:${color}">
-          Responder completa <i class="ti ti-arrow-right" style="font-size:13px"></i>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${_heroSurveyStep > 0 ? `
+            <button type="button" class="mockup-prev" onclick="heroSurveyPrev()" style="border:1px solid var(--border);background:transparent;color:var(--text2);padding:6px 12px;border-radius:var(--radius);font-size:12px;font-weight:600;cursor:pointer">
+              <i class="ti ti-chevron-left"></i> Anterior
+            </button>
+          ` : `
+            <span class="mockup-progress" id="hero-survey-progress">${_heroSurveyStep + 1} de ${totalQ}</span>
+          `}
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px">
+          ${!isLast ? `
+            <button class="mockup-next" id="hero-survey-action-btn" onclick="heroSurveyNext()" style="background:${color}">
+              Siguiente <i class="ti ti-arrow-right"></i> <kbd style="font-size:10px;opacity:0.8;background:rgba(255,255,255,0.22);padding:1px 5px;border-radius:3px;font-family:monospace">↵</kbd>
+            </button>
+          ` : `
+            <button class="mockup-next" id="hero-survey-action-btn" onclick="heroSurveySubmit()" style="background:${color}">
+              <i class="ti ti-send"></i> Enviar <kbd style="font-size:10px;opacity:0.8;background:rgba(255,255,255,0.22);padding:1px 5px;border-radius:3px;font-family:monospace">↵</kbd>
+            </button>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHeroCompletedState() {
+  const container = document.getElementById('hero-embed-container');
+  if (!container || !_currentHeroSurvey) return;
+
+  const survey = _currentHeroSurvey;
+  const isQuiz = !!survey.isQuiz;
+  const color = survey.color || '#C86A08';
+  const res = _heroSurveyResult || {};
+
+  container.innerHTML = `
+    <div class="survey-mockup" id="hero-survey-card" style="border-top:3px solid ${color};text-align:center;padding:34px 22px">
+      <div style="width:60px;height:60px;border-radius:50%;background:${color}18;color:${color};display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:30px">
+        <i class="ti ${isQuiz ? 'ti-trophy' : 'ti-circle-check'}"></i>
+      </div>
+
+      <div class="mockup-title" style="font-size:20px;margin-bottom:8px">
+        ${isQuiz ? '¡Test completado con éxito!' : '¡Gracias por responder!'}
+      </div>
+
+      ${isQuiz ? `
+        <div style="font-size:26px;font-weight:800;color:${color};margin:12px 0 6px">
+          ${res.score ?? 0} / ${res.maxScore ?? 0} pts
+        </div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:20px">
+          Tus respuestas fueron evaluadas en vivo directamente desde la portada.
+        </p>
+      ` : `
+        <p style="font-size:13px;color:var(--text2);margin-bottom:20px">
+          Tus respuestas fueron guardadas y registradas correctamente sin salir de la portada.
+        </p>
+      `}
+
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="mockup-next" onclick="restartHeroSurvey()" style="background:${color};font-size:12.5px;padding:8px 14px">
+          <i class="ti ti-reload"></i> Responder otra vez
+        </button>
+        <button class="mockup-prev" onclick="openHeroSurveyFull()" style="border:1px solid var(--border);background:transparent;color:var(--text2);padding:8px 14px;border-radius:var(--radius);font-size:12.5px;font-weight:600;cursor:pointer">
+          Ver en pantalla completa <i class="ti ti-arrow-right"></i>
         </button>
       </div>
     </div>
   `;
 }
 
-window.selectHeroMockupOpt = function(el, isCorrect) {
-  const container = document.getElementById('hero-survey-options');
-  if (!container) return;
-  container.querySelectorAll('.mockup-option').forEach(o => o.classList.remove('selected'));
-  el.classList.add('selected');
+// ----------------------------------------------------------------
+// Hero Survey Input Handlers
+// ----------------------------------------------------------------
+window.selectHeroAnswer = function(el, label, isCorrect) {
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
 
-  const btn = document.getElementById('hero-survey-action-btn');
-  if (btn) {
-    btn.style.transform = 'scale(1.04)';
-    setTimeout(() => { btn.style.transform = 'none'; }, 200);
+  _heroSurveyAnswers[q.id] = label;
+
+  const container = document.getElementById('hero-survey-options');
+  if (container) {
+    container.querySelectorAll('.mockup-option').forEach(o => o.classList.remove('selected'));
+  }
+  if (el) el.classList.add('selected');
+
+  clearTimeout(_heroAutoAdvanceTimer);
+  const totalQ = _currentHeroSurvey.questions.length;
+  if (_heroSurveyStep < totalQ - 1) {
+    _heroAutoAdvanceTimer = setTimeout(() => {
+      window.heroSurveyNext();
+    }, 280);
   }
 };
 
-window.selectHeroMockupMulti = function(el) {
-  el.classList.toggle('selected');
+window.toggleHeroMultiAnswer = function(el, label) {
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
+
+  let current = _heroSurveyAnswers[q.id];
+  if (!Array.isArray(current)) current = [];
+
+  const idx = current.indexOf(label);
+  if (idx >= 0) {
+    current.splice(idx, 1);
+    if (el) el.classList.remove('selected');
+  } else {
+    current.push(label);
+    if (el) el.classList.add('selected');
+  }
+  _heroSurveyAnswers[q.id] = current;
 };
 
-window.selectHeroRating = function(el, val) {
+window.setHeroRatingAnswer = function(val) {
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
+
+  _heroSurveyAnswers[q.id] = Number(val);
   const starsWrap = document.getElementById('hero-rating-stars');
-  if (!starsWrap) return;
-  const stars = starsWrap.querySelectorAll('i');
-  stars.forEach((s, idx) => {
-    if (idx < val) {
-      s.className = 'ti ti-star-filled';
-      s.style.color = '#F59E0B';
-    } else {
-      s.className = 'ti ti-star';
-      s.style.color = 'var(--border2)';
-    }
-  });
+  if (starsWrap) {
+    starsWrap.querySelectorAll('i').forEach((s, idx) => {
+      if (idx < val) {
+        s.className = 'ti ti-star-filled';
+        s.style.color = '#F59E0B';
+      } else {
+        s.className = 'ti ti-star';
+        s.style.color = 'var(--border2)';
+      }
+    });
+  }
+
+  clearTimeout(_heroAutoAdvanceTimer);
+  const totalQ = _currentHeroSurvey.questions.length;
+  if (_heroSurveyStep < totalQ - 1) {
+    _heroAutoAdvanceTimer = setTimeout(() => {
+      window.heroSurveyNext();
+    }, 280);
+  }
+};
+
+window.setHeroNpsAnswer = function(val) {
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
+
+  _heroSurveyAnswers[q.id] = Number(val);
+  const container = document.getElementById('hero-nps-options') || document.getElementById('hero-scale-options');
+  if (container) {
+    const color = _currentHeroSurvey.color || '#C86A08';
+    container.querySelectorAll('.mockup-nps-btn').forEach(b => {
+      b.style.background = 'var(--surface)';
+      b.style.color = 'var(--text)';
+      b.style.borderColor = 'var(--border)';
+    });
+  }
+
+  clearTimeout(_heroAutoAdvanceTimer);
+  const totalQ = _currentHeroSurvey.questions.length;
+  if (_heroSurveyStep < totalQ - 1) {
+    _heroAutoAdvanceTimer = setTimeout(() => {
+      window.heroSurveyNext();
+    }, 280);
+  }
+};
+
+window.setHeroSliderAnswer = function(val) {
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
+
+  _heroSurveyAnswers[q.id] = Number(val);
+  const span = document.getElementById('hero-slider-val');
+  if (span) span.textContent = val;
+};
+
+window.setHeroTextAnswer = function(val) {
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
+  _heroSurveyAnswers[q.id] = val;
+};
+
+window.setHeroMatrixAnswer = function(row, col) {
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
+
+  if (typeof _heroSurveyAnswers[q.id] !== 'object' || _heroSurveyAnswers[q.id] === null || Array.isArray(_heroSurveyAnswers[q.id])) {
+    _heroSurveyAnswers[q.id] = {};
+  }
+  _heroSurveyAnswers[q.id][row] = col;
+};
+
+window.moveHeroRankingItem = function(fromIdx, dir) {
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
+
+  const items = _heroSurveyAnswers[q.id];
+  if (!Array.isArray(items)) return;
+
+  const targetIdx = fromIdx + dir;
+  if (targetIdx < 0 || targetIdx >= items.length) return;
+
+  const temp = items[fromIdx];
+  items[fromIdx] = items[targetIdx];
+  items[targetIdx] = temp;
+
+  _heroSurveyAnswers[q.id] = items;
+  renderHeroActiveQuestion();
 };
 
 window.highlightHeroRating = function(val) {
@@ -341,19 +723,174 @@ window.highlightHeroRating = function(val) {
   });
 };
 
-window.selectHeroNps = function(btn, val) {
-  const container = document.getElementById('hero-nps-options');
-  if (container) {
-    container.querySelectorAll('.mockup-nps-btn').forEach(b => {
-      b.style.background = 'var(--surface)';
-      b.style.color = 'var(--text)';
-      b.style.borderColor = 'var(--border)';
-    });
-    btn.style.background = 'var(--primary)';
-    btn.style.color = '#fff';
-    btn.style.borderColor = 'var(--primary)';
+// ----------------------------------------------------------------
+// Hero Survey Step & Submit Actions
+// ----------------------------------------------------------------
+window.heroSurveyPrev = function() {
+  clearTimeout(_heroAutoAdvanceTimer);
+  if (_heroSurveyStep > 0) {
+    _heroSurveyStep--;
+    renderHeroActiveQuestion();
   }
 };
+
+window.heroSurveyNext = function() {
+  clearTimeout(_heroAutoAdvanceTimer);
+  if (!_currentHeroSurvey) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+  if (!q) return;
+
+  // Validar requerido
+  const ans = _heroSurveyAnswers[q.id];
+  const isEmpty = ans === undefined || ans === null || ans === '' || (Array.isArray(ans) && !ans.length);
+  if (q.required && isEmpty) {
+    const warnEl = document.getElementById('hero-survey-warn');
+    if (warnEl) {
+      warnEl.textContent = 'Esta pregunta es obligatoria para continuar.';
+      warnEl.style.display = 'block';
+    }
+    const card = document.getElementById('hero-survey-card');
+    if (card) {
+      card.style.borderColor = '#ef4444';
+      setTimeout(() => { card.style.borderColor = ''; }, 2000);
+    }
+    return;
+  }
+
+  const totalQ = _currentHeroSurvey.questions.length;
+  if (_heroSurveyStep < totalQ - 1) {
+    _heroSurveyStep++;
+    renderHeroActiveQuestion();
+    setTimeout(() => {
+      const inp = document.getElementById('hero-active-input');
+      if (inp) inp.focus();
+    }, 60);
+  }
+};
+
+window.heroSurveySubmit = async function() {
+  clearTimeout(_heroAutoAdvanceTimer);
+  if (!_currentHeroSurvey || _heroSurveySubmitting) return;
+  const q = _currentHeroSurvey.questions?.[_heroSurveyStep];
+
+  // Validar si la última pregunta era requerida
+  if (q && q.required) {
+    const ans = _heroSurveyAnswers[q.id];
+    const isEmpty = ans === undefined || ans === null || ans === '' || (Array.isArray(ans) && !ans.length);
+    if (isEmpty) {
+      const warnEl = document.getElementById('hero-survey-warn');
+      if (warnEl) {
+        warnEl.textContent = 'Esta pregunta es obligatoria para enviar.';
+        warnEl.style.display = 'block';
+      }
+      return;
+    }
+  }
+
+  _heroSurveySubmitting = true;
+  const btn = document.getElementById('hero-survey-action-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite"></i> Enviando...';
+  }
+
+  // Evaluar puntaje quiz si aplica
+  let score = 0;
+  let maxScore = 0;
+  if (_currentHeroSurvey.isQuiz) {
+    (_currentHeroSurvey.questions || []).forEach(qu => {
+      const pts = Number(qu.points) || 1;
+      maxScore += pts;
+      const ans = _heroSurveyAnswers[qu.id];
+      if (qu.quizOpts && Array.isArray(qu.quizOpts)) {
+        const match = qu.quizOpts.find(o => (typeof o === 'object' ? (o.label === ans || o.text === ans) : o === ans));
+        if (match && Number(match.points) > 0) score += Number(match.points);
+      } else if (qu.correctAnswer !== undefined) {
+        if (String(ans || '').trim().toLowerCase() === String(qu.correctAnswer).trim().toLowerCase()) {
+          score += pts;
+        }
+      }
+    });
+  }
+
+  const user = currentUser ? currentUser() : null;
+  const responseId = 'hero_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
+  const responsePayload = {
+    id: responseId,
+    surveyId: _currentHeroSurvey.id,
+    timestamp: Date.now(),
+    durationSeconds: Math.max(1, Math.round((Date.now() - (_heroSurveyStartTime || Date.now())) / 1000)),
+    userName: user?.displayName || 'Anónimo (Hero)',
+    userEmail: user?.email || '',
+    userId: user?.uid || null,
+    surveyTitle: _currentHeroSurvey.title || '',
+    answers: JSON.parse(JSON.stringify(_heroSurveyAnswers)),
+    platform: 'app',
+    channel: 'hero',
+    origin: 'app',
+    source: 'hero',
+    ...(_currentHeroSurvey.isQuiz ? { quizScore: score } : {})
+  };
+
+  try {
+    const ownerId = _currentHeroSurvey._ownerId || _currentHeroSurvey.ownerId;
+    if (ownerId) {
+      await addResponse(_currentHeroSurvey.id, responsePayload, ownerId);
+    }
+  } catch (err) {
+    console.warn('[hero] Error al guardar respuesta en vivo, guardando offline:', err);
+    try {
+      const qOffline = JSON.parse(localStorage.getItem('oppros_offline_responses') || '[]');
+      qOffline.push({
+        surveyId: _currentHeroSurvey.id,
+        ownerId: _currentHeroSurvey._ownerId || _currentHeroSurvey.ownerId,
+        responseData: responsePayload,
+        timestamp: Date.now()
+      });
+      localStorage.setItem('oppros_offline_responses', JSON.stringify(qOffline));
+    } catch (_) {}
+  }
+
+  _heroSurveySubmitting = false;
+  _heroSurveySubmitted = true;
+  _heroSurveyResult = { score, maxScore, isQuiz: !!_currentHeroSurvey.isQuiz };
+  renderHeroCompletedState();
+};
+
+window.restartHeroSurvey = function() {
+  clearTimeout(_heroAutoAdvanceTimer);
+  _heroSurveyStep = 0;
+  _heroSurveyAnswers = {};
+  _heroSurveyStartTime = Date.now();
+  _heroSurveySubmitting = false;
+  _heroSurveySubmitted = false;
+  _heroSurveyResult = null;
+  renderHeroActiveQuestion();
+};
+
+// Soporte global para pasar de pregunta o entregar con Enter
+if (!window._heroEnterListenerRegistered) {
+  window._heroEnterListenerRegistered = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const heroCard = document.getElementById('hero-survey-card');
+    if (!heroCard || !document.body.contains(heroCard)) return;
+
+    const homeScreen = document.getElementById('home-screen');
+    if (homeScreen && !homeScreen.classList.contains('active')) return;
+    if (_heroSurveySubmitted || _heroSurveySubmitting) return;
+
+    if (e.target && e.target.tagName === 'TEXTAREA' && e.shiftKey) return;
+
+    e.preventDefault();
+    const totalQ = _currentHeroSurvey?.questions?.length || 0;
+    if (_heroSurveyStep < totalQ - 1) {
+      window.heroSurveyNext();
+    } else {
+      window.heroSurveySubmit();
+    }
+  });
+}
 
 window.openHeroSurveyFull = function() {
   if (_currentHeroSurvey && _currentHeroSurvey.id) {
@@ -613,6 +1150,12 @@ async function handleHash() {
         else if (window.showScreen) window.showScreen('builder-screen');
       }
     } else if (hashPath.startsWith('admin')) {
+      await waitForAuth();
+      const user = currentUser();
+      if (!user || !isAdmin()) {
+        window.location.replace('404.html');
+        return;
+      }
       const parts = hashPath.split('/');
       const subSection = parts[1] || 'hero';
       if (window.showScreen) window.showScreen('admin-screen');
@@ -687,6 +1230,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Sync nav on auth state change + F2 hero buttons
 onUserChange(user => {
+  const currentHash = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
+  if (currentHash.startsWith('admin')) {
+    if (!user || !isAdmin()) {
+      window.location.replace('404.html');
+      return;
+    }
+  }
+
   renderNavUser(user);
   updateHeroButtons(user);
 

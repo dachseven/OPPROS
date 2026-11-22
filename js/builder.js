@@ -34,7 +34,7 @@ function getQTypeLabel(type) {
 }
 
 // Types that produce discrete answers usable in conditions
-const CONDITIONABLE_TYPES = ['single','yes_no','dropdown','multi','rating','nps','text','textarea','email','number','quiz','image_choice'];
+const CONDITIONABLE_TYPES = ['single','yes_no','dropdown','multi','rating','nps','text','textarea','email','number','quiz','image_choice','likert','probabilidad'];
 
 export async function newSurvey() {
   // If user not logged in, prompt login first
@@ -413,6 +413,14 @@ function renderQPreview(q, i) {
         </div>`;
       }).join('');
     }
+    case 'likert': {
+      const opts = q.likertOpts || ['Muy de acuerdo','De acuerdo','Neutral','En desacuerdo','Muy en desacuerdo'];
+      return `<div style="display:flex;gap:6px;flex-wrap:wrap">${opts.map(o => `<div style="flex:1;min-width:0;text-align:center;padding:6px 4px;border:1px solid var(--border);border-radius:6px;font-size:11px;background:var(--surface2);color:var(--text2)">${escapeHtml(o)}</div>`).join('')}</div>`;
+    }
+    case 'probabilidad': {
+      const opts = q.probOpts || ['Sí','Probablemente sí','Probablemente no','No'];
+      return `<div style="display:flex;gap:6px;flex-wrap:wrap">${opts.map(o => `<div style="flex:1;min-width:0;text-align:center;padding:6px 4px;border:1px solid var(--border);border-radius:6px;font-size:11px;background:var(--surface2);color:var(--text2)">${escapeHtml(o)}</div>`).join('')}</div>`;
+    }
     default: return '';
   }
 }
@@ -426,6 +434,8 @@ function addQuestion(type) {
   if (type === 'matrix') { q.matrixRows = ['Fila 1','Fila 2']; q.matrixCols = ['Columna 1','Columna 2']; }
   if (type === 'ranking') { q.rankingItems = ['Elemento 1','Elemento 2','Elemento 3']; }
   if (type === 'quiz') { q.quizOpts = [{label:'Opción A',points:0},{label:'Opción B',points:1}]; q.quizMulti = false; }
+  if (type === 'likert') { q.likertOpts = ['Muy de acuerdo','De acuerdo','Neutral','En desacuerdo','Muy en desacuerdo']; }
+  if (type === 'probabilidad') { q.probOpts = ['Sí','Probablemente sí','Probablemente no','No']; }
   currentSurvey.questions.push(q);
   selectedQIdx = currentSurvey.questions.length - 1;
   renderQuestions();
@@ -524,6 +534,12 @@ function updateSettingsPanel() {
   if (q.type === 'image_choice') renderImageEditor(q);
   if (q.type === 'ranking') renderRankingEditor(q);
   if (q.type === 'quiz') renderQuizEditor(q);
+  const likertOpts = document.getElementById('likert-options');
+  if (likertOpts) likertOpts.style.display = q.type === 'likert' ? 'block' : 'none';
+  const probOpts = document.getElementById('prob-options');
+  if (probOpts) probOpts.style.display = q.type === 'probabilidad' ? 'block' : 'none';
+  if (q.type === 'likert') renderLikertEditor(q);
+  if (q.type === 'probabilidad') renderProbEditor(q);
 
   // Render correct answer section
   renderCorrectAnswerPanel(q);
@@ -547,11 +563,13 @@ function renderCorrectAnswerPanel(q) {
 
   let inputHtml = '';
   if (enabled) {
-    if (['single', 'multi', 'dropdown', 'quiz', 'yes_no', 'image_choice'].includes(q.type)) {
+    if (['single', 'multi', 'dropdown', 'quiz', 'yes_no', 'image_choice', 'likert', 'probabilidad'].includes(q.type)) {
       let opts = [];
       if (q.type === 'yes_no') opts = ['Sí', 'No'];
       else if (q.type === 'quiz') opts = (q.quizOpts || []).map(o => o.label || 'Opción');
       else if (q.type === 'image_choice') opts = (q.imageOpts || []).map(o => o.label || 'Opción');
+      else if (q.type === 'likert') opts = q.likertOpts || ['Muy de acuerdo','De acuerdo','Neutral','En desacuerdo','Muy en desacuerdo'];
+      else if (q.type === 'probabilidad') opts = q.probOpts || ['Sí','Probablemente sí','Probablemente no','No'];
       else opts = q.options || [];
 
       if (!opts.length) {
@@ -1384,6 +1402,44 @@ function profileResultDel(i) {
   renderQuestions();
   updateSettingsPanel();
 }
+
+// ============================================================
+// LIKERT EDITOR
+// ============================================================
+function renderLikertEditor(q) {
+  const container = document.getElementById('likert-opts-list');
+  if (!container) return;
+  const opts = q.likertOpts || [];
+  container.innerHTML = opts.map((o, i) => `
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+      <input class="opt-input" value="${escapeHtml(o)}" placeholder="Opción ${i+1}"
+        onchange="likertOptChange(${i},this.value)" style="flex:1">
+      <button class="btn-sm q-delete" onclick="likertOptDel(${i})"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+function addLikertOpt() { if(selectedQIdx===null)return; const q=currentSurvey.questions[selectedQIdx]; if(!q.likertOpts)q.likertOpts=[]; q.likertOpts.push('Nueva opción'); renderLikertEditor(q); renderQuestions(); }
+function likertOptChange(i,v){ if(selectedQIdx===null)return; currentSurvey.questions[selectedQIdx].likertOpts[i]=v; renderQuestions(); }
+function likertOptDel(i){ if(selectedQIdx===null)return; currentSurvey.questions[selectedQIdx].likertOpts.splice(i,1); renderLikertEditor(currentSurvey.questions[selectedQIdx]); renderQuestions(); }
+window.addLikertOpt=addLikertOpt; window.likertOptChange=likertOptChange; window.likertOptDel=likertOptDel;
+
+// ============================================================
+// PROBABILIDAD EDITOR
+// ============================================================
+function renderProbEditor(q) {
+  const container = document.getElementById('prob-opts-list');
+  if (!container) return;
+  const opts = q.probOpts || [];
+  container.innerHTML = opts.map((o, i) => `
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+      <input class="opt-input" value="${escapeHtml(o)}" placeholder="Opción ${i+1}"
+        onchange="probOptChange(${i},this.value)" style="flex:1">
+      <button class="btn-sm q-delete" onclick="probOptDel(${i})"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+function addProbOpt() { if(selectedQIdx===null)return; const q=currentSurvey.questions[selectedQIdx]; if(!q.probOpts)q.probOpts=[]; q.probOpts.push('Nueva opción'); renderProbEditor(q); renderQuestions(); }
+function probOptChange(i,v){ if(selectedQIdx===null)return; currentSurvey.questions[selectedQIdx].probOpts[i]=v; renderQuestions(); }
+function probOptDel(i){ if(selectedQIdx===null)return; currentSurvey.questions[selectedQIdx].probOpts.splice(i,1); renderProbEditor(currentSurvey.questions[selectedQIdx]); renderQuestions(); }
+window.addProbOpt=addProbOpt; window.probOptChange=probOptChange; window.probOptDel=probOptDel;
 
 // ============================================================
 // SAVE / PREVIEW

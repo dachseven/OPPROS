@@ -201,33 +201,11 @@
         </div>
       </div>
       <div class="hero-right" id="hero-embed-container">
-        <!-- Renderizado dinámicamente por app-init.js (encuesta viva real o fallback) -->
-        <div class="survey-mockup" id="hero-survey-card">
-          <div class="mockup-label">Vista previa en vivo</div>
-          <div class="mockup-title" id="hero-survey-title">Quiz de Cultura General</div>
-          <div class="mockup-desc" id="hero-survey-desc">Probá cómo se ve una encuesta antes de crear la tuya</div>
-          <div class="mockup-q-label" id="hero-survey-q-label">Pregunta 01</div>
-          <div class="mockup-q-text" id="hero-survey-q-text">¿Cuál es la capital de Australia?</div>
-          <div class="mockup-options" id="hero-survey-options">
-            <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
-              <div class="mockup-radio"></div> Sídney
-            </div>
-            <div class="mockup-option" onclick="selectHeroMockupOpt(this, true)">
-              <div class="mockup-radio"></div> Canberra
-            </div>
-            <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
-              <div class="mockup-radio"></div> Melbourne
-            </div>
-            <div class="mockup-option" onclick="selectHeroMockupOpt(this, false)">
-              <div class="mockup-radio"></div> Brisbane
-            </div>
-          </div>
-          <div class="mockup-nav">
-            <span class="mockup-progress" id="hero-survey-progress">1 / 5</span>
-            <button class="mockup-next" id="hero-survey-action-btn" onclick="openHeroSurveyFull()">
-              Responder completa <i class="ti ti-arrow-right" style="font-size:13px"></i>
-            </button>
-          </div>
+        <!-- Estado de carga mientras se sincroniza la encuesta viva -->
+        <div class="survey-mockup" id="hero-survey-card" style="min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px;text-align:center">
+          <div class="spinner" style="width:36px;height:36px;border-width:3px;margin:0 auto 14px"></div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Cargando encuesta en vivo...</div>
+          <div style="font-size:12px;color:var(--text3)">Preparando preguntas interactivas</div>
         </div>
       </div>
     </div>
@@ -294,6 +272,8 @@
         <button class="q-type-btn" onclick="addQuestion('ranking')"><i class="ti ti-sort-ascending"></i>Ranking</button>
         <button class="q-type-btn" onclick="addQuestion('dropdown')"><i class="ti ti-chevron-down"></i>Desplegable</button>
         <button class="q-type-btn" onclick="addQuestion('yes_no')"><i class="ti ti-toggle-left"></i>Sí / No</button>
+        <button class="q-type-btn" onclick="addQuestion('likert')"><i class="ti ti-list-numbers"></i>Escala Likert</button>
+        <button class="q-type-btn" onclick="addQuestion('probabilidad')"><i class="ti ti-help-circle"></i>Probabilidad</button>
         <button class="q-type-btn" onclick="addQuestion('quiz')" style="background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border-color:#C4B5FD;color:#5B21B6"><i class="ti ti-trophy" style="color:#7C3AED"></i>Test / Quiz</button>
       </div>
       <div class="divider"></div>
@@ -403,6 +383,18 @@
             </div>
             <span class="text-muted" style="font-size:11px;margin-top:3px;display:block">El encuestado puede elegir varias opciones; se suman sus puntos.</span>
           </div>
+        </div>
+        <div class="setting-section" id="likert-options" style="display:none">
+          <div class="panel-title"><i class="ti ti-list-numbers" style="font-size:11px;color:#0369A1"></i> Opciones Escala Likert</div>
+          <p class="text-muted" style="font-size:11px;margin-bottom:8px">Editá las etiquetas de la escala. Se muestran de izquierda a derecha.</p>
+          <div id="likert-opts-list"></div>
+          <button class="btn-sm" onclick="addLikertOpt()" style="width:100%;margin-top:4px"><i class="ti ti-plus"></i> Agregar opción</button>
+        </div>
+        <div class="setting-section" id="prob-options" style="display:none">
+          <div class="panel-title"><i class="ti ti-help-circle" style="font-size:11px;color:#D97706"></i> Opciones Escala de Probabilidad</div>
+          <p class="text-muted" style="font-size:11px;margin-bottom:8px">Editá las etiquetas. Por defecto: Sí / Probablemente sí / Probablemente no / No.</p>
+          <div id="prob-opts-list"></div>
+          <button class="btn-sm" onclick="addProbOpt()" style="width:100%;margin-top:4px"><i class="ti ti-plus"></i> Agregar opción</button>
         </div>
       </div>
 

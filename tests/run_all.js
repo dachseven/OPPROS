@@ -9,6 +9,10 @@ import { runBuilderFlowTests } from './builder_flow.test.js';
 import { runAnalyticsTests } from './analytics.test.js';
 import { runCoreClassesTests } from './core_classes.test.js';
 import { runResilienceAndLockingTests } from './resilience_and_locking.test.js';
+import { runSurveyLifecycleTests } from './survey_lifecycle.test.js';
+import { runDataFormattingTests } from './data_formatting.test.js';
+import { runEmbedQuestionTypesTests } from './embed_question_types.test.js';
+import { runI18nAndFeedTests } from './i18n_and_feed.test.js';
 
 async function main() {
   console.log('====================================================');
@@ -27,7 +31,11 @@ async function main() {
     { name: 'Flujo y Borrador del Constructor', fn: runBuilderFlowTests },
     { name: 'Motor de Analíticas y Reportes', fn: runAnalyticsTests },
     { name: 'Sistema de Clases y Modelos OPPROS', fn: runCoreClassesTests },
-    { name: 'Resiliencia Anti-Rotura y Bloqueo de Funciones', fn: runResilienceAndLockingTests }
+    { name: 'Resiliencia Anti-Rotura y Bloqueo de Funciones', fn: runResilienceAndLockingTests },
+    { name: 'Ciclo de Vida y Estado de Encuestas', fn: runSurveyLifecycleTests },
+    { name: 'Formato de Respuestas y Analíticas Avanzadas', fn: runDataFormattingTests },
+    { name: 'Tipos de Preguntas en Embebido (17 tipos)', fn: runEmbedQuestionTypesTests },
+    { name: 'Internacionalización (i18n) y Feed', fn: runI18nAndFeedTests },
   ];
 
   for (const suite of suites) {

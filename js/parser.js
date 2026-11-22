@@ -658,6 +658,16 @@ export function parseSurveyText(raw) {
         case 'quiz_multi':
         case 'quizmulti':   currentQ.quizMulti  = parseBool(v); break;
 
+        case 'opciones_likert':
+        case 'likert_opts':
+          currentQ.likertOpts = v.split('|').map(x => sanitizeStr(x.trim(), 200)).filter(Boolean).slice(0, 10);
+          break;
+
+        case 'opciones_prob':
+        case 'prob_opts':
+          currentQ.probOpts = v.split('|').map(x => sanitizeStr(x.trim(), 200)).filter(Boolean).slice(0, 10);
+          break;
+
         case 'correcta':
         case 'correctas':
         case 'correct':
@@ -860,6 +870,13 @@ function mapType(raw, errors, lineNum) {
     'sí_no':       'yes_no',
     'verdadero/falso': 'yes_no',
     'v/f':         'yes_no',
+    'likert':      'likert',
+    'escala likert': 'likert',
+    'acuerdo':     'likert',
+    'de acuerdo':  'likert',
+    'probabilidad': 'probabilidad',
+    'escala probabilidad': 'probabilidad',
+    'probable':    'probabilidad',
     'quiz':        'quiz',
     'test':        'quiz',
     'cuestionario': 'quiz',
@@ -1007,6 +1024,12 @@ export function serializeSurvey(survey) {
           lines.push(`quiz_opciones: ${q.quizOpts.map(o => `${o.label}=${o.points ?? 0}`).join(' | ')}`);
         if (q.quizMulti) lines.push(`quiz_multi: si`);
         break;
+      case 'likert':
+        if (q.likertOpts?.length) lines.push(`opciones_likert: ${q.likertOpts.join(' | ')}`);
+        break;
+      case 'probabilidad':
+        if (q.probOpts?.length) lines.push(`opciones_prob: ${q.probOpts.join(' | ')}`);
+        break;
     }
 
     if (q.hasCorrectAnswer) {
@@ -1070,6 +1093,7 @@ function humanType(t) {
     slider:'deslizable', rating:'calificacion', nps:'nps', number:'numero',
     date:'fecha', time:'hora', email:'email', image_choice:'imagen',
     matrix:'matriz', ranking:'ranking', dropdown:'desplegable', yes_no:'si_no', quiz:'quiz',
+    likert:'likert', probabilidad:'probabilidad',
   };
   return map[t] || t;
 }

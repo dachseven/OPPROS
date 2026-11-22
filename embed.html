@@ -657,7 +657,7 @@
     const isSingleQuestion = qList.length === 1;
 
     // Check if we should auto-hide submit button for 1-click rating
-    const isOneClickEligible = isSingleQuestion && autoSubmitParam && ['rating', 'nps', 'opinion_scale', 'single', 'choice', 'yes_no'].includes(qList[0]?.type);
+    const isOneClickEligible = isSingleQuestion && autoSubmitParam && ['rating', 'nps', 'opinion_scale', 'single', 'choice', 'yes_no', 'quiz', 'image_choice'].includes(qList[0]?.type);
     if (isOneClickEligible) {
       document.getElementById('embed-submit-btn').style.display = 'none';
     }
@@ -911,7 +911,149 @@
       return;
     }
 
-    // 9. Textarea / Text Feedback
+    // 9. Matrix
+    if (type === 'matrix') {
+      const rows = q.matrixRows || ['Fila 1'];
+      const cols = q.matrixCols || ['Columna 1', 'Columna 2'];
+      if (typeof answers[q.id] !== 'object' || answers[q.id] === null || Array.isArray(answers[q.id])) {
+        answers[q.id] = {};
+      }
+      const wrapper = document.createElement('div');
+      wrapper.style.overflowX = 'auto';
+      const table = document.createElement('table');
+      table.style.cssText = 'width:100%;border-collapse:collapse;font-size:13px';
+
+      // Header row
+      const thead = document.createElement('tr');
+      thead.innerHTML = `<th style="padding:8px;border:1px solid var(--border);background:var(--surface2)"></th>` +
+        cols.map(c => `<th style="padding:8px;border:1px solid var(--border);background:var(--surface2);font-weight:600;text-align:center">${c}</th>`).join('');
+      table.appendChild(thead);
+
+      rows.forEach((r, ri) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td style="padding:8px;border:1px solid var(--border);background:var(--surface2);font-weight:500">${r}</td>` +
+          cols.map((c, ci) => `
+            <td style="padding:8px;border:1px solid var(--border);text-align:center">
+              <input type="radio" name="embed-matrix-${q.id}-${ri}" style="cursor:pointer">
+            </td>
+          `).join('');
+
+        cols.forEach((c, ci) => {
+          const radio = tr.querySelectorAll('input[type=radio]')[ci];
+          if (radio) {
+            radio.addEventListener('change', () => {
+              answers[q.id][r] = c;
+              notifyParentHeight();
+            });
+          }
+        });
+        table.appendChild(tr);
+      });
+      wrapper.appendChild(table);
+      targetEl.appendChild(wrapper);
+      return;
+    }
+
+    // 10. Image Choice
+    if (type === 'image_choice') {
+      const opts = q.imageOpts || [];
+      const isMulti = !!q.imageMulti;
+      const grid = document.createElement('div');
+      grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:4px';
+
+      opts.forEach((opt, k) => {
+        const label = opt.label || `Opción ${k + 1}`;
+        const item = document.createElement('div');
+        item.style.cssText = 'border:2px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;transition:border-color .15s,box-shadow .15s';
+        item.innerHTML = opt.imageUrl
+          ? `<img src="${opt.imageUrl}" alt="${label}" style="width:100%;height:90px;object-fit:cover;display:block">`
+          : `<div style="height:90px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--text3)"><i class="ti ti-photo" style="font-size:24px"></i></div>`;
+        item.innerHTML += `<div style="padding:6px 8px;font-size:12px;font-weight:500;text-align:center;background:var(--surface)">${label}</div>`;
+
+        item.addEventListener('click', () => {
+          if (isMulti) {
+            if (!Array.isArray(answers[q.id])) answers[q.id] = [];
+            const idx = answers[q.id].indexOf(label);
+            if (idx >= 0) {
+              answers[q.id].splice(idx, 1);
+              item.style.borderColor = 'var(--border)';
+              item.style.boxShadow = '';
+            } else {
+              answers[q.id].push(label);
+              item.style.borderColor = 'var(--primary)';
+              item.style.boxShadow = '0 0 0 3px rgba(var(--primary-rgb,99,102,241),0.15)';
+            }
+          } else {
+            grid.querySelectorAll('div[data-imgopt]').forEach(el => {
+              el.style.borderColor = 'var(--border)';
+              el.style.boxShadow = '';
+            });
+            answers[q.id] = label;
+            item.style.borderColor = 'var(--primary)';
+            item.style.boxShadow = '0 0 0 3px rgba(var(--primary-rgb,99,102,241),0.15)';
+            handleQuestionAnswered(q, isOneClickEligible);
+          }
+        });
+        item.dataset.imgopt = k;
+        grid.appendChild(item);
+      });
+      targetEl.appendChild(grid);
+      return;
+    }
+
+    // 11. Ranking
+    if (type === 'ranking') {
+      const rawItems = q.rankingItems || ['Elemento 1', 'Elemento 2'];
+      if (!Array.isArray(answers[q.id]) || answers[q.id].length === 0) {
+        answers[q.id] = [...rawItems];
+      }
+
+      const container = document.createElement('div');
+      container.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+      container.id = `embed-ranking-${q.id}`;
+
+      const renderRankingItems = () => {
+        container.innerHTML = '';
+        answers[q.id].forEach((item, k) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);user-select:none';
+          row.dataset.idx = k;
+          row.innerHTML = `
+            <span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--primary);color:white;font-size:11px;font-weight:700;flex-shrink:0">${k + 1}</span>
+            <span style="flex:1;font-size:14px;font-weight:500">${item}</span>
+            <div style="display:flex;gap:5px">
+              <button type="button" style="border:1px solid var(--border2, var(--border));background:var(--surface2, var(--surface));color:var(--text);border-radius:5px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;${k === 0 ? 'opacity:0.25;cursor:not-allowed' : ''}" ${k === 0 ? 'disabled' : ''} title="Subir">
+                <i class="ti ti-chevron-up" style="color:var(--text);font-size:14px"></i>
+              </button>
+              <button type="button" style="border:1px solid var(--border2, var(--border));background:var(--surface2, var(--surface));color:var(--text);border-radius:5px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s;${k === answers[q.id].length - 1 ? 'opacity:0.25;cursor:not-allowed' : ''}" ${k === answers[q.id].length - 1 ? 'disabled' : ''} title="Bajar">
+                <i class="ti ti-chevron-down" style="color:var(--text);font-size:14px"></i>
+              </button>
+            </div>
+          `;
+          const [upBtn, downBtn] = row.querySelectorAll('button');
+          upBtn.addEventListener('click', () => {
+            if (k > 0) {
+              [answers[q.id][k - 1], answers[q.id][k]] = [answers[q.id][k], answers[q.id][k - 1]];
+              renderRankingItems();
+              notifyParentHeight();
+            }
+          });
+          downBtn.addEventListener('click', () => {
+            if (k < answers[q.id].length - 1) {
+              [answers[q.id][k], answers[q.id][k + 1]] = [answers[q.id][k + 1], answers[q.id][k]];
+              renderRankingItems();
+              notifyParentHeight();
+            }
+          });
+          container.appendChild(row);
+        });
+      };
+      renderRankingItems();
+      targetEl.appendChild(container);
+      return;
+    }
+
+    // 15. Textarea / Text Feedback
     if (type === 'textarea') {
       const ta = document.createElement('textarea');
       ta.className = 'embed-textarea';
@@ -924,7 +1066,7 @@
       return;
     }
 
-    // 10. Date
+    // 16. Date
     if (type === 'date') {
       const inp = document.createElement('input');
       inp.className = 'embed-input';
@@ -936,7 +1078,7 @@
       return;
     }
 
-    // 11. Time
+    // 17. Time
     if (type === 'time') {
       const inp = document.createElement('input');
       inp.className = 'embed-input';
@@ -948,7 +1090,7 @@
       return;
     }
 
-    // 12. Email
+    // 18. Email
     if (type === 'email') {
       const inp = document.createElement('input');
       inp.className = 'embed-input';
@@ -962,7 +1104,7 @@
       return;
     }
 
-    // 13. Number
+    // 19. Number
     if (type === 'number') {
       const inp = document.createElement('input');
       inp.className = 'embed-input';
@@ -975,7 +1117,7 @@
       return;
     }
 
-    // 14. Default: Text
+    // 20. Default: Text
     const inp = document.createElement('input');
     inp.className = 'embed-input';
     inp.type = 'text';
@@ -1148,6 +1290,24 @@
       }
     }
   };
+
+  // Soporte para avanzar o entregar con Enter
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      if (e.target && e.target.tagName === 'TEXTAREA' && e.shiftKey) return;
+      if (e.target && e.target.classList && e.target.classList.contains('embed-input')) {
+        const inputs = Array.from(document.querySelectorAll('.embed-input, .embed-textarea'));
+        const currIdx = inputs.indexOf(e.target);
+        if (currIdx >= 0 && currIdx < inputs.length - 1) {
+          e.preventDefault();
+          inputs[currIdx + 1].focus();
+          return;
+        }
+      }
+      e.preventDefault();
+      window.submitEmbedSurvey();
+    }
+  });
 
   loadSurvey();
 </script>

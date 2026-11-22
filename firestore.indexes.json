@@ -16,21 +16,38 @@
         { "fieldPath": "status",     "order": "ASCENDING" },
         { "fieldPath": "visibility", "order": "ASCENDING" }
       ]
-    },
-    {
-      "collectionGroup": "responses",
-      "queryScope": "COLLECTION_GROUP",
-      "fields": [
-        { "fieldPath": "userId",   "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "responses",
-      "queryScope": "COLLECTION_GROUP",
-      "fields": [
-        { "fieldPath": "surveyId", "order": "ASCENDING" }
-      ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "surveys",
+      "fieldPath": "status",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "responses",
+      "fieldPath": "userId",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "responses",
+      "fieldPath": "surveyId",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    }
+  ]
 }

@@ -471,7 +471,7 @@ export function formatAnswerForExport(q, a) {
   }
 
   // Array of values
-  if (Array.isArray(a)) return a.join('; ');
+  if (Array.isArray(a)) return a.length > 0 ? a.join('; ') : 'Sin respuesta';
 
   if (typeof a === 'object') return Object.entries(a).map(([k, v]) => `${k}:${v}`).join('; ');
   return String(a);
@@ -870,6 +870,7 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
     createdAt: survey.createdAt ? new Date(survey.createdAt).toLocaleString('es') : 'Reciente',
     ownerName: survey.ownerName || 'Tú',
     totalResponses: total,
+    avgDurationSec,
     avgDurationStr,
     dropOffRateStr,
     avgQuizScore,
@@ -1609,6 +1610,12 @@ export function updateNavActiveState(screenId) {
 }
 
 export function showScreen(id) {
+  if (id === 'admin-screen') {
+    if (typeof window.isAdmin === 'function' && !window.isAdmin()) {
+      window.location.replace('404.html');
+      return;
+    }
+  }
   const el = document.getElementById(id);
   if (!el) return;
 

@@ -131,6 +131,8 @@ export function isAdmin() {
   if (!u || !u.email) return false;
   return _isAdminCached || (u.email.toLowerCase().trim() === SUPER_ADMIN_EMAIL);
 }
+window.isAdmin = isAdmin;
+window.waitForAuth = waitForAuth;
 
 // ============================================================
 // RUTAS — helpers internos
@@ -208,20 +210,20 @@ export async function fetchSurvey(surveyId, ownerUid = null) {
       return normalizeSurveyDoc(d, ownerId);
     }
   } catch (err) {
-    // Si el índice compuesto aún no se creó en Firebase Console, usamos fallback sin índice compuesto
-    console.warn('[fetchSurvey] Falta índice compuesto en Firestore, usando fallback:', err.message);
+    // Si el índice compuesto aún no se creó en Firebase Console, usamos fallback compatible
+    console.warn('[fetchSurvey] Falta índice compuesto (id+status+visibility) en Firestore, usando fallback:', err.message);
     try {
+      // Fallback 1: Aprovechar el índice compuesto existente (status + visibility)
       const fallbackSnap = await getDocs(
         query(
           collectionGroup(db, "surveys"),
-          where("status", "==", "active")
+          where("status", "==", "active"),
+          where("visibility", "in", ["public", "private_link"])
         )
       );
       const match = fallbackSnap.docs.find(d => {
         const data = d.data();
-        const matchesId = d.id === surveyId || data.id === surveyId;
-        const matchesVis = data.visibility === 'public' || data.visibility === 'private_link';
-        return matchesId && matchesVis;
+        return d.id === surveyId || data.id === surveyId;
       });
       if (match) {
         const pathParts = match.ref.path.split('/');
@@ -229,7 +231,28 @@ export async function fetchSurvey(surveyId, ownerUid = null) {
         return normalizeSurveyDoc(match, ownerId);
       }
     } catch (fallbackErr) {
-      console.error('[fetchSurvey] Fallback también falló:', fallbackErr.message);
+      // Fallback 2: Si tampoco está el de visibility, intentar con status solo
+      try {
+        const singleFieldSnap = await getDocs(
+          query(
+            collectionGroup(db, "surveys"),
+            where("status", "==", "active")
+          )
+        );
+        const match = singleFieldSnap.docs.find(d => {
+          const data = d.data();
+          const matchesId = d.id === surveyId || data.id === surveyId;
+          const matchesVis = data.visibility === 'public' || data.visibility === 'private_link';
+          return matchesId && matchesVis;
+        });
+        if (match) {
+          const pathParts = match.ref.path.split('/');
+          const ownerId = pathParts[1];
+          return normalizeSurveyDoc(match, ownerId);
+        }
+      } catch (e3) {
+        console.warn('[fetchSurvey] No se pudo recuperar la encuesta por collectionGroup (índices en creación):', e3.message);
+      }
     }
   }
   return null;
