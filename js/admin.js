@@ -121,7 +121,8 @@ const Q_TYPE_LABELS = {
   text:'Texto corto', textarea:'Texto largo', single:'Única opción', multi:'Múltiple',
   slider:'Deslizable', rating:'Calificación', nps:'NPS', number:'Número',
   date:'Fecha', time:'Hora', email:'Email', image_choice:'Imagen',
-  matrix:'Matriz', ranking:'Ranking', dropdown:'Desplegable', yes_no:'Sí/No', quiz:'Test/Quiz'
+  matrix:'Matriz', ranking:'Ranking', dropdown:'Desplegable', yes_no:'Sí/No', quiz:'Test/Quiz',
+  likert:'Escala Likert', probabilidad:'Escala Probabilidad'
 };
 
 function escapeHtml(str) {
@@ -978,7 +979,7 @@ window.verifyWholeHeroPool = async function() {
       const qCount = found.questions?.length || 0;
       const firstType = found.questions?.[0]?.type || 'ninguna';
       const isActive = found.status === 'active';
-      const optimal = ['single', 'multi', 'yes_no', 'quiz', 'rating', 'nps', 'slider'].includes(firstType);
+      const optimal = ['single', 'multi', 'yes_no', 'quiz', 'rating', 'nps', 'slider', 'likert', 'probabilidad'].includes(firstType);
       const statusColor = isActive ? '#10b981' : '#f59e0b';
       const typeBadge = optimal
         ? `<span style="color:#10b981;font-weight:600">✅ Óptimo (${firstType})</span>`

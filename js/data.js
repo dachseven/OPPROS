@@ -271,6 +271,12 @@ export function getQuestionOptionLabels(q) {
   if (q.type === 'ranking') {
     return (q.rankingItems || []);
   }
+  if (q.type === 'likert') {
+    return (q.likertOpts && q.likertOpts.length) ? q.likertOpts : ['Muy de acuerdo', 'De acuerdo', 'Neutral', 'En desacuerdo', 'Muy en desacuerdo'];
+  }
+  if (q.type === 'probabilidad') {
+    return (q.probOpts && q.probOpts.length) ? q.probOpts : ['Sí', 'Probablemente sí', 'Probablemente no', 'No'];
+  }
   return [];
 }
 
@@ -787,10 +793,12 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
           points: opt.points || 0
         };
       });
-    } else if (['single', 'dropdown', 'yes_no', 'multi', 'image_choice'].includes(q.type)) {
+    } else if (['single', 'dropdown', 'yes_no', 'multi', 'image_choice', 'likert', 'probabilidad'].includes(q.type)) {
       let opts = [];
       if (q.type === 'yes_no') opts = ['Sí', 'No'];
       else if (q.type === 'image_choice') opts = (q.imageOpts || []).map((o, i) => o.label || `Imagen ${i+1}`);
+      else if (q.type === 'likert') opts = (q.likertOpts && q.likertOpts.length) ? q.likertOpts : ['Muy de acuerdo', 'De acuerdo', 'Neutral', 'En desacuerdo', 'Muy en desacuerdo'];
+      else if (q.type === 'probabilidad') opts = (q.probOpts && q.probOpts.length) ? q.probOpts : ['Sí', 'Probablemente sí', 'Probablemente no', 'No'];
       else opts = q.options || [];
 
       const countMap = {};

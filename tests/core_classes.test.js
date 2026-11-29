@@ -42,6 +42,28 @@ export async function runCoreClassesTests() {
   assert.strictEqual(qQuiz.points, 5);
   console.log('  ✓ Question: scoring y verificación de respuestas correctas');
 
+  // Test 2b: Likert & Probabilidad Questions
+  const qLikert = new Question({
+    id: 'q_likert_test',
+    type: 'likert',
+    text: '¿La plataforma es intuitiva?',
+    likertOpts: ['Muy de acuerdo', 'De acuerdo', 'Neutral', 'En desacuerdo', 'Muy en desacuerdo']
+  });
+  assert.strictEqual(qLikert.type, 'likert');
+  assert.deepStrictEqual(qLikert.getOptionLabels(), ['Muy de acuerdo', 'De acuerdo', 'Neutral', 'En desacuerdo', 'Muy en desacuerdo']);
+  assert.strictEqual(qLikert.validateAnswer('Muy de acuerdo').valid, true);
+
+  const qProb = new Question({
+    id: 'q_prob_test',
+    type: 'probabilidad',
+    text: '¿Volverías a usar el servicio?',
+    probOpts: ['Sí', 'Probablemente sí', 'Probablemente no', 'No']
+  });
+  assert.strictEqual(qProb.type, 'probabilidad');
+  assert.deepStrictEqual(qProb.getOptionLabels(), ['Sí', 'Probablemente sí', 'Probablemente no', 'No']);
+  assert.strictEqual(qProb.validateAnswer('Probablemente sí').valid, true);
+  console.log('  ✓ Question: tipos likert y probabilidad con sus opciones correspondientes');
+
   // Test 3: Survey Aggregate Lifecycle & Management
   const survey = new Survey({
     id: 's_test_100',

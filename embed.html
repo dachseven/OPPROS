@@ -343,6 +343,52 @@
       color: white;
     }
 
+    /* Likert & Probability Scale Buttons */
+    .embed-scale-opt-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .embed-scale-opt-btn {
+      flex: 1 1 calc(20% - 6px);
+      min-width: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.82rem;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .embed-scale-opt-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .embed-scale-opt-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px var(--primary-light);
+    }
+    @media (max-width: 440px) {
+      .embed-scale-opt-btn {
+        flex: 1 1 100%;
+        text-align: left;
+        justify-content: flex-start;
+        padding: 9px 12px;
+      }
+    }
+
     /* Text & Inputs */
     .embed-input, .embed-textarea {
       width: 100%;
@@ -657,7 +703,7 @@
     const isSingleQuestion = qList.length === 1;
 
     // Check if we should auto-hide submit button for 1-click rating
-    const isOneClickEligible = isSingleQuestion && autoSubmitParam && ['rating', 'nps', 'opinion_scale', 'single', 'choice', 'yes_no', 'quiz', 'image_choice'].includes(qList[0]?.type);
+    const isOneClickEligible = isSingleQuestion && autoSubmitParam && ['rating', 'nps', 'opinion_scale', 'single', 'choice', 'yes_no', 'quiz', 'image_choice', 'likert', 'probabilidad'].includes(qList[0]?.type);
     if (isOneClickEligible) {
       document.getElementById('embed-submit-btn').style.display = 'none';
     }
@@ -764,6 +810,56 @@
           wrap.querySelectorAll('.embed-yn-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           answers[q.id] = opt.label;
+          handleQuestionAnswered(q, isOneClickEligible);
+        });
+        wrap.appendChild(btn);
+      });
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 3b. Likert Scale
+    if (type === 'likert') {
+      const opts = (Array.isArray(q.likertOpts) && q.likertOpts.length)
+        ? q.likertOpts
+        : ['Muy de acuerdo', 'De acuerdo', 'Neutral', 'En desacuerdo', 'Muy en desacuerdo'];
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-scale-opt-group';
+
+      opts.forEach((optText) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'embed-scale-opt-btn' + (answers[q.id] === optText ? ' active' : '');
+        btn.textContent = optText;
+        btn.addEventListener('click', () => {
+          wrap.querySelectorAll('.embed-scale-opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          answers[q.id] = optText;
+          handleQuestionAnswered(q, isOneClickEligible);
+        });
+        wrap.appendChild(btn);
+      });
+      targetEl.appendChild(wrap);
+      return;
+    }
+
+    // 3c. Probability Scale
+    if (type === 'probabilidad') {
+      const opts = (Array.isArray(q.probOpts) && q.probOpts.length)
+        ? q.probOpts
+        : ['Sí', 'Probablemente sí', 'Probablemente no', 'No'];
+      const wrap = document.createElement('div');
+      wrap.className = 'embed-scale-opt-group';
+
+      opts.forEach((optText) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'embed-scale-opt-btn' + (answers[q.id] === optText ? ' active' : '');
+        btn.textContent = optText;
+        btn.addEventListener('click', () => {
+          wrap.querySelectorAll('.embed-scale-opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          answers[q.id] = optText;
           handleQuestionAnswered(q, isOneClickEligible);
         });
         wrap.appendChild(btn);

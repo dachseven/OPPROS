@@ -295,6 +295,36 @@ function renderHeroActiveQuestion() {
         <span>No</span>
       </div>
     `;
+  } else if (qType === 'likert') {
+    const lopts = (q.likertOpts && q.likertOpts.length) ? q.likertOpts : ['Muy de acuerdo', 'De acuerdo', 'Neutral', 'En desacuerdo', 'Muy en desacuerdo'];
+    optionsHtml = `
+      <div style="display:flex;flex-direction:column;gap:6px;padding:4px 0">
+        ${lopts.map((opt) => {
+          const isSel = currentAns === opt;
+          return `
+            <div class="mockup-option ${isSel ? 'selected' : ''}" onclick="selectHeroAnswer(this, '${escapeHtml(opt)}', false)">
+              <div class="mockup-radio"></div>
+              <span>${escapeHtml(opt)}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else if (qType === 'probabilidad') {
+    const popts = (q.probOpts && q.probOpts.length) ? q.probOpts : ['Sí', 'Probablemente sí', 'Probablemente no', 'No'];
+    optionsHtml = `
+      <div style="display:flex;flex-direction:column;gap:6px;padding:4px 0">
+        ${popts.map((opt) => {
+          const isSel = currentAns === opt;
+          return `
+            <div class="mockup-option ${isSel ? 'selected' : ''}" onclick="selectHeroAnswer(this, '${escapeHtml(opt)}', false)">
+              <div class="mockup-radio"></div>
+              <span>${escapeHtml(opt)}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
   } else if (qType === 'rating') {
     const stars = q.stars || q.maxStars || 5;
     const currentVal = Number(currentAns) || 0;

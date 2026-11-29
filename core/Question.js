@@ -8,7 +8,8 @@ export const SUPPORTED_QUESTION_TYPES = Object.freeze([
   'rating', 'date', 'time', 'email', 'number', 'tel',
   'matrix', 'ranking', 'slider', 'signature', 'file',
   // Standard aliases
-  'single', 'multi', 'dropdown', 'yes_no', 'nps', 'quiz', 'image_choice'
+  'single', 'multi', 'dropdown', 'yes_no', 'nps', 'quiz', 'image_choice',
+  'likert', 'probabilidad'
 ]);
 
 export class Question {
@@ -29,6 +30,8 @@ export class Question {
     this.rankingItems = Array.isArray(d.rankingItems) ? [...d.rankingItems] : [];
     this.quizOpts = Array.isArray(d.quizOpts) ? JSON.parse(JSON.stringify(d.quizOpts)) : [];
     this.imageOpts = Array.isArray(d.imageOpts) ? JSON.parse(JSON.stringify(d.imageOpts)) : [];
+    this.likertOpts = Array.isArray(d.likertOpts) ? [...d.likertOpts] : [];
+    this.probOpts = Array.isArray(d.probOpts) ? [...d.probOpts] : [];
 
     // Numerical and Range properties
     this.min = d.min !== undefined && d.min !== null && !isNaN(Number(d.min)) ? Number(d.min) : null;
@@ -96,6 +99,12 @@ export class Question {
     }
     if (this.type === 'ranking') {
       return this.rankingItems || [];
+    }
+    if (this.type === 'likert') {
+      return this.likertOpts.length ? [...this.likertOpts] : ['Muy de acuerdo', 'De acuerdo', 'Neutral', 'En desacuerdo', 'Muy en desacuerdo'];
+    }
+    if (this.type === 'probabilidad') {
+      return this.probOpts.length ? [...this.probOpts] : ['Sí', 'Probablemente sí', 'Probablemente no', 'No'];
     }
     return [];
   }
@@ -297,6 +306,8 @@ export class Question {
       rankingItems: [...this.rankingItems],
       quizOpts: JSON.parse(JSON.stringify(this.quizOpts)),
       imageOpts: JSON.parse(JSON.stringify(this.imageOpts || [])),
+      likertOpts: [...this.likertOpts],
+      probOpts: [...this.probOpts],
       min: this.min,
       max: this.max,
       step: this.step,

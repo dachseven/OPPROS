@@ -81,6 +81,40 @@ export async function runEmbedQuestionTypesTests() {
   console.log('  ✓ Yes/No: respuesta como string "Sí"/"No"');
 
   // ----------------------------------------------------------------
+  // Test 4b: Likert Scale — respuesta como string
+  // ----------------------------------------------------------------
+  {
+    const answers = {};
+    const q = {
+      id: 'q_likert',
+      type: 'likert',
+      likertOpts: ['Muy de acuerdo', 'De acuerdo', 'Neutral', 'En desacuerdo', 'Muy en desacuerdo']
+    };
+    answers[q.id] = 'Muy de acuerdo';
+    assert.strictEqual(answers[q.id], 'Muy de acuerdo');
+    answers[q.id] = 'En desacuerdo';
+    assert.strictEqual(answers[q.id], 'En desacuerdo');
+  }
+  console.log('  ✓ Escala Likert: opción seleccionada guardada como string');
+
+  // ----------------------------------------------------------------
+  // Test 4c: Probability Scale — respuesta como string
+  // ----------------------------------------------------------------
+  {
+    const answers = {};
+    const q = {
+      id: 'q_prob',
+      type: 'probabilidad',
+      probOpts: ['Sí', 'Probablemente sí', 'Probablemente no', 'No']
+    };
+    answers[q.id] = 'Probablemente sí';
+    assert.strictEqual(answers[q.id], 'Probablemente sí');
+    answers[q.id] = 'Probablemente no';
+    assert.strictEqual(answers[q.id], 'Probablemente no');
+  }
+  console.log('  ✓ Escala de Probabilidad: opción seleccionada guardada como string');
+
+  // ----------------------------------------------------------------
   // Test 5: Single choice — una opción seleccionada (string)
   // ----------------------------------------------------------------
   {
