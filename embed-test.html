@@ -4,14 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tutorial de Embebidos y Widgets — OPPROS</title>
+  <meta name="description" content="Integra encuestas, formularios y quizzes de OPPROS en cualquier sitio web o app con iFrame, Pop-up Modal o Widget flotante en 1 línea de código.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://oppros.web.app/embed-test.html">
+  <link rel="alternate" hreflang="es" href="https://oppros.web.app/embed-test.html?lang=es">
+  <link rel="alternate" hreflang="en" href="https://oppros.web.app/embed-test.html?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://oppros.web.app/embed-test.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://oppros.web.app/embed-test.html">
+  <meta property="og:site_name" content="OPPROS">
+  <meta property="og:title" content="Tutorial de Embebidos y Widgets — OPPROS">
+  <meta property="og:description" content="Incrusta encuestas interactivas y quizzes responsivos en tu sitio web mediante iFrame, Modal o Widget flotante.">
+  <meta property="og:image" content="https://oppros.web.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tutorial de Embebidos y Widgets — OPPROS">
+  <meta name="twitter:description" content="Integra encuestas y quizzes de OPPROS en cualquier web con iFrame, Pop-up o Widget flotante.">
+  <meta name="twitter:image" content="https://oppros.web.app/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Tutorial de Embebidos y Widgets OPPROS",
+    "description": "Guía de integración de encuestas OPPROS mediante iFrame, Pop-up Modal y Widget flotante.",
+    "url": "https://oppros.web.app/embed-test.html",
+    "image": "https://oppros.web.app/assets/og-cover.png",
+    "inLanguage": ["es", "en"],
+    "publisher": {
+      "@type": "Organization",
+      "name": "OPPROS",
+      "url": "https://oppros.web.app/"
+    }
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=2.1">
-  <link rel="stylesheet" href="css/styles-enhanced.css?v=2.2">
-  <link rel="stylesheet" href="css/styles-themes.css?v=2.6">
+  <link rel="preload" as="style" href="css/styles.css?v=4.3">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"></noscript>
+  <link rel="stylesheet" href="css/styles.css?v=4.3">
   <script>
     (function(){
       var t;
@@ -49,66 +85,88 @@
       top: 0;
       z-index: 50;
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border-ink);
       padding: 0.75rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      backdrop-filter: blur(8px);
     }
     .tut-logo {
       display: flex;
       align-items: center;
       gap: 8px;
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
       font-weight: 800;
       font-size: 1.15rem;
       color: var(--text);
       text-decoration: none;
     }
-    .tut-logo span {
+    .tut-logo > span > span {
       color: var(--primary);
+    }
+    .tut-hero-band {
+      background-color: var(--bg);
+      background-image: none;
+      border-bottom: 1.5px solid var(--border-ink);
+      padding: 3rem 1.5rem 2.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .tut-hero-inner {
+      max-width: 880px;
+      margin: 0 auto;
     }
     .tut-container {
       max-width: 880px;
       margin: 0 auto;
-      padding: 2.5rem 1.5rem 5rem;
+      padding: 0 1.5rem 5rem;
     }
     .tut-hero {
-      text-align: center;
-      margin-bottom: 3rem;
+      text-align: left;
+      margin-bottom: 0;
     }
     .tut-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: #E2F163;
+      color: #111318;
+      border: 1.5px solid #18181B;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
       font-weight: 700;
       margin-bottom: 1rem;
     }
+    [data-theme="dark"] .tut-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--border-ink);
+    }
     .tut-hero h1 {
-      font-size: 2.1rem;
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      font-size: clamp(1.9rem, 3.5vw, 2.5rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0 0 0.8rem;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0 0 0.85rem;
       color: var(--text);
     }
     .tut-hero p {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: var(--text2);
-      max-width: 620px;
-      margin: 0 auto;
+      max-width: 640px;
+      margin: 0;
+      line-height: 1.6;
     }
     .tut-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.8rem;
-      margin-bottom: 1.8rem;
-      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border-ink);
+      border-top: 4px solid var(--border-ink);
+      border-radius: 8px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      box-shadow: 4px 4px 0 var(--border-ink);
     }
     .tut-card-header {
       display: flex;
@@ -119,16 +177,23 @@
     .tut-icon-box {
       width: 42px;
       height: 42px;
-      border-radius: 10px;
-      background: var(--primary-light);
-      color: var(--primary);
+      border-radius: 6px;
+      background: #E2F163;
+      color: #111318;
+      border: 1.5px solid #18181B;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.25rem;
       flex-shrink: 0;
     }
+    [data-theme="dark"] .tut-icon-box {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--border-ink);
+    }
     .tut-card h2 {
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
       font-size: 1.3rem;
       font-weight: 700;
       margin: 0;
@@ -138,6 +203,7 @@
       margin: 0 0 1rem;
       color: var(--text2);
       font-size: 0.95rem;
+      line-height: 1.6;
     }
     .tut-steps {
       display: flex;
@@ -149,34 +215,38 @@
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
       padding: 12px 14px;
       font-size: 0.92rem;
     }
     .tut-step-num {
       width: 24px;
       height: 24px;
-      border-radius: 50%;
+      border-radius: 4px;
       background: var(--primary);
       color: #fff;
+      border: 1.5px solid var(--border-ink);
+      font-family: 'JetBrains Mono', monospace;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.75rem;
-      font-weight: 800;
+      font-weight: 700;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 1px;
     }
     .tut-pill {
       display: inline-block;
-      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 4px;
       background: var(--primary-light);
       color: var(--primary);
+      border: 1px solid var(--border);
       margin-right: 4px;
     }
     .code-container {
@@ -184,13 +254,13 @@
       margin: 0.8rem 0 1.2rem;
     }
     .code-box {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+      background: #111318;
+      border: 1.5px solid var(--border-ink);
+      border-radius: 6px;
+      padding: 14px 96px 14px 14px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
-      color: var(--text);
+      font-size: 0.84rem;
+      color: #F4F5F7;
       overflow-x: auto;
       white-space: pre;
     }
@@ -198,22 +268,22 @@
       position: absolute;
       top: 8px;
       right: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
+      background: #1E222B;
+      border: 1px solid #3F4656;
+      color: #F4F5F7;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.15s;
     }
     .copy-btn:hover {
-      background: var(--primary-light);
-      color: var(--primary);
+      background: var(--primary);
+      color: #fff;
       border-color: var(--primary);
     }
     .tut-btn {
@@ -221,15 +291,25 @@
       align-items: center;
       gap: 8px;
       padding: 8px 16px;
-      border-radius: var(--radius);
+      border-radius: 6px;
       background: var(--primary);
       color: #fff;
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      border: none;
+      border: 1.5px solid var(--border-ink);
+      box-shadow: 3px 3px 0 var(--border-ink);
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .tut-btn:hover {
+      background: var(--primary-dark);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--border-ink);
+    }
+    .tut-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border-ink);
     }
     .tut-btn:hover {
       opacity: 0.9;
@@ -288,27 +368,12 @@
       padding: 12px 18px;
       border-bottom: 1px solid var(--border);
     }
-    /* WIDGET FLOTANTE DEMO */
-    #demo-floating-widget {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 999;
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      cursor: pointer;
-      transition: transform 0.2s;
-    }
-    #demo-floating-widget:hover {
-      transform: translateY(-2px);
+    #demo-popup-iframe {
+      width: 100%;
+      height: 290px;
+      border: none;
+      display: block;
+      transition: height 0.2s ease;
     }
   </style>
 </head>
@@ -317,7 +382,7 @@
   <header class="tut-nav">
     <a href="index.html" class="tut-logo">
       <i class="ti ti-chart-dots" style="color:var(--primary)"></i>
-      OPP<span>ROS</span>
+      <span>OPP<span>ROS</span></span>
     </a>
     <div style="display:flex;align-items:center;gap:10px">
       <button class="theme-toggle-btn" onclick="toggleTheme()" title="Alternar modo claro / oscuro">
@@ -329,12 +394,17 @@
     </div>
   </header>
 
-  <main class="tut-container">
-    <div class="tut-hero">
-      <div class="tut-badge"><i class="ti ti-code"></i> Guía de Integración</div>
-      <h1>¿Cómo poner una encuesta en tu web?</h1>
-      <p>Tenés tres maneras muy simples de sumar encuestas a tu sitio o aplicación: incrustada como un bloque, como ventana emergente o como botón flotante en una esquina.</p>
+  <section class="tut-hero-band">
+    <div class="tut-hero-inner">
+      <div class="tut-hero">
+        <div class="tut-badge"><i class="ti ti-code"></i> GUÍA DE INTEGRACIÓN</div>
+        <h1>¿Cómo poner una encuesta en tu web?</h1>
+        <p>Tenés tres maneras muy simples de sumar encuestas a tu sitio o aplicación: incrustada como un bloque, como ventana emergente o como botón flotante en una esquina.</p>
+      </div>
     </div>
+  </section>
+
+  <main class="tut-container">
 
     <!-- REGLA SENCILLA -->
     <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:1.8rem;display:flex;align-items:center;gap:12px">
@@ -468,28 +538,32 @@
     </div>
   </main>
 
-  <!-- MODAL DEMO INTERACTIVO -->
+  <!-- MODAL DEMO INTERACTIVO (ENCUESTA REAL) -->
   <div id="demo-modal" onclick="if(event.target===this)closeDemoModal()">
     <div id="demo-modal-dialog">
       <div id="demo-modal-header">
-        <span style="font-weight:700;font-size:0.95rem;color:var(--text)">Ventana de Encuesta</span>
+        <span style="font-weight:700;font-size:0.95rem;color:var(--text)">Ventana de Encuesta (En vivo)</span>
         <button onclick="closeDemoModal()" style="background:none;border:none;color:var(--text3);font-size:1.4rem;cursor:pointer">&times;</button>
       </div>
-      <div style="padding:24px 20px;text-align:center">
-        <div style="font-size:1.8rem;margin-bottom:8px">⭐</div>
-        <div style="font-weight:700;font-size:1.1rem;color:var(--text);margin-bottom:6px">¿Cómo calificarías tu experiencia?</div>
-        <p style="font-size:0.9rem;color:var(--text2);margin-bottom:18px">Esta es la vista previa de cómo se abre una pregunta dentro del pop-up en tu web.</p>
-        <div style="display:flex;gap:8px;justify-content:center">
-          <button class="tut-btn" onclick="alert('¡Gracias por tu respuesta de prueba!');closeDemoModal()">1 Clic para Enviar</button>
-        </div>
+      <div style="padding:8px 10px 14px">
+        <iframe
+          id="demo-popup-iframe"
+          title="Encuesta real en Pop-up OPPROS"
+          allowtransparency="true"
+          frameborder="0">
+        </iframe>
       </div>
     </div>
   </div>
 
-  <!-- WIDGET FLOTANTE DEMO -->
-  <div id="demo-floating-widget" onclick="openDemoModal()" title="Probar widget flotante">
-    <i class="ti ti-message-dots"></i> Danos tu opinión
-  </div>
+  <!-- WIDGET FLOTANTE REAL (widget.js) -->
+  <script
+    src="js/widget.js"
+    data-survey="mult3o8w73mf"
+    data-owner="eAtIp01TGTSA41NmVzCVMWdK1z52"
+    data-position="bottom-right"
+    data-title="💬 Danos tu opinión">
+  </script>
 
   <script>
     function updateThemeIcon(t) {
@@ -516,14 +590,32 @@
       });
     }
 
+    function getDemoPopupUrl() {
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      return 'embed.html?id=mult3o8w73mf&owner=eAtIp01TGTSA41NmVzCVMWdK1z52&popup=true&transparent=true&theme=' + encodeURIComponent(theme);
+    }
     function openDemoModal() {
       var m = document.getElementById('demo-modal');
+      var iframe = document.getElementById('demo-popup-iframe');
+      if (iframe) {
+        var nextSrc = getDemoPopupUrl();
+        if (iframe.getAttribute('src') !== nextSrc) {
+          iframe.src = nextSrc;
+        }
+      }
       if (m) m.style.display = 'flex';
     }
     function closeDemoModal() {
       var m = document.getElementById('demo-modal');
       if (m) m.style.display = 'none';
     }
+    window.addEventListener('message', function(e) {
+      if (!e.data || e.data.type !== 'oppros:resize') return;
+      var iframe = document.getElementById('demo-popup-iframe');
+      if (iframe && e.source === iframe.contentWindow && e.data.height) {
+        iframe.style.height = Math.max(220, Math.min(e.data.height, 460)) + 'px';
+      }
+    });
   </script>
 </body>
 </html>

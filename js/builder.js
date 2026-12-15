@@ -4,7 +4,7 @@
 
 import { uid, getSurveyById, saveSurveyItem, showScreen, getQuestionOptionLabels } from './data.js';
 import { currentUser } from './firebase-config.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=3';
 
 let currentSurvey = null;
 let selectedQIdx = null;

@@ -7,7 +7,7 @@ import { currentUser, loginWithGoogle, logoutUser, onUserChange, saveUserProfile
 import { getSurveys, saveSurvey, saveSurveyItem, deleteSurvey, getResponses, getResponsesByUser, uid, exportResponsesToCSV, getSurveysByOwner, getAllSurveysAdmin, getSurveyById } from './data.js';
 import { showScreen } from './data.js';
 import { parseSurveyText, serializeSurvey } from './parser.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=3';
 
 // ============================================================
 // FIRESTORE PROFILE HELPERS
@@ -1900,7 +1900,7 @@ export function renderNavUser(user) {
     navRight.innerHTML = `
       ${isSA ? `
       <button class="nav-btn" onclick="openAdminPanel('hero')" style="border:1.5px solid var(--primary);color:var(--primary);font-weight:700;display:inline-flex;align-items:center;gap:6px" title="Abrir Panel de Administración">
-        <i class="ti ti-shield-lock"></i><span class="nav-txt"> Panel Admin</span>
+        <i class="ti ti-shield-lock"></i><span class="nav-txt" data-i18n="nav.adminPanel"> ${t('nav.adminPanel')}</span>
       </button>
       ` : ''}
       <button class="nav-btn primary" onclick="requireLoginThenCreate()" title="Nueva encuesta"><i class="ti ti-plus"></i><span class="nav-txt" data-i18n="nav.createSurvey"> ${t('nav.createSurvey')}</span></button>
@@ -1917,6 +1917,7 @@ export function renderNavUser(user) {
     `;
   }
 }
+window.renderNavUser = renderNavUser;
 
 // requireLoginThenCreate: si no está logueado pide login, si sí lo está abre el builder
 window.requireLoginThenCreate = function() {

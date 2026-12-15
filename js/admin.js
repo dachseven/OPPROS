@@ -4,7 +4,7 @@
 
 import { loginWithGoogle, logoutUser, onUserChange, currentUser, isAdmin, db, fetchHeroSurveyConfigFromDb, saveHeroSurveyConfigToDb } from './firebase-config.js';
 import { getAllSurveysAdmin, getSurveyById, hexToRgb, showScreen } from './data.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=3';
 import { doc, setDoc, collection, getDocs, deleteDoc, arrayUnion }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 

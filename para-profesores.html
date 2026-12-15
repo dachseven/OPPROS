@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPPROS para Profesores — Exámenes Online con Tiempo Límite y Autocorrección</title>
+  <meta name="description" content="Crea exámenes online gratis para tus alumnos con cronómetro, autoentrega al finalizar el tiempo, corrección automática, 17 tipos de preguntas y exportación a Excel.">
+  <meta name="keywords" content="exámenes online para profesores, crear evaluaciones gratis, cuestionarios con tiempo límite, tests educativos, autocorrección de exámenes">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://oppros.web.app/para-profesores.html">
+  <link rel="alternate" hreflang="es" href="https://oppros.web.app/para-profesores.html?lang=es">
+  <link rel="alternate" hreflang="en" href="https://oppros.web.app/para-profesores.html?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-profesores.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://oppros.web.app/para-profesores.html">
+  <meta property="og:site_name" content="OPPROS">
+  <meta property="og:title" content="OPPROS para Profesores — Exámenes Online y Evaluaciones Gratis">
+  <meta property="og:description" content="Evaluá a tus alumnos con exámenes cronometrados, autoentrega, corrección automática y exportación de notas a Excel.">
+  <meta property="og:image" content="https://oppros.web.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OPPROS para Profesores — Exámenes Online Gratis">
+  <meta name="twitter:description" content="Evaluaciones con tiempo límite, autocorrección e importación con IA en 1 clic.">
+  <meta name="twitter:image" content="https://oppros.web.app/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "OPPROS para Profesores",
+    "url": "https://oppros.web.app/para-profesores.html",
+    "description": "Guía para docentes: cómo crear exámenes online con tiempo límite, corrección automática y exportación a Excel en OPPROS.",
+    "inLanguage": ["es", "en"]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/styles.css?v=4.3">
+  <link rel="stylesheet" href="css/usecase.css">
+  <script>
+    (function(){
+      var t; try { t = localStorage.getItem('oppros_theme'); } catch(e) {}
+      if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      try {
+        var s = localStorage.getItem('oppros_admin_theme');
+        if (s) {
+          var cfg = JSON.parse(s), r = document.documentElement;
+          if (cfg.primary) r.style.setProperty('--theme-primary', cfg.primary);
+          if (cfg.bg) r.style.setProperty('--theme-bg', cfg.bg);
+          if (cfg.accent) r.style.setProperty('--theme-accent', cfg.accent);
+          if (cfg.darkPrimary) r.style.setProperty('--theme-dark-primary', cfg.darkPrimary);
+          if (cfg.darkBg) r.style.setProperty('--theme-dark-bg', cfg.darkBg);
+          if (cfg.darkAccent) r.style.setProperty('--theme-dark-accent', cfg.darkAccent);
+          if (cfg.uiStyle) r.setAttribute('data-ui-style', cfg.uiStyle);
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <nav class="tut-nav">
+    <a href="index.html" class="tut-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+        <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>OPPROS</span>
+    </a>
+    <div class="tut-nav-actions">
+      <button class="nav-btn" onclick="togglePageLanguage()" style="padding:7px 9px;font-weight:700;font-size:12px;gap:4px"><i class="ti ti-language"></i><span class="lang-toggle-label">ES</span></button>
+      <button class="nav-btn" onclick="togglePageTheme()" style="padding:7px 9px"><i class="ti ti-moon" id="page-theme-icon"></i></button>
+      <a href="index.html" class="tut-btn"><i class="ti ti-plus"></i> <span data-i18n="navCta">Crear evaluación</span></a>
+    </div>
+  </nav>
+
+  <main class="tut-container">
+    <header class="tut-hero">
+      <div class="tut-badge"><i class="ti ti-school"></i> <span data-i18n="badge">Caso de uso // Docentes y Profesores</span></div>
+      <h1 data-i18n="h1">Evaluá a tus alumnos con <em>exámenes online</em> claros y autocorregibles</h1>
+      <p data-i18n="lead">Armá parciales, trabajos prácticos y diagnósticos en minutos. Configurá tiempo límite con autoentrega, asigná puntaje por pregunta y descargá las notas en Excel sin límites de alumnos.</p>
+      <div class="tut-hero-ctas">
+        <a href="index.html" class="tut-btn"><i class="ti ti-rocket"></i> <span data-i18n="ctaPrimary">Crear examen gratis</span></a>
+        <a href="para-autocorreccion.html" class="tut-btn outline"><i class="ti ti-checks"></i> <span data-i18n="ctaSecondary">Ver cómo funciona la autocorrección</span></a>
+      </div>
+    </header>
+
+    <section class="tut-card">
+      <div class="tut-card-header">
+        <div class="tut-icon-box"><i class="ti ti-clock-check"></i></div>
+        <h2 data-i18n="c1Title">Qué resuelve OPPROS en tu materia</h2>
+      </div>
+      <div class="usecase-grid">
+        <div class="usecase-mini-card">
+          <strong data-i18n="g1Title">Cronómetro + Autoentrega</strong>
+          <span data-i18n="g1Desc">Definí minutos máximos (ej. 30 min). Al llegar a cero, OPPROS envía automáticamente las respuestas marcadas.</span>
+        </div>
+        <div class="usecase-mini-card">
+          <strong data-i18n="g2Title">1 respuesta por alumno</strong>
+          <span data-i18n="g2Desc">Activá la verificación por cuenta Google o lista de emails habilitados para evitar entregas duplicadas.</span>
+        </div>
+        <div class="usecase-mini-card">
+          <strong data-i18n="g3Title">Notas y revisión al instante</strong>
+          <span data-i18n="g3Desc">Mostrá el puntaje total, rangos de aprobación y en qué pregunta acertó o falló cada estudiante.</span>
+        </div>
+        <div class="usecase-mini-card">
+          <strong data-i18n="g4Title">Importación rápida con IA</strong>
+          <span data-i18n="g4Desc">Pegá tu examen redactado en texto ESDL (generado con ChatGPT o Gemini) y convertilo en formulario en 1 segundo.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tut-card">
+      <div class="tut-card-header">
+        <div class="tut-icon-box"><i class="ti ti-list-check"></i></div>
+        <h2 data-i18n="c2Title">Cómo crear tu examen paso a paso</h2>
+      </div>
+      <div class="tut-steps">
+        <div class="tut-step-item"><div class="tut-step-num">1</div><div data-i18n="s1">Iniciá sesión en OPPROS y tocá <strong>Crear encuesta</strong>. Elegí título, descripción y la categoría <em>Educación &amp; Universidad</em>.</div></div>
+        <div class="tut-step-item"><div class="tut-step-num">2</div><div data-i18n="s2">Agregá preguntas de opción única, múltiple, texto corto (con sinónimos), número, matriz o ranking y marcá la <strong>respuesta correcta + puntos</strong>.</div></div>
+        <div class="tut-step-item"><div class="tut-step-num">3</div><div data-i18n="s3">En configuración global, activá el <strong>límite de tiempo</strong>, la privacidad (<em>Solo por link</em> o <em>Acceso restringido</em>) y el límite de 1 respuesta por usuario.</div></div>
+        <div class="tut-step-item"><div class="tut-step-num">4</div><div data-i18n="s4">Publicá y compartí el enlace o código QR en tu aula virtual (Classroom, Moodle, Campus o WhatsApp). Luego exportá las respuestas a <strong>Excel (.xlsx)</strong>.</div></div>
+      </div>
+    </section>
+
+    <section class="usecase-links-strip">
+      <h3 data-i18n="moreGuides">Explorá otros casos de uso de OPPROS</h3>
+      <div class="usecase-links-row">
+        <a href="para-profesores.html" class="usecase-chip active"><i class="ti ti-school"></i> <span data-i18n="uProf">Profesores</span></a>
+        <a href="para-alumnos.html" class="usecase-chip"><i class="ti ti-backpack"></i> <span data-i18n="uAlum">Alumnos</span></a>
+        <a href="para-feedback.html" class="usecase-chip"><i class="ti ti-message-heart"></i> <span data-i18n="uFeed">Feedback</span></a>
+        <a href="para-encuestas.html" class="usecase-chip"><i class="ti ti-clipboard-list"></i> <span data-i18n="uEnc">Encuestas</span></a>
+        <a href="para-tests.html" class="usecase-chip"><i class="ti ti-trophy"></i> <span data-i18n="uTest">Tests y Quizzes</span></a>
+        <a href="para-autocorreccion.html" class="usecase-chip"><i class="ti ti-checks"></i> <span data-i18n="uAuto">Autocorrección</span></a>
+        <a href="tutorial.html" class="usecase-chip"><i class="ti ti-book"></i> <span data-i18n="uTut">Guía completa</span></a>
+        <a href="embed-test.html" class="usecase-chip"><i class="ti ti-code"></i> <span data-i18n="uEmb">Embebidos</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tut-footer">OPPROS — <span data-i18n="footerTag">Plataforma libre de encuestas, tests y exámenes online</span></footer>
+
+  <script>
+    window.PAGE_I18N = {
+      es: {
+        _title: "OPPROS para Profesores — Exámenes Online con Tiempo Límite y Autocorrección",
+        _description: "Crea exámenes online gratis para tus alumnos con cronómetro, autoentrega, corrección automática y exportación a Excel.",
+        navCta: "Crear evaluación",
+        badge: "Caso de uso // Docentes y Profesores",
+        h1: "Evaluá a tus alumnos con <em>exámenes online</em> claros y autocorregibles",
+        lead: "Armá parciales, trabajos prácticos y diagnósticos en minutos. Configurá tiempo límite con autoentrega, asigná puntaje por pregunta y descargá las notas en Excel sin límites de alumnos.",
+        ctaPrimary: "Crear examen gratis",
+        ctaSecondary: "Ver cómo funciona la autocorrección",
+        c1Title: "Qué resuelve OPPROS en tu materia",
+        g1Title: "Cronómetro + Autoentrega",
+        g1Desc: "Definí minutos máximos (ej. 30 min). Al llegar a cero, OPPROS envía automáticamente las respuestas marcadas.",
+        g2Title: "1 respuesta por alumno",
+        g2Desc: "Activá la verificación por cuenta Google o lista de emails habilitados para evitar entregas duplicadas.",
+        g3Title: "Notas y revisión al instante",
+        g3Desc: "Mostrá el puntaje total, rangos de aprobación y en qué pregunta acertó o falló cada estudiante.",
+        g4Title: "Importación rápida con IA",
+        g4Desc: "Pegá tu examen redactado en texto ESDL (generado con ChatGPT o Gemini) y convertilo en formulario en 1 segundo.",
+        c2Title: "Cómo crear tu examen paso a paso",
+        s1: "Iniciá sesión en OPPROS y tocá <strong>Crear encuesta</strong>. Elegí título, descripción y la categoría <em>Educación &amp; Universidad</em>.",
+        s2: "Agregá preguntas de opción única, múltiple, texto corto (con sinónimos), número, matriz o ranking y marcá la <strong>respuesta correcta + puntos</strong>.",
+        s3: "En configuración global, activá el <strong>límite de tiempo</strong>, la privacidad (<em>Solo por link</em> o <em>Acceso restringido</em>) y el límite de 1 respuesta por usuario.",
+        s4: "Publicá y compartí el enlace o código QR en tu aula virtual (Classroom, Moodle, Campus o WhatsApp). Luego exportá las respuestas a <strong>Excel (.xlsx)</strong>.",
+        moreGuides: "Explorá otros casos de uso de OPPROS",
+        uProf: "Profesores", uAlum: "Alumnos", uFeed: "Feedback", uEnc: "Encuestas", uTest: "Tests y Quizzes", uAuto: "Autocorrección", uTut: "Guía completa", uEmb: "Embebidos",
+        footerTag: "Plataforma libre de encuestas, tests y exámenes online"
+      },
+      en: {
+        _title: "OPPROS for Teachers — Timed Online Exams & Auto-Grading",
+        _description: "Create free online exams for your students with countdown timers, auto-submit, automatic grading, and Excel export.",
+        navCta: "Create exam",
+        badge: "Use case // Teachers & Educators",
+        h1: "Assess your students with clear, <em>auto-graded online exams</em>",
+        lead: "Build quizzes, midterms, and practice tests in minutes. Set time limits with auto-submit, assign points per question, and export grades to Excel with no student limits.",
+        ctaPrimary: "Create free exam",
+        ctaSecondary: "See how auto-grading works",
+        c1Title: "What OPPROS solves for your class",
+        g1Title: "Timer + Auto-Submit",
+        g1Desc: "Set a maximum duration (e.g. 30 min). When time runs out, OPPROS automatically submits the selected answers.",
+        g2Title: "1 response per student",
+        g2Desc: "Enable Google sign-in verification or an allowed email list to prevent duplicate submissions.",
+        g3Title: "Instant grades & review",
+        g3Desc: "Show total scores, pass/fail thresholds, and which questions each student got right or wrong.",
+        g4Title: "Fast AI import",
+        g4Desc: "Paste an exam written in ESDL text (generated with ChatGPT or Gemini) and turn it into a live form in 1 second.",
+        c2Title: "How to build your exam step by step",
+        s1: "Sign in to OPPROS and click <strong>Create survey</strong>. Set a title, description, and the <em>Education &amp; University</em> category.",
+        s2: "Add single choice, multiple choice, short text (with synonyms), number, matrix, or ranking questions and mark <strong>correct answers + points</strong>.",
+        s3: "In global settings, enable the <strong>time limit</strong>, privacy (<em>Link only</em> or <em>Restricted access</em>), and 1 response per user.",
+        s4: "Publish and share the link or QR code in Google Classroom, Moodle, or WhatsApp. Export all grades to <strong>Excel (.xlsx)</strong> anytime.",
+        moreGuides: "Explore other OPPROS use cases",
+        uProf: "Teachers", uAlum: "Students", uFeed: "Feedback", uEnc: "Surveys", uTest: "Tests & Quizzes", uAuto: "Auto-grading", uTut: "Full Guide", uEmb: "Embeds",
+        footerTag: "Free online survey, quiz, and exam platform"
+      }
+    };
+  </script>
+  <script src="js/usecase-page.js"></script>
+</body>
+</html>

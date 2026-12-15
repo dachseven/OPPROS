@@ -26,7 +26,7 @@
   var position = currentScript.getAttribute('data-position') || 'bottom-right';
   var primaryColor = currentScript.getAttribute('data-color') || '#6366f1';
   var theme = currentScript.getAttribute('data-theme') || 'light';
-  var title = currentScript.getAttribute('data-title') || '💬 Danos tu opinión';
+  var title = currentScript.getAttribute('data-title') || 'Danos tu opinión';
   var autoOpenMs = parseInt(currentScript.getAttribute('data-auto-open') || '0', 10);
   var extUser = currentScript.getAttribute('data-user') || '';
   var extEmail = currentScript.getAttribute('data-email') || '';
@@ -40,6 +40,8 @@
       var parsedUrl = new URL(scriptSrc);
       baseUrl = parsedUrl.origin;
     } catch(e) {}
+  } else if (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) {
+    baseUrl = window.location.origin;
   }
 
   // 2. Construir URL del iframe
@@ -114,14 +116,16 @@
     '  z-index: 2147483641;',
     '  overflow: hidden;',
     '  opacity: 0;',
+    '  visibility: hidden;',
     '  transform: translateY(14px) scale(0.96);',
     '  pointer-events: none;',
-    '  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);',
+    '  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.22s;',
     '  display: flex;',
     '  flex-direction: column;',
     '}',
     '#oppros-widget-card.open {',
     '  opacity: 1;',
+    '  visibility: visible;',
     '  transform: translateY(0) scale(1);',
     '  pointer-events: auto;',
     '}',
@@ -160,10 +164,11 @@
     '#oppros-widget-frame {',
     '  width: 100%;',
     '  height: 220px;',
-    '  min-height: 120px;',
+    '  min-height: 140px;',
+    '  max-height: calc(100vh - 145px);',
     '  border: none;',
     '  display: block;',
-    '  transition: height 0.2s ease;',
+    '  box-sizing: border-box;',
     '}'
   ].join('\n');
   document.head.appendChild(styleEl);
@@ -212,15 +217,19 @@
     btn.style.transform = '';
   });
 
-  // 5. Escuchar eventos postMessage desde embed.html
+  // 5. Escuchar eventos postMessage desde embed.html (solo del iframe propio del widget)
   window.addEventListener('message', function(event) {
     if (!event.data || typeof event.data !== 'object') return;
+    if (frame && frame.contentWindow && event.source !== frame.contentWindow) return;
 
-    // A. Auto-resize del iframe
+    // A. Auto-resize del iframe (con umbral para evitar bucles)
     if (event.data.type === 'oppros:resize') {
       if (event.data.height && frame) {
-        var newH = Math.min(event.data.height + 4, window.innerHeight - 130);
-        frame.style.height = newH + 'px';
+        var newH = Math.max(140, Math.min(event.data.height + 4, window.innerHeight - 145));
+        var curH = parseInt(frame.style.height || '0', 10) || frame.offsetHeight || 0;
+        if (Math.abs(newH - curH) >= 3) {
+          frame.style.height = newH + 'px';
+        }
       }
     }
 

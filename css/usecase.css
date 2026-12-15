@@ -1,0 +1,271 @@
+/* Shared styling for OPPROS SEO use-case pages — inherits variables from css/styles.css */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+}
+.tut-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--border-ink, var(--border));
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tut-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text);
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.tut-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tut-container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+.tut-hero {
+  margin-bottom: 2.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1.5px solid var(--border);
+}
+.tut-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+}
+.tut-hero h1 {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-size: clamp(1.9rem, 4vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.9rem;
+  color: var(--text);
+}
+.tut-hero h1 em {
+  font-style: normal;
+  color: var(--primary);
+}
+.tut-hero p {
+  font-size: 1.05rem;
+  color: var(--text2);
+  max-width: 680px;
+  margin: 0 0 1.4rem;
+}
+.tut-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tut-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-ink, var(--border));
+  border-top: 4px solid var(--border-ink, var(--primary));
+  border-radius: 8px;
+  padding: 1.75rem;
+  margin-bottom: 1.75rem;
+  box-shadow: 4px 4px 0 var(--border-ink, rgba(0, 0, 0, 0.08));
+}
+.tut-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+.tut-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  background: #E2F163;
+  color: #111318;
+  border: 1.5px solid #18181B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+[data-theme="dark"] .tut-icon-box {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--border-ink, var(--border));
+}
+.tut-card h2 {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text);
+}
+.tut-card p {
+  margin: 0 0 1rem;
+  color: var(--text2);
+  font-size: 0.95rem;
+}
+.tut-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 1rem;
+}
+.tut-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 0.93rem;
+}
+.tut-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--primary);
+  color: #fff;
+  border: 1.5px solid var(--border-ink, var(--primary));
+  font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.tut-pill {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  margin: 2px 4px 2px 0;
+}
+.tut-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  border: 1.5px solid var(--border-ink, var(--primary));
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.tut-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+.tut-btn.outline {
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border-ink, var(--border));
+}
+.usecase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 1rem;
+}
+.usecase-mini-card {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+}
+.usecase-mini-card strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.usecase-mini-card span {
+  font-size: 0.87rem;
+  color: var(--text2);
+}
+.usecase-links-strip {
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1.5px solid var(--border);
+}
+.usecase-links-strip h3 {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-size: 1.1rem;
+  margin: 0 0 0.85rem;
+}
+.usecase-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.usecase-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: border-color 0.15s, color 0.15s, transform 0.12s;
+}
+.usecase-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.usecase-chip.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.tut-footer {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  border-top: 1.5px solid var(--border);
+  color: var(--text3);
+  font-size: 0.85rem;
+}
+@media (max-width: 640px) {
+  .tut-nav { padding: 0.65rem 1rem; }
+  .tut-container { padding: 1.5rem 1rem 3rem; }
+  .tut-card { padding: 1.25rem; }
+}

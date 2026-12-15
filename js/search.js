@@ -3,7 +3,7 @@
 // ============================================================
 
 import { getPublicSurveys } from './data.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=3';
 
 let _searchSurveysCache = [];
 let _activeCategoryFilter = 'all';

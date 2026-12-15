@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Tests, Trivias y Quizzes Online — OPPROS | Perfiles y Puntajes</title>
+  <meta name="description" content="Creá tests interactivos, trivias con puntaje y tests de personalidad o arquetipos gratis en OPPROS. Modo paso a paso, rangos de resultado personalizados y compartir con QR.">
+  <meta name="keywords" content="crear test online gratis, hacer quiz interactivo, trivia con puntaje, test de personalidad perfiles">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://oppros.web.app/para-tests.html">
+  <link rel="alternate" hreflang="es" href="https://oppros.web.app/para-tests.html?lang=es">
+  <link rel="alternate" hreflang="en" href="https://oppros.web.app/para-tests.html?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-tests.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://oppros.web.app/para-tests.html">
+  <meta property="og:site_name" content="OPPROS">
+  <meta property="og:title" content="Crear Tests, Trivias y Quizzes Online — OPPROS">
+  <meta property="og:description" content="Armá quizzes con puntaje, trivias y tests de perfiles con resultados personalizados según el rango de puntos.">
+  <meta property="og:image" content="https://oppros.web.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Crear Tests, Trivias y Quizzes Online — OPPROS">
+  <meta name="twitter:description" content="Tests interactivos con modo paso a paso, rangos de resultado y arquetipos.">
+  <meta name="twitter:image" content="https://oppros.web.app/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Crear Tests, Trivias y Quizzes Online — OPPROS",
+    "url": "https://oppros.web.app/para-tests.html",
+    "description": "Cómo crear tests interactivos, trivias y tests de perfiles con rangos de puntaje en OPPROS.",
+    "inLanguage": ["es", "en"]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/styles.css?v=4.3">
+  <link rel="stylesheet" href="css/usecase.css">
+  <script>
+    (function(){
+      var t; try { t = localStorage.getItem('oppros_theme'); } catch(e) {}
+      if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      try {
+        var s = localStorage.getItem('oppros_admin_theme');
+        if (s) {
+          var cfg = JSON.parse(s), r = document.documentElement;
+          if (cfg.primary) r.style.setProperty('--theme-primary', cfg.primary);
+          if (cfg.bg) r.style.setProperty('--theme-bg', cfg.bg);
+          if (cfg.accent) r.style.setProperty('--theme-accent', cfg.accent);
+          if (cfg.darkPrimary) r.style.setProperty('--theme-dark-primary', cfg.darkPrimary);
+          if (cfg.darkBg) r.style.setProperty('--theme-dark-bg', cfg.darkBg);
+          if (cfg.darkAccent) r.style.setProperty('--theme-dark-accent', cfg.darkAccent);
+          if (cfg.uiStyle) r.setAttribute('data-ui-style', cfg.uiStyle);
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <nav class="tut-nav">
+    <a href="index.html" class="tut-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+        <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>OPPROS</span>
+    </a>
+    <div class="tut-nav-actions">
+      <button class="nav-btn" onclick="togglePageLanguage()" style="padding:7px 9px;font-weight:700;font-size:12px;gap:4px"><i class="ti ti-language"></i><span class="lang-toggle-label">ES</span></button>
+      <button class="nav-btn" onclick="togglePageTheme()" style="padding:7px 9px"><i class="ti ti-moon" id="page-theme-icon"></i></button>
+      <a href="index.html" class="tut-btn"><i class="ti ti-trophy"></i> <span data-i18n="navCta">Crear test</span></a>
+    </div>
+  </nav>
+
+  <main class="tut-container">
+    <header class="tut-hero">
+      <div class="tut-badge"><i class="ti ti-trophy"></i> <span data-i18n="badge">Caso de uso // Tests, Trivias y Perfiles</span></div>
+      <h1 data-i18n="h1">Creá <em>tests interactivos y trivias</em> con resultados personalizados</h1>
+      <p data-i18n="lead">Armá trivias de conocimiento, tests de fans o evaluaciones de perfil con puntaje por cada opción, tarjetas de resultado con imagen y modo paso a paso.</p>
+      <div class="tut-hero-ctas">
+        <a href="index.html" class="tut-btn"><i class="ti ti-rocket"></i> <span data-i18n="ctaPrimary">Crear quiz gratis</span></a>
+        <a href="para-autocorreccion.html" class="tut-btn outline"><i class="ti ti-checks"></i> <span data-i18n="ctaSecondary">Ver modo autocorrección</span></a>
+      </div>
+    </header>
+
+    <section class="tut-card">
+      <div class="tut-card-header">
+        <div class="tut-icon-box"><i class="ti ti-sparkles"></i></div>
+        <h2 data-i18n="c1Title">Qué podés armar con el modo Test / Quiz</h2>
+      </div>
+      <div class="usecase-grid">
+        <div class="usecase-mini-card">
+          <strong data-i18n="g1Title">Tests de perfiles y arquetipos</strong>
+          <span data-i18n="g1Desc">Asigná puntos distintos a cada respuesta y mostrá el perfil ganador al finalizar (título, descripción e imagen).</span>
+        </div>
+        <div class="usecase-mini-card">
+          <strong data-i18n="g2Title">Trivias con rangos</strong>
+          <span data-i18n="g2Desc">Configurá mensajes según el puntaje: Principiante (0–4 pts), Intermedio (5–7 pts) o Experto (8–10 pts).</span>
+        </div>
+        <div class="usecase-mini-card">
+          <strong data-i18n="g3Title">Modo paso a paso</strong>
+          <span data-i18n="g3Desc">Mostrá una pregunta por pantalla con barra de progreso para que responder sea ágil y entretenido.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="usecase-links-strip">
+      <h3 data-i18n="moreGuides">Explorá otros casos de uso de OPPROS</h3>
+      <div class="usecase-links-row">
+        <a href="para-profesores.html" class="usecase-chip"><i class="ti ti-school"></i> <span data-i18n="uProf">Profesores</span></a>
+        <a href="para-alumnos.html" class="usecase-chip"><i class="ti ti-backpack"></i> <span data-i18n="uAlum">Alumnos</span></a>
+        <a href="para-feedback.html" class="usecase-chip"><i class="ti ti-message-heart"></i> <span data-i18n="uFeed">Feedback</span></a>
+        <a href="para-encuestas.html" class="usecase-chip"><i class="ti ti-clipboard-list"></i> <span data-i18n="uEnc">Encuestas</span></a>
+        <a href="para-tests.html" class="usecase-chip active"><i class="ti ti-trophy"></i> <span data-i18n="uTest">Tests y Quizzes</span></a>
+        <a href="para-autocorreccion.html" class="usecase-chip"><i class="ti ti-checks"></i> <span data-i18n="uAuto">Autocorrección</span></a>
+        <a href="tutorial.html" class="usecase-chip"><i class="ti ti-book"></i> <span data-i18n="uTut">Guía completa</span></a>
+        <a href="embed-test.html" class="usecase-chip"><i class="ti ti-code"></i> <span data-i18n="uEmb">Embebidos</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tut-footer">OPPROS — <span data-i18n="footerTag">Plataforma libre de encuestas, tests y exámenes online</span></footer>
+
+  <script>
+    window.PAGE_I18N = {
+      es: {
+        _title: "Crear Tests, Trivias y Quizzes Online — OPPROS | Perfiles y Puntajes",
+        _description: "Creá tests interactivos, trivias con puntaje y tests de perfiles gratis en OPPROS. Modo paso a paso y resultados personalizados.",
+        navCta: "Crear test",
+        badge: "Caso de uso // Tests, Trivias y Perfiles",
+        h1: "Creá <em>tests interactivos y trivias</em> con resultados personalizados",
+        lead: "Armá trivias de conocimiento, tests de fans o evaluaciones de perfil con puntaje por cada opción, tarjetas de resultado con imagen y modo paso a paso.",
+        ctaPrimary: "Crear quiz gratis",
+        ctaSecondary: "Ver modo autocorrección",
+        c1Title: "Qué podés armar con el modo Test / Quiz",
+        g1Title: "Tests de perfiles y arquetipos",
+        g1Desc: "Asigná puntos distintos a cada respuesta y mostrá el perfil ganador al finalizar (título, descripción e imagen).",
+        g2Title: "Trivias con rangos",
+        g2Desc: "Configurá mensajes según el puntaje: Principiante (0–4 pts), Intermedio (5–7 pts) o Experto (8–10 pts).",
+        g3Title: "Modo paso a paso",
+        g3Desc: "Mostrá una pregunta por pantalla con barra de progreso para que responder sea ágil y entretenido.",
+        moreGuides: "Explorá otros casos de uso de OPPROS",
+        uProf: "Profesores", uAlum: "Alumnos", uFeed: "Feedback", uEnc: "Encuestas", uTest: "Tests y Quizzes", uAuto: "Autocorrección", uTut: "Guía completa", uEmb: "Embebidos",
+        footerTag: "Plataforma libre de encuestas, tests y exámenes online"
+      },
+      en: {
+        _title: "Create Online Tests, Trivia & Quizzes — OPPROS | Profiles & Scoring",
+        _description: "Build interactive quizzes, scored trivia, and personality/archetype tests for free on OPPROS with step-by-step mode.",
+        navCta: "Create quiz",
+        badge: "Use case // Tests, Trivia & Profiles",
+        h1: "Build <em>interactive quizzes and trivia</em> with custom result cards",
+        lead: "Create knowledge trivia, fan tests, or profile assessments with per-option scoring, custom result cards, and conversational step-by-step mode.",
+        ctaPrimary: "Create free quiz",
+        ctaSecondary: "View auto-grading mode",
+        c1Title: "What you can build with Test / Quiz mode",
+        g1Title: "Profile & archetype tests",
+        g1Desc: "Assign different points to each option and reveal the winning profile with title, description, and image.",
+        g2Title: "Score-based ranges",
+        g2Desc: "Show tailored feedback by score: Beginner (0–4 pts), Intermediate (5–7 pts), or Expert (8–10 pts).",
+        g3Title: "Step-by-step mode",
+        g3Desc: "Display one question at a time with a smooth progress bar for higher completion rates.",
+        moreGuides: "Explore other OPPROS use cases",
+        uProf: "Teachers", uAlum: "Students", uFeed: "Feedback", uEnc: "Surveys", uTest: "Tests & Quizzes", uAuto: "Auto-grading", uTut: "Full Guide", uEmb: "Embeds",
+        footerTag: "Free online survey, quiz, and exam platform"
+      }
+    };
+  </script>
+  <script src="js/usecase-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exámenes y Cuestionarios con Autocorrección Online — OPPROS</title>
+  <meta name="description" content="Configurá cuestionarios con corrección automática en OPPROS: respuestas correctas en opción única, múltiple, texto con sinónimos, número, matriz y ranking.">
+  <meta name="keywords" content="exámenes con autocorrección online, cuestionarios autocorregibles gratis, corrección automática formularios">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://oppros.web.app/para-autocorreccion.html">
+  <link rel="alternate" hreflang="es" href="https://oppros.web.app/para-autocorreccion.html?lang=es">
+  <link rel="alternate" hreflang="en" href="https://oppros.web.app/para-autocorreccion.html?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-autocorreccion.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://oppros.web.app/para-autocorreccion.html">
+  <meta property="og:site_name" content="OPPROS">
+  <meta property="og:title" content="Exámenes y Cuestionarios con Autocorrección — OPPROS">
+  <meta property="og:description" content="Corrección automática en más de 11 tipos de pregunta: texto con sinónimos, matrices, ranking, opción múltiple y revisión inmediata.">
+  <meta property="og:image" content="https://oppros.web.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Exámenes con Autocorrección Online — OPPROS">
+  <meta name="twitter:description" content="Ahorrá horas corrigiendo: definí respuestas correctas, sinónimos y puntajes en 1 clic.">
+  <meta name="twitter:image" content="https://oppros.web.app/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Exámenes y Cuestionarios con Autocorrección — OPPROS",
+    "url": "https://oppros.web.app/para-autocorreccion.html",
+    "description": "Cómo configurar la corrección automática en múltiples tipos de preguntas en OPPROS.",
+    "inLanguage": ["es", "en"]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/styles.css?v=4.3">
+  <link rel="stylesheet" href="css/usecase.css">
+  <script>
+    (function(){
+      var t; try { t = localStorage.getItem('oppros_theme'); } catch(e) {}
+      if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      try {
+        var s = localStorage.getItem('oppros_admin_theme');
+        if (s) {
+          var cfg = JSON.parse(s), r = document.documentElement;
+          if (cfg.primary) r.style.setProperty('--theme-primary', cfg.primary);
+          if (cfg.bg) r.style.setProperty('--theme-bg', cfg.bg);
+          if (cfg.accent) r.style.setProperty('--theme-accent', cfg.accent);
+          if (cfg.darkPrimary) r.style.setProperty('--theme-dark-primary', cfg.darkPrimary);
+          if (cfg.darkBg) r.style.setProperty('--theme-dark-bg', cfg.darkBg);
+          if (cfg.darkAccent) r.style.setProperty('--theme-dark-accent', cfg.darkAccent);
+          if (cfg.uiStyle) r.setAttribute('data-ui-style', cfg.uiStyle);
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <nav class="tut-nav">
+    <a href="index.html" class="tut-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+        <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>OPPROS</span>
+    </a>
+    <div class="tut-nav-actions">
+      <button class="nav-btn" onclick="togglePageLanguage()" style="padding:7px 9px;font-weight:700;font-size:12px;gap:4px"><i class="ti ti-language"></i><span class="lang-toggle-label">ES</span></button>
+      <button class="nav-btn" onclick="togglePageTheme()" style="padding:7px 9px"><i class="ti ti-moon" id="page-theme-icon"></i></button>
+      <a href="index.html" class="tut-btn"><i class="ti ti-checks"></i> <span data-i18n="navCta">Crear autocorregible</span></a>
+    </div>
+  </nav>
+
+  <main class="tut-container">
+    <header class="tut-hero">
+      <div class="tut-badge"><i class="ti ti-checks"></i> <span data-i18n="badge">Caso de uso // Corrección Automática</span></div>
+      <h1 data-i18n="h1">Ahorrá horas corrigiendo con <em>autocorrección universal</em> en 11+ tipos de pregunta</h1>
+      <p data-i18n="lead">No te limites al multiple choice: en OPPROS podés autocorregir respuestas de texto (aceptando sinónimos), números exactos, matrices, rankings, fechas, desplegables e imágenes.</p>
+      <div class="tut-hero-ctas">
+        <a href="index.html" class="tut-btn"><i class="ti ti-rocket"></i> <span data-i18n="ctaPrimary">Crear cuestionario</span></a>
+        <a href="para-profesores.html" class="tut-btn outline"><i class="ti ti-school"></i> <span data-i18n="ctaSecondary">Ver guía para profesores</span></a>
+      </div>
+    </header>
+
+    <section class="tut-card">
+      <div class="tut-card-header">
+        <div class="tut-icon-box"><i class="ti ti-cpu"></i></div>
+        <h2 data-i18n="c1Title">Cómo funciona el motor de autocorrección</h2>
+      </div>
+      <div class="tut-steps">
+        <div class="tut-step-item"><div class="tut-step-num">1</div><div data-i18n="s1"><strong>Sinónimos y tolerancia de texto:</strong> en preguntas de texto corto podés definir múltiples respuestas válidas (ej. <code>Buenos Aires|CABA|Capital Federal</code>) sin distinguir mayúsculas o tildes.</div></div>
+        <div class="tut-step-item"><div class="tut-step-num">2</div><div data-i18n="s2"><strong>Matrices y Rankings exactos:</strong> validá automáticamente asociaciones fila→columna y secuencias ordenadas paso a paso.</div></div>
+        <div class="tut-step-item"><div class="tut-step-num">3</div><div data-i18n="s3"><strong>Revisión y porcentaje de aprobación:</strong> calculá la nota final, porcentaje de acierto y mostrale al participante qué respondió bien y qué falló.</div></div>
+      </div>
+    </section>
+
+    <section class="usecase-links-strip">
+      <h3 data-i18n="moreGuides">Explorá otros casos de uso de OPPROS</h3>
+      <div class="usecase-links-row">
+        <a href="para-profesores.html" class="usecase-chip"><i class="ti ti-school"></i> <span data-i18n="uProf">Profesores</span></a>
+        <a href="para-alumnos.html" class="usecase-chip"><i class="ti ti-backpack"></i> <span data-i18n="uAlum">Alumnos</span></a>
+        <a href="para-feedback.html" class="usecase-chip"><i class="ti ti-message-heart"></i> <span data-i18n="uFeed">Feedback</span></a>
+        <a href="para-encuestas.html" class="usecase-chip"><i class="ti ti-clipboard-list"></i> <span data-i18n="uEnc">Encuestas</span></a>
+        <a href="para-tests.html" class="usecase-chip"><i class="ti ti-trophy"></i> <span data-i18n="uTest">Tests y Quizzes</span></a>
+        <a href="para-autocorreccion.html" class="usecase-chip active"><i class="ti ti-checks"></i> <span data-i18n="uAuto">Autocorrección</span></a>
+        <a href="tutorial.html" class="usecase-chip"><i class="ti ti-book"></i> <span data-i18n="uTut">Guía completa</span></a>
+        <a href="embed-test.html" class="usecase-chip"><i class="ti ti-code"></i> <span data-i18n="uEmb">Embebidos</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tut-footer">OPPROS — <span data-i18n="footerTag">Plataforma libre de encuestas, tests y exámenes online</span></footer>
+
+  <script>
+    window.PAGE_I18N = {
+      es: {
+        _title: "Exámenes y Cuestionarios con Autocorrección Online — OPPROS",
+        _description: "Configurá cuestionarios con corrección automática en OPPROS: opción única, múltiple, texto con sinónimos, número, matriz y ranking.",
+        navCta: "Crear autocorregible",
+        badge: "Caso de uso // Corrección Automática",
+        h1: "Ahorrá horas corrigiendo con <em>autocorrección universal</em> en 11+ tipos de pregunta",
+        lead: "No te limites al multiple choice: en OPPROS podés autocorregir respuestas de texto (aceptando sinónimos), números exactos, matrices, rankings, fechas, desplegables e imágenes.",
+        ctaPrimary: "Crear cuestionario",
+        ctaSecondary: "Ver guía para profesores",
+        c1Title: "Cómo funciona el motor de autocorrección",
+        s1: "<strong>Sinónimos y tolerancia de texto:</strong> en preguntas de texto corto podés definir múltiples respuestas válidas (ej. <code>Buenos Aires|CABA|Capital Federal</code>) sin distinguir mayúsculas o tildes.",
+        s2: "<strong>Matrices y Rankings exactos:</strong> validá automáticamente asociaciones fila→columna y secuencias ordenadas paso a paso.",
+        s3: "<strong>Revisión y porcentaje de aprobación:</strong> calculá la nota final, porcentaje de acierto y mostrale al participante qué respondió bien y qué falló.",
+        moreGuides: "Explorá otros casos de uso de OPPROS",
+        uProf: "Profesores", uAlum: "Alumnos", uFeed: "Feedback", uEnc: "Encuestas", uTest: "Tests y Quizzes", uAuto: "Autocorrección", uTut: "Guía completa", uEmb: "Embebidos",
+        footerTag: "Plataforma libre de encuestas, tests y exámenes online"
+      },
+      en: {
+        _title: "Online Exams & Quizzes with Auto-Grading — OPPROS",
+        _description: "Set up auto-graded quizzes on OPPROS across 11+ question types including text synonyms, numbers, matrices, and rankings.",
+        navCta: "Create auto-quiz",
+        badge: "Use case // Auto-Grading Engine",
+        h1: "Save hours grading with <em>universal auto-grading</em> across 11+ question types",
+        lead: "Go beyond multiple choice: on OPPROS you can auto-grade short text (with synonyms), exact numbers, matrices, rankings, dates, dropdowns, and image choices.",
+        ctaPrimary: "Create quiz",
+        ctaSecondary: "View teacher guide",
+        c1Title: "How the auto-grading engine works",
+        s1: "<strong>Text synonyms & normalization:</strong> define multiple valid answers for short text (e.g. <code>NYC|New York|New York City</code>), case- and accent-insensitive.",
+        s2: "<strong>Exact Matrices & Rankings:</strong> automatically validate row→column pairs and ordered sequences.",
+        s3: "<strong>Instant review & pass percentage:</strong> compute the final score, accuracy percentage, and show participants right vs. wrong answers.",
+        moreGuides: "Explore other OPPROS use cases",
+        uProf: "Teachers", uAlum: "Students", uFeed: "Feedback", uEnc: "Surveys", uTest: "Tests & Quizzes", uAuto: "Auto-grading", uTut: "Full Guide", uEmb: "Embeds",
+        footerTag: "Free online survey, quiz, and exam platform"
+      }
+    };
+  </script>
+  <script src="js/usecase-page.js"></script>
+</body>
+</html>

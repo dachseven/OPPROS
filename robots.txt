@@ -1,8 +1,9 @@
 # robots.txt para OPPROS (https://oppros.web.app)
 User-agent: *
 Allow: /
-Disallow: /admin.js
+Disallow: /js/admin.js
 Disallow: /tests/
+Disallow: /docs/
 
 # Sitemap de rastreo
 Sitemap: https://oppros.web.app/sitemap.xml

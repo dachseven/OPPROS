@@ -18,11 +18,12 @@ export const dictionaries = {
       adminPanel: "Panel Admin",
       importGuide: "Guía de importación",
       embedTutorial: "Tutorial Embebidos",
-      appTutorial: "Guía de la App"
+      appTutorial: "Guía de la App",
+      langTitle: "Cambiar idioma (ES / EN)"
     },
     hero: {
       badge: "Plataforma de encuestas y evaluaciones",
-      title: "creá encuestas que la gente <br> quiera <em>responder</em>",
+      title: "Creá encuestas claras <br> que sí te <em>respondan</em>",
       subtitle: "17 tipos de preguntas, lógica condicional, modo examen con cronómetro, tests de perfiles y análisis en tiempo real.<br>Simple de armar, fácil de compartir y cómodo para responder desde cualquier celular.",
       createBtn: "Crear encuesta gratis",
       exploreBtn: "Explorar encuestas públicas",
@@ -35,7 +36,10 @@ export const dictionaries = {
       statRealtime: "Métricas en tiempo real",
       statPrivacy: "Privacidad configurable",
       statEmbeds: "Embebidos y Widgets",
-      statExport: "Exportar a Excel"
+      statExport: "Exportar a Excel",
+      statCreatedOne: "{count} encuesta creada",
+      statCreatedMany: "{count} encuestas creadas",
+      loadingSurvey: "Cargando encuesta..."
     },
     embedBanner: {
       helpTitle: "¿Querés poner una encuesta en tu página?",
@@ -76,7 +80,15 @@ export const dictionaries = {
       responsesCount: "{count} respuestas",
       ownerBy: "Por {name}",
       closesOn: "Cierra {date}",
-      faqTitle: "Preguntas frecuentes"
+      faqTitle: "Preguntas frecuentes",
+      useCasesLabel: "Guías por caso de uso",
+      useCaseTeachers: "Para Profesores",
+      useCaseStudents: "Para Alumnos",
+      useCaseFeedback: "Para Feedback",
+      useCaseSurveys: "Para Encuestas",
+      useCaseTests: "Para Tests",
+      useCaseAutoGrade: "Autocorrección",
+      useCaseEmbeds: "Embebidos Web"
     },
     howItWorks: {
       title: "¿Cómo funciona?",
@@ -385,6 +397,31 @@ export const dictionaries = {
       totalQuestions: "Total preguntas",
       closedSurveys: "Encuestas cerradas",
       privateNotice: "Las respuestas son privadas de cada encuestador. El superadmin no tiene acceso a ellas."
+    },
+    cookie: {
+      text: "Usamos cookies esenciales para el funcionamiento del sitio (inicio de sesión) y guardamos tu preferencia de tema (claro/oscuro) e idioma en tu navegador. No usamos cookies de rastreo publicitario ni compartimos datos con terceros con ese fin.",
+      moreInfo: "Más información",
+      accept: "Entendido"
+    },
+    footer: {
+      brand: "OPPROS Encuestario",
+      tagline: "Plataforma de creación y gestión de encuestas en línea. Simple, clara y sin costos ocultos.",
+      legalTitle: "Legal",
+      terms: "Términos de uso",
+      privacy: "Política de privacidad",
+      cookies: "Uso de cookies",
+      supportTitle: "Soporte",
+      dataHandling: "Manejo de datos",
+      contact: "Contacto",
+      supportAppTitle: "Apoyar OPPROS",
+      coffee: "Invitame un Cafecito",
+      copyright: "OPPROS Encuestario. Todos los derechos reservados.",
+      cloudNotice: "Almacenamiento seguro con Firebase / Google Cloud",
+      close: "Cerrar"
+    },
+    seo: {
+      title: "OPPROS — Plataforma Libre de Encuestas, Tests y Exámenes Online",
+      description: "Crea encuestas profesionales, cuestionarios con tiempo límite y autoentrega, exámenes con corrección automática y widgets embebidos en 1 clic. 100% gratuito y sin límites."
     }
   },
   en: {
@@ -398,7 +435,8 @@ export const dictionaries = {
       adminPanel: "Admin Panel",
       importGuide: "Import guide",
       embedTutorial: "Embed Tutorial",
-      appTutorial: "App Guide"
+      appTutorial: "App Guide",
+      langTitle: "Switch language (ES / EN)"
     },
     hero: {
       badge: "Survey & Assessment Platform",
@@ -415,7 +453,10 @@ export const dictionaries = {
       statRealtime: "Real-time metrics",
       statPrivacy: "Configurable privacy",
       statEmbeds: "Embeds & Widgets",
-      statExport: "Excel Export"
+      statExport: "Excel Export",
+      statCreatedOne: "{count} survey created",
+      statCreatedMany: "{count} surveys created",
+      loadingSurvey: "Loading survey..."
     },
     embedBanner: {
       helpTitle: "Want to embed a survey on your website?",
@@ -456,7 +497,15 @@ export const dictionaries = {
       responsesCount: "{count} responses",
       ownerBy: "By {name}",
       closesOn: "Closes {date}",
-      faqTitle: "Frequently Asked Questions"
+      faqTitle: "Frequently Asked Questions",
+      useCasesLabel: "Guides by use case",
+      useCaseTeachers: "For Teachers",
+      useCaseStudents: "For Students",
+      useCaseFeedback: "For Feedback",
+      useCaseSurveys: "For Surveys",
+      useCaseTests: "For Quizzes",
+      useCaseAutoGrade: "Auto-Grading",
+      useCaseEmbeds: "Web Embeds"
     },
     howItWorks: {
       title: "How it works?",
@@ -765,12 +814,47 @@ export const dictionaries = {
       totalQuestions: "Total questions",
       closedSurveys: "Closed surveys",
       privateNotice: "Responses are private to each survey creator. Superadmin does not have access to them."
+    },
+    cookie: {
+      text: "We use essential cookies for site functionality (sign-in) and store your theme (light/dark) and language preference in your browser. We do not use advertising tracking cookies or share data with third parties for that purpose.",
+      moreInfo: "Learn more",
+      accept: "Got it"
+    },
+    footer: {
+      brand: "OPPROS Surveys",
+      tagline: "Online survey, quiz and form creation platform. Simple, clear and with no hidden costs.",
+      legalTitle: "Legal",
+      terms: "Terms of use",
+      privacy: "Privacy policy",
+      cookies: "Cookie policy",
+      supportTitle: "Support",
+      dataHandling: "Data handling",
+      contact: "Contact",
+      supportAppTitle: "Support OPPROS",
+      coffee: "Buy me a Coffee",
+      copyright: "OPPROS Surveys. All rights reserved.",
+      cloudNotice: "Secure storage powered by Firebase / Google Cloud",
+      close: "Close"
+    },
+    seo: {
+      title: "OPPROS — Free Online Surveys, Quizzes & Exam Platform",
+      description: "Create professional surveys, timed quizzes with auto-submit, auto-graded exams, and 1-click embedded widgets. 100% free with no limits."
     }
   }
 };
 
 /** Get currently active language */
 export function getLanguage() {
+  try {
+    if (typeof window !== 'undefined' && window.location && window.location.search) {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      if (urlLang && dictionaries[urlLang.toLowerCase()]) {
+        const normalized = urlLang.toLowerCase();
+        localStorage.setItem(STORAGE_KEY, normalized);
+        return normalized;
+      }
+    }
+  } catch (e) {}
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved && dictionaries[saved]) return saved;
   const browserLang = navigator.language ? navigator.language.slice(0, 2).toLowerCase() : 'es';
@@ -789,6 +873,9 @@ export function setLanguage(lang) {
   // Notify active screens to update dynamic text
   if (window.renderHomeScreen && document.getElementById('home-screen')?.classList.contains('active')) {
     window.renderHomeScreen();
+  }
+  if (window.updateHeroSurveyCount) {
+    window.updateHeroSurveyCount();
   }
   if (window.renderSearchScreen && document.getElementById('search-screen')?.classList.contains('active')) {
     window.renderSearchScreen();
@@ -809,6 +896,16 @@ export function setLanguage(lang) {
   if (window._renderAnalysisScreen && document.getElementById('analysis-screen')?.classList.contains('active') && window._currentAnalysisSurveyId) {
     window._renderAnalysisScreen(window._currentAnalysisSurveyId);
   }
+  if (u && typeof window.renderNavUser === 'function') {
+    window.renderNavUser(u);
+  } else if (typeof window.renderNavUser === 'function') {
+    window.renderNavUser(null);
+  }
+}
+
+/** Toggle between es and en */
+export function toggleLanguage() {
+  setLanguage(currentLang === 'es' ? 'en' : 'es');
 }
 
 /** Translate key with optional params `{ count: 5 }` */
@@ -837,6 +934,22 @@ export function t(keyPath, params = {}) {
 
 /** Update elements with data-i18n attribute */
 export function updateDOMTranslations() {
+  if (typeof document === 'undefined') return;
+  if (document.documentElement) document.documentElement.lang = currentLang;
+
+  // Update page title & meta description on main app page when seo keys are present
+  if (typeof document.getElementById === 'function' && document.getElementById('home-screen')) {
+    const seoTitle = t('seo.title');
+    if (seoTitle && seoTitle !== 'seo.title') document.title = seoTitle;
+    if (typeof document.querySelector === 'function') {
+      const metaDesc = document.querySelector('meta[name="description"]');
+      const seoDesc = t('seo.description');
+      if (metaDesc && seoDesc && seoDesc !== 'seo.description') {
+        metaDesc.setAttribute('content', seoDesc);
+      }
+    }
+  }
+
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (key) el.innerHTML = t(key);
@@ -845,11 +958,19 @@ export function updateDOMTranslations() {
     const key = el.getAttribute('data-i18n-placeholder');
     if (key) el.placeholder = t(key);
   });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const key = el.getAttribute('data-i18n-title');
+    if (key) el.title = t(key);
+  });
   const langSelect = document.getElementById('lang-selector');
   if (langSelect) langSelect.value = currentLang;
+  document.querySelectorAll('.lang-toggle-label').forEach(el => {
+    el.textContent = currentLang.toUpperCase();
+  });
 }
 
 window.getLanguage = getLanguage;
 window.setLanguage = setLanguage;
+window.toggleLanguage = toggleLanguage;
 window.t = t;
 window.updateDOMTranslations = updateDOMTranslations;

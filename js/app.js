@@ -6,7 +6,7 @@ import { getSurveys, getSurveyById, getAllResponses, isSurveyOpen, getSurveyClos
 import { showScreen } from './data.js';
 import { currentUser } from './firebase-config.js';
 import { parseSurveyText, serializeSurvey } from './parser.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=3';
 
 // builder.js y survey.js exponen sus funciones vía window (no son ES modules)
 const takeSurvey = (id, ownerUid = null) => {

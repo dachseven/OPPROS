@@ -2,13 +2,14 @@
 // app-init.js — Initializes the social home on load
 // ============================================================
 import { disableDevTools } from './disable-devtools.js';
-import { renderHomeScreen } from './feed.js?v=2.1';
+import { renderHomeScreen } from './feed.js?v=2.3';
 import { renderNavUser, openUserLogin, closeUserLogin, doUserLogin, doUserLogout, renderProfileScreen, applyGlobalThemeConfig, getLastRenderedProfileUid } from './profile.js';
 import { onUserChange, currentUser, fetchGlobalThemeFromDb, fetchHeroSurveyConfigFromDb, waitForAuth, isAdmin } from './firebase-config.js';
 import { invalidateAllCache, getSurveyById, getPublicSurveys, addResponse, uid } from './data.js';
 import { renderAnalysisScreen } from './analysis.js';
 import { renderSearchScreen } from './search.js';
-import { updateDOMTranslations } from './i18n.js';
+import { updateDOMTranslations, toggleLanguage } from './i18n.js?v=3';
+window.toggleLanguage = toggleLanguage;
 
 // ============================================================
 // GLOBAL THEME — Aplicar tema del admin a todos los usuarios

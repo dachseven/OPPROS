@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPPROS para Alumnos — Cómo Rendir Exámenes, Practicar y Repasar con Tests</title>
+  <meta name="description" content="Guía para alumnos y estudiantes: cómo responder exámenes con tiempo límite en OPPROS, revisar respuestas correctas y crear tests de autoevaluación para estudiar.">
+  <meta name="keywords" content="responder exámenes online, tests de estudio para alumnos, quizzes de repaso gratis, autoevaluación estudiantes">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://oppros.web.app/para-alumnos.html">
+  <link rel="alternate" hreflang="es" href="https://oppros.web.app/para-alumnos.html?lang=es">
+  <link rel="alternate" hreflang="en" href="https://oppros.web.app/para-alumnos.html?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-alumnos.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://oppros.web.app/para-alumnos.html">
+  <meta property="og:site_name" content="OPPROS">
+  <meta property="og:title" content="OPPROS para Alumnos — Rendir Exámenes y Practicar con Quizzes">
+  <meta property="og:description" content="Aprendé cómo funcionan los exámenes con cronómetro, la revisión inmediata y cómo armar tus propios tests de repaso gratis.">
+  <meta property="og:image" content="https://oppros.web.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OPPROS para Alumnos — Exámenes y Tests de Estudio">
+  <meta name="twitter:description" content="Respondé desde el celular sin complicaciones y creá simulacros de examen para estudiar.">
+  <meta name="twitter:image" content="https://oppros.web.app/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "OPPROS para Alumnos",
+    "url": "https://oppros.web.app/para-alumnos.html",
+    "description": "Guía para estudiantes sobre cómo rendir evaluaciones online y crear tests de repaso en OPPROS.",
+    "inLanguage": ["es", "en"]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/styles.css?v=4.3">
+  <link rel="stylesheet" href="css/usecase.css">
+  <script>
+    (function(){
+      var t; try { t = localStorage.getItem('oppros_theme'); } catch(e) {}
+      if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      try {
+        var s = localStorage.getItem('oppros_admin_theme');
+        if (s) {
+          var cfg = JSON.parse(s), r = document.documentElement;
+          if (cfg.primary) r.style.setProperty('--theme-primary', cfg.primary);
+          if (cfg.bg) r.style.setProperty('--theme-bg', cfg.bg);
+          if (cfg.accent) r.style.setProperty('--theme-accent', cfg.accent);
+          if (cfg.darkPrimary) r.style.setProperty('--theme-dark-primary', cfg.darkPrimary);
+          if (cfg.darkBg) r.style.setProperty('--theme-dark-bg', cfg.darkBg);
+          if (cfg.darkAccent) r.style.setProperty('--theme-dark-accent', cfg.darkAccent);
+          if (cfg.uiStyle) r.setAttribute('data-ui-style', cfg.uiStyle);
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <nav class="tut-nav">
+    <a href="index.html" class="tut-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
+        <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>OPPROS</span>
+    </a>
+    <div class="tut-nav-actions">
+      <button class="nav-btn" onclick="togglePageLanguage()" style="padding:7px 9px;font-weight:700;font-size:12px;gap:4px"><i class="ti ti-language"></i><span class="lang-toggle-label">ES</span></button>
+      <button class="nav-btn" onclick="togglePageTheme()" style="padding:7px 9px"><i class="ti ti-moon" id="page-theme-icon"></i></button>
+      <a href="index.html" class="tut-btn"><i class="ti ti-search"></i> <span data-i18n="navCta">Explorar tests</span></a>
+    </div>
+  </nav>
+
+  <main class="tut-container">
+    <header class="tut-hero">
+      <div class="tut-badge"><i class="ti ti-backpack"></i> <span data-i18n="badge">Caso de uso // Alumnos y Estudiantes</span></div>
+      <h1 data-i18n="h1">Rendí tus evaluaciones desde cualquier dispositivo y <em>practicá con simulacros</em></h1>
+      <p data-i18n="lead">Tanto si te enviaron un link para rendir un examen como si querés armar cuestionarios de repaso para estudiar con tus apuntes, OPPROS te lo hace rápido y claro.</p>
+      <div class="tut-hero-ctas">
+        <a href="index.html" class="tut-btn"><i class="ti ti-player-play"></i> <span data-i18n="ctaPrimary">Ir a OPPROS</span></a>
+        <a href="para-tests.html" class="tut-btn outline"><i class="ti ti-trophy"></i> <span data-i18n="ctaSecondary">Crear test de estudio</span></a>
+      </div>
+    </header>
+
+    <section class="tut-card">
+      <div class="tut-card-header">
+        <div class="tut-icon-box"><i class="ti ti-device-mobile-check"></i></div>
+        <h2 data-i18n="c1Title">Consejos si vas a rendir un examen</h2>
+      </div>
+      <div class="tut-steps">
+        <div class="tut-step-item"><div class="tut-step-num">1</div><div data-i18n="s1"><strong>Revisá si pide iniciar sesión:</strong> algunos docentes restringen el examen a 1 entrega por cuenta Google. Iniciá sesión antes de empezar.</div></div>
+        <div class="tut-step-item"><div class="tut-step-num">2</div><div data-i18n="s2"><strong>Atención al cronómetro:</strong> si ves un reloj arriba, al llegar a 00:00 tus respuestas marcadas se envían automáticamente (autoentrega).</div></div>
+        <div class="tut-step-item"><div class="tut-step-num">3</div><div data-i18n="s3"><strong>Modo paso a paso:</strong> en algunos tests vas a ver una pregunta por pantalla para concentrarte mejor; podés avanzar con los botones de navegación.</div></div>
+        <div class="tut-step-item"><div class="tut-step-num">4</div><div data-i18n="s4"><strong>Revisión inmediata:</strong> si el profesor la habilitó, al enviar vas a ver tu puntaje y la comparación entre tu respuesta y la correcta.</div></div>
+      </div>
+    </section>
+
+    <section class="tut-card">
+      <div class="tut-card-header">
+        <div class="tut-icon-box"><i class="ti ti-sparkles"></i></div>
+        <h2 data-i18n="c2Title">Cómo usar OPPROS para estudiar y repasar</h2>
+      </div>
+      <p data-i18n="c2Desc">Convertí tus resúmenes en cuestionarios de práctica en segundos: pedile a una IA que arme preguntas de tu apunte en formato ESDL, pegalas en el importador de OPPROS y practicá con puntaje real.</p>
+      <div class="usecase-grid">
+        <div class="usecase-mini-card">
+          <strong data-i18n="g1Title">Simulacros con tiempo</strong>
+          <span data-i18n="g1Desc">Ponete un reloj de 15 o 30 minutos para entrenar velocidad de respuesta antes del parcial.</span>
+        </div>
+        <div class="usecase-mini-card">
+          <strong data-i18n="g2Title">Compartí con tu grupo</strong>
+          <span data-i18n="g2Desc">Mandale el link del quiz a tus compañeros de cursada para repasar juntos desde el celular.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="usecase-links-strip">
+      <h3 data-i18n="moreGuides">Explorá otros casos de uso de OPPROS</h3>
+      <div class="usecase-links-row">
+        <a href="para-profesores.html" class="usecase-chip"><i class="ti ti-school"></i> <span data-i18n="uProf">Profesores</span></a>
+        <a href="para-alumnos.html" class="usecase-chip active"><i class="ti ti-backpack"></i> <span data-i18n="uAlum">Alumnos</span></a>
+        <a href="para-feedback.html" class="usecase-chip"><i class="ti ti-message-heart"></i> <span data-i18n="uFeed">Feedback</span></a>
+        <a href="para-encuestas.html" class="usecase-chip"><i class="ti ti-clipboard-list"></i> <span data-i18n="uEnc">Encuestas</span></a>
+        <a href="para-tests.html" class="usecase-chip"><i class="ti ti-trophy"></i> <span data-i18n="uTest">Tests y Quizzes</span></a>
+        <a href="para-autocorreccion.html" class="usecase-chip"><i class="ti ti-checks"></i> <span data-i18n="uAuto">Autocorrección</span></a>
+        <a href="tutorial.html" class="usecase-chip"><i class="ti ti-book"></i> <span data-i18n="uTut">Guía completa</span></a>
+        <a href="embed-test.html" class="usecase-chip"><i class="ti ti-code"></i> <span data-i18n="uEmb">Embebidos</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tut-footer">OPPROS — <span data-i18n="footerTag">Plataforma libre de encuestas, tests y exámenes online</span></footer>
+
+  <script>
+    window.PAGE_I18N = {
+      es: {
+        _title: "OPPROS para Alumnos — Cómo Rendir Exámenes, Practicar y Repasar con Tests",
+        _description: "Guía para alumnos y estudiantes: cómo responder exámenes con tiempo límite en OPPROS, revisar respuestas y crear tests de repaso.",
+        navCta: "Explorar tests",
+        badge: "Caso de uso // Alumnos y Estudiantes",
+        h1: "Rendí tus evaluaciones desde cualquier dispositivo y <em>practicá con simulacros</em>",
+        lead: "Tanto si te enviaron un link para rendir un examen como si querés armar cuestionarios de repaso para estudiar con tus apuntes, OPPROS te lo hace rápido y claro.",
+        ctaPrimary: "Ir a OPPROS",
+        ctaSecondary: "Crear test de estudio",
+        c1Title: "Consejos si vas a rendir un examen",
+        s1: "<strong>Revisá si pide iniciar sesión:</strong> algunos docentes restringen el examen a 1 entrega por cuenta Google. Iniciá sesión antes de empezar.",
+        s2: "<strong>Atención al cronómetro:</strong> si ves un reloj arriba, al llegar a 00:00 tus respuestas marcadas se envían automáticamente (autoentrega).",
+        s3: "<strong>Modo paso a paso:</strong> en algunos tests vas a ver una pregunta por pantalla para concentrarte mejor; podés avanzar con los botones de navegación.",
+        s4: "<strong>Revisión inmediata:</strong> si el profesor la habilitó, al enviar vas a ver tu puntaje y la comparación entre tu respuesta y la correcta.",
+        c2Title: "Cómo usar OPPROS para estudiar y repasar",
+        c2Desc: "Convertí tus resúmenes en cuestionarios de práctica en segundos: pedile a una IA que arme preguntas de tu apunte en formato ESDL, pegalas en el importador de OPPROS y practicá con puntaje real.",
+        g1Title: "Simulacros con tiempo",
+        g1Desc: "Ponete un reloj de 15 o 30 minutos para entrenar velocidad de respuesta antes del parcial.",
+        g2Title: "Compartí con tu grupo",
+        g2Desc: "Mandale el link del quiz a tus compañeros de cursada para repasar juntos desde el celular.",
+        moreGuides: "Explorá otros casos de uso de OPPROS",
+        uProf: "Profesores", uAlum: "Alumnos", uFeed: "Feedback", uEnc: "Encuestas", uTest: "Tests y Quizzes", uAuto: "Autocorrección", uTut: "Guía completa", uEmb: "Embebidos",
+        footerTag: "Plataforma libre de encuestas, tests y exámenes online"
+      },
+      en: {
+        _title: "OPPROS for Students — Taking Online Exams & Study Practice Quizzes",
+        _description: "Student guide: how to take timed exams on OPPROS, review graded answers, and build practice quizzes from your study notes.",
+        navCta: "Explore quizzes",
+        badge: "Use case // Students & Learners",
+        h1: "Take exams from any device and <em>practice with mock quizzes</em>",
+        lead: "Whether your teacher sent you an exam link or you want to build practice quizzes from your study notes, OPPROS makes it fast and distraction-free.",
+        ctaPrimary: "Go to OPPROS",
+        ctaSecondary: "Create study quiz",
+        c1Title: "Tips before taking an exam",
+        s1: "<strong>Check if sign-in is required:</strong> some teachers limit exams to 1 submission per Google account. Sign in before starting.",
+        s2: "<strong>Watch the countdown timer:</strong> if a timer is shown at the top, your selected answers are auto-submitted when it hits 00:00.",
+        s3: "<strong>Step-by-step mode:</strong> some assessments show one question per screen to help you focus.",
+        s4: "<strong>Instant review:</strong> if enabled by your teacher, you'll see your score and answer breakdown right after submitting.",
+        c2Title: "Using OPPROS to study and review",
+        c2Desc: "Turn your class notes into practice tests in seconds: ask an AI to format questions in ESDL, paste them into OPPROS import, and practice with real scoring.",
+        g1Title: "Timed mock tests",
+        g1Desc: "Set a 15 or 30-minute timer to train speed and accuracy before exam day.",
+        g2Title: "Share with classmates",
+        g2Desc: "Send the quiz link to your study group to review together from any phone.",
+        moreGuides: "Explore other OPPROS use cases",
+        uProf: "Teachers", uAlum: "Students", uFeed: "Feedback", uEnc: "Surveys", uTest: "Tests & Quizzes", uAuto: "Auto-grading", uTut: "Full Guide", uEmb: "Embeds",
+        footerTag: "Free online survey, quiz, and exam platform"
+      }
+    };
+  </script>
+  <script src="js/usecase-page.js"></script>
+</body>
+</html>

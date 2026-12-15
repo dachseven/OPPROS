@@ -9,7 +9,7 @@ import {
   getCorrectAnswersSet, isAnswerCorrect
 } from './data.js';
 import { currentUser, isAdmin } from './firebase-config.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=3';
 
 let activeCharts = [];
 let currentAnalysisSurvey = null;

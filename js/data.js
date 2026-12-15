@@ -759,6 +759,8 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
     let optionsBreakdown = [];
     let numStats = null;
     let matrixData = null;
+    let rankingStats = null;
+    let textStats = null;
 
     if (q.type === 'quiz') {
       const opts = q.quizOpts || [];
@@ -821,28 +823,44 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
       });
     } else if (['rating', 'nps', 'slider', 'number'].includes(q.type)) {
       const nums = answers.map(Number).filter(n => !isNaN(n));
-      let min = 0, max = 0, avg = '0';
+      let min = 0, max = 0, avg = '0', median = '0', mode = '—';
       if (nums.length) {
-        min = Math.min(...nums);
-        max = Math.max(...nums);
+        const sortedNums = [...nums].sort((a, b) => a - b);
+        min = sortedNums[0];
+        max = sortedNums[sortedNums.length - 1];
         avg = (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1);
+        const mid = Math.floor(sortedNums.length / 2);
+        median = (sortedNums.length % 2 !== 0 ? sortedNums[mid] : (sortedNums[mid - 1] + sortedNums[mid]) / 2).toFixed(1).replace(/\.0$/, '');
       }
       const valMap = {};
-      nums.forEach(n => { valMap[n] = (valMap[n] || 0) + 1; });
+      if (q.type === 'rating') {
+        const stars = q.stars || q.maxStars || 5;
+        for (let s = 1; s <= stars; s++) valMap[String(s)] = 0;
+      } else if (q.type === 'nps') {
+        for (let n = 0; n <= 10; n++) valMap[String(n)] = 0;
+      }
+      nums.forEach(n => { const k = String(n); valMap[k] = (valMap[k] || 0) + 1; });
       const sortedKeys = Object.keys(valMap).sort((a, b) => Number(a) - Number(b));
+      let topK = sortedKeys[0] || '—', topV = -1;
+      sortedKeys.forEach(k => { if (valMap[k] > topV) { topV = valMap[k]; topK = k; } });
+      if (topV > 0) mode = topK;
+
       optionsBreakdown = sortedKeys.map(k => ({
         label: String(k),
         count: valMap[k],
         pct: totalAns > 0 ? Math.round((valMap[k] / totalAns) * 100) : 0
       }));
-      numStats = { min, max, avg };
+      numStats = { min, max, avg, median, mode };
     } else if (q.type === 'matrix') {
       const rows = q.matrixRows || [];
       const cols = q.matrixCols || [];
       const mData = [];
+      const colTotals = {};
+      cols.forEach(c => { colTotals[c] = 0; });
       rows.forEach(r => {
         cols.forEach(c => {
           const cnt = answers.filter(a => a && ((a.row === r && a.col === c) || a[r] === c)).length;
+          colTotals[c] = (colTotals[c] || 0) + cnt;
           mData.push({
             row: r,
             col: c,
@@ -852,6 +870,77 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
         });
       });
       matrixData = mData;
+      const totalMatrixSelections = Object.values(colTotals).reduce((a, b) => a + b, 0) || totalAns;
+      optionsBreakdown = cols.map(c => ({
+        label: c,
+        count: colTotals[c] || 0,
+        pct: totalMatrixSelections > 0 ? Math.round(((colTotals[c] || 0) / totalMatrixSelections) * 100) : 0
+      }));
+    } else if (q.type === 'ranking') {
+      const items = q.rankingItems || [];
+      const rStats = items.map(item => {
+        let totalRank = 0, rankCount = 0, firstPlace = 0;
+        answers.forEach(arr => {
+          if (Array.isArray(arr)) {
+            const idx = arr.indexOf(item);
+            if (idx >= 0) {
+              totalRank += (idx + 1);
+              rankCount++;
+              if (idx === 0) firstPlace++;
+            }
+          }
+        });
+        const avgRank = rankCount > 0 ? Number((totalRank / rankCount).toFixed(1)) : 999;
+        return {
+          item,
+          avgRank: rankCount > 0 ? avgRank.toFixed(1) : '—',
+          _sortRank: avgRank,
+          firstPlace,
+          firstPlacePct: totalAns > 0 ? Math.round((firstPlace / totalAns) * 100) : 0
+        };
+      });
+      rStats.sort((a, b) => a._sortRank - b._sortRank);
+      rankingStats = rStats.map(({ _sortRank, ...rest }) => rest);
+      optionsBreakdown = rankingStats.map(st => ({
+        label: st.item,
+        count: st.firstPlace,
+        pct: st.firstPlacePct,
+        avgRank: st.avgRank
+      }));
+    } else if (['text', 'textarea', 'email', 'date', 'time'].includes(q.type)) {
+      const freqMap = {};
+      const displayMap = {};
+      let totalLen = 0;
+      answers.forEach(a => {
+        const raw = String(a).trim();
+        totalLen += raw.length;
+        const normKey = ['date', 'time'].includes(q.type) ? raw : raw.toLowerCase();
+        freqMap[normKey] = (freqMap[normKey] || 0) + 1;
+        if (!displayMap[normKey]) displayMap[normKey] = raw;
+      });
+      const sortedEntries = Object.entries(freqMap).sort((a, b) => b[1] - a[1]);
+      const maxSlices = 10;
+      const topEntries = sortedEntries.slice(0, maxSlices);
+      const restCount = sortedEntries.slice(maxSlices).reduce((sum, [, cnt]) => sum + cnt, 0);
+      optionsBreakdown = topEntries.map(([k, cnt]) => ({
+        label: displayMap[k].length > 40 ? displayMap[k].slice(0, 38) + '…' : displayMap[k],
+        count: cnt,
+        pct: totalAns > 0 ? Math.round((cnt / totalAns) * 100) : 0
+      }));
+      if (restCount > 0) {
+        optionsBreakdown.push({
+          label: 'Otras respuestas',
+          count: restCount,
+          pct: totalAns > 0 ? Math.round((restCount / totalAns) * 100) : 0
+        });
+      }
+      const topEntry = sortedEntries[0];
+      textStats = {
+        uniqueCount: sortedEntries.length,
+        avgLength: totalAns > 0 ? Math.round(totalLen / totalAns) : 0,
+        topAnswer: topEntry ? displayMap[topEntry[0]] : '—',
+        topAnswerPct: (topEntry && totalAns > 0) ? Math.round((topEntry[1] / totalAns) * 100) : 0
+      };
     }
 
     return {
@@ -867,6 +956,8 @@ export function computeSurveyAnalytics(survey, responses = [], feedbackList = []
       options: optionsBreakdown,
       numStats,
       matrixData,
+      rankingStats,
+      textStats,
       textAnswers: ['text', 'textarea', 'email', 'date', 'time'].includes(q.type) ? answers.map(String) : []
     };
   });
@@ -996,9 +1087,15 @@ export function exportSurveyAnalyticsCSV(survey, responses) {
       addRow('Aciertos en opción correcta:', `${q.correctCount} de ${q.totalAnswers}`, `Efectividad: ${q.accuracyPct}%`);
     }
     if (q.numStats) {
-      addRow('Estadísticas numéricas:', `Promedio: ${q.numStats.avg}`, `Mínimo: ${q.numStats.min}`, `Máximo: ${q.numStats.max}`);
+      addRow('Estadísticas numéricas:', `Promedio: ${q.numStats.avg}`, `Mediana: ${q.numStats.median ?? '—'}`, `Mínimo: ${q.numStats.min}`, `Máximo: ${q.numStats.max}`, `Moda: ${q.numStats.mode ?? '—'}`);
     }
-    if (q.options && q.options.length) {
+    if (q.textStats) {
+      addRow('Estadísticas de texto:', `Únicas: ${q.textStats.uniqueCount}`, `Más frecuente: ${q.textStats.topAnswer} (${q.textStats.topAnswerPct}%)`, `Longitud prom.: ${q.textStats.avgLength} car.`);
+    }
+    if (q.rankingStats && q.rankingStats.length) {
+      addRow('Puesto', 'Elemento', 'Posición promedio', '1º lugar', 'Porcentaje 1º lugar');
+      q.rankingStats.forEach((st, rIdx) => addRow(`#${rIdx + 1}`, st.item, st.avgRank, st.firstPlace, `${st.firstPlacePct}%`));
+    } else if (q.options && q.options.length) {
       if (analytics.isQuiz && q.type === 'quiz') {
         addRow('Opción', 'Votos', 'Porcentaje', 'Es Correcta', 'Puntos');
         q.options.forEach(opt => addRow(opt.label, opt.count, `${opt.pct}%`, opt.isCorrect ? 'SÍ' : 'NO', opt.points));
@@ -1006,10 +1103,12 @@ export function exportSurveyAnalyticsCSV(survey, responses) {
         addRow('Opción / Valor', 'Votos', 'Porcentaje');
         q.options.forEach(opt => addRow(opt.label, opt.count, `${opt.pct}%`));
       }
-    } else if (q.matrixData && q.matrixData.length) {
+    }
+    if (q.matrixData && q.matrixData.length) {
       addRow('Fila', 'Columna', 'Respuestas', 'Porcentaje');
       q.matrixData.forEach(m => addRow(m.row, m.col, m.count, `${m.pct}%`));
-    } else if (q.textAnswers && q.textAnswers.length) {
+    }
+    if (q.textAnswers && q.textAnswers.length) {
       addRow('#', 'Respuestas Registradas');
       q.textAnswers.forEach((ans, aIdx) => addRow(aIdx + 1, ans));
     }
@@ -1071,9 +1170,15 @@ export function exportUnifiedSurveyCSV(survey, responses, feedbackList = []) {
       addRow('Aciertos en opción correcta:', `${q.correctCount} de ${q.totalAnswers}`, `Efectividad: ${q.accuracyPct}%`);
     }
     if (q.numStats) {
-      addRow('Estadísticas numéricas:', `Promedio: ${q.numStats.avg}`, `Mínimo: ${q.numStats.min}`, `Máximo: ${q.numStats.max}`);
+      addRow('Estadísticas numéricas:', `Promedio: ${q.numStats.avg}`, `Mediana: ${q.numStats.median ?? '—'}`, `Mínimo: ${q.numStats.min}`, `Máximo: ${q.numStats.max}`, `Moda: ${q.numStats.mode ?? '—'}`);
     }
-    if (q.options && q.options.length) {
+    if (q.textStats) {
+      addRow('Estadísticas de texto:', `Únicas: ${q.textStats.uniqueCount}`, `Más frecuente: ${q.textStats.topAnswer} (${q.textStats.topAnswerPct}%)`, `Longitud prom.: ${q.textStats.avgLength} car.`);
+    }
+    if (q.rankingStats && q.rankingStats.length) {
+      addRow('Puesto', 'Elemento', 'Posición promedio', '1º lugar', 'Porcentaje 1º lugar');
+      q.rankingStats.forEach((st, rIdx) => addRow(`#${rIdx + 1}`, st.item, st.avgRank, st.firstPlace, `${st.firstPlacePct}%`));
+    } else if (q.options && q.options.length) {
       if (analytics.isQuiz && q.type === 'quiz') {
         addRow('Opción', 'Votos', 'Porcentaje', 'Es Correcta', 'Puntos');
         q.options.forEach(opt => addRow(opt.label, opt.count, `${opt.pct}%`, opt.isCorrect ? 'SÍ' : 'NO', opt.points));
@@ -1081,10 +1186,12 @@ export function exportUnifiedSurveyCSV(survey, responses, feedbackList = []) {
         addRow('Opción / Valor', 'Votos', 'Porcentaje');
         q.options.forEach(opt => addRow(opt.label, opt.count, `${opt.pct}%`));
       }
-    } else if (q.matrixData && q.matrixData.length) {
+    }
+    if (q.matrixData && q.matrixData.length) {
       addRow('Fila', 'Columna', 'Respuestas', 'Porcentaje');
       q.matrixData.forEach(m => addRow(m.row, m.col, m.count, `${m.pct}%`));
-    } else if (q.textAnswers && q.textAnswers.length) {
+    }
+    if (q.textAnswers && q.textAnswers.length) {
       addRow('#', 'Respuestas Registradas');
       q.textAnswers.forEach((ans, aIdx) => addRow(aIdx + 1, ans));
     }
@@ -1323,10 +1430,17 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
     // Metadata de la pregunta
     const extraStat = q.hasCorrect
       ? `Efectividad: ${q.accuracyPct}% (${q.correctCount}/${q.totalAnswers})`
-      : (q.numStats ? `Promedio: ${q.numStats.avg} | Mín: ${q.numStats.min} | Máx: ${q.numStats.max}` : '');
+      : (q.numStats
+        ? `Prom: ${q.numStats.avg} | Mediana: ${q.numStats.median ?? '—'} | Mín: ${q.numStats.min} | Máx: ${q.numStats.max} | Moda: ${q.numStats.mode ?? '—'}`
+        : (q.textStats ? `Únicas: ${q.textStats.uniqueCount} | Líder: ${q.textStats.topAnswer} (${q.textStats.topAnswerPct}%)` : ''));
     addSheet1Row([`Tipo: ${q.type}`, `Total Respuestas: ${q.totalAnswers} (${q.responseRate}%)`, extraStat, '', ''], 'meta_sub', [2, 4]);
 
-    if (q.options && q.options.length) {
+    if (q.rankingStats && q.rankingStats.length) {
+      addSheet1Row(['Puesto', 'Elemento', 'Posición promedio', '1º lugar', 'Porcentaje 1º lugar'], 'theader');
+      q.rankingStats.forEach((st, rIdx) => {
+        addSheet1Row([`#${rIdx + 1}`, sanitizeExcelCellValue(st.item), st.avgRank, st.firstPlace, `${st.firstPlacePct}%`], 'data');
+      });
+    } else if (q.options && q.options.length) {
       if (analytics.isQuiz && q.type === 'quiz') {
         addSheet1Row(['Opción', 'Votos / Frecuencia', 'Porcentaje', 'Es Correcta', 'Puntos'], 'theader');
         q.options.forEach(opt => {
@@ -1338,12 +1452,14 @@ export async function exportSurveyToExcel(survey, responses, feedbackList = []) 
           addSheet1Row([sanitizeExcelCellValue(opt.label), opt.count, `${opt.pct}%`, '', ''], 'data', [2, 4]);
         });
       }
-    } else if (q.matrixData && q.matrixData.length) {
+    }
+    if (q.matrixData && q.matrixData.length) {
       addSheet1Row(['Fila / Criterio', 'Columna / Opción', 'Respuestas', 'Porcentaje', ''], 'theader', [3, 4]);
       q.matrixData.forEach(m => {
         addSheet1Row([sanitizeExcelCellValue(m.row), sanitizeExcelCellValue(m.col), m.count, `${m.pct}%`, ''], 'data', [3, 4]);
       });
-    } else if (q.textAnswers && q.textAnswers.length) {
+    }
+    if (q.textAnswers && q.textAnswers.length) {
       addSheet1Row(['#', 'Respuesta Registrada', '', '', ''], 'theader', [1, 4]);
       q.textAnswers.forEach((ans, aIdx) => {
         addSheet1Row([aIdx + 1, sanitizeExcelCellValue(ans), '', '', ''], 'data', [1, 4]);

@@ -3,7 +3,7 @@
 // ============================================================
 
 import { getPublicSurveys, hexToRgb } from './data.js';
-import { t, getLanguage } from './i18n.js';
+import { t, getLanguage } from './i18n.js?v=3';
 
 // ============================================================
 // RENDER HOME SCREEN
@@ -176,6 +176,23 @@ export async function renderHomeScreen() {
               </div>
             </div>
             <div class="feed-carousel-pagination" id="feed-carousel-pagination-mobile"></div>
+          </div>
+        </div>
+
+        <!-- BOTONES DE CASOS DE USO (SEO + NAVEGACIÓN RÁPIDA) -->
+        <div class="feed-usecases-bar" style="margin-top: 1.5rem; padding: 1.1rem 1.25rem; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-lg, 10px); display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); display: flex; align-items: center; gap: 6px;">
+            <i class="ti ti-compass" style="color: var(--primary);"></i>
+            <span>${t('feed.useCasesLabel')}</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="para-profesores.html" class="nav-btn" style="text-decoration:none; font-size: 13px;"><i class="ti ti-school"></i><span>${t('feed.useCaseTeachers')}</span></a>
+            <a href="para-alumnos.html" class="nav-btn" style="text-decoration:none; font-size: 13px;"><i class="ti ti-backpack"></i><span>${t('feed.useCaseStudents')}</span></a>
+            <a href="para-feedback.html" class="nav-btn" style="text-decoration:none; font-size: 13px;"><i class="ti ti-message-heart"></i><span>${t('feed.useCaseFeedback')}</span></a>
+            <a href="para-encuestas.html" class="nav-btn" style="text-decoration:none; font-size: 13px;"><i class="ti ti-clipboard-list"></i><span>${t('feed.useCaseSurveys')}</span></a>
+            <a href="para-tests.html" class="nav-btn" style="text-decoration:none; font-size: 13px;"><i class="ti ti-trophy"></i><span>${t('feed.useCaseTests')}</span></a>
+            <a href="para-autocorreccion.html" class="nav-btn" style="text-decoration:none; font-size: 13px;"><i class="ti ti-checks"></i><span>${t('feed.useCaseAutoGrade')}</span></a>
+            <a href="embed-test.html" class="nav-btn" style="text-decoration:none; font-size: 13px;"><i class="ti ti-code"></i><span>${t('feed.useCaseEmbeds')}</span></a>
           </div>
         </div>
       </div>

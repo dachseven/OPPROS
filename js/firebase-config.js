@@ -8,7 +8,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChang
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   initializeFirestore, collection, collectionGroup, doc,
-  getDocs, getDoc, setDoc, updateDoc, deleteDoc,
+  getDocs, getDoc, getCountFromServer, setDoc, updateDoc, deleteDoc,
   query, where, limit, increment, deleteField,
   persistentLocalCache, persistentMultipleTabManager
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -267,14 +267,31 @@ export async function saveSurveyToDb(survey) {
     throw new Error("No podés guardar encuestas en el perfil de otro usuario.");
   }
   const { id, _ownerId, ...data } = survey;
+  const ref = surveyDoc(ownerId, id);
+  let isNew = false;
+  try {
+    const existing = await getDoc(ref);
+    isNew = !existing.exists();
+  } catch (e) {}
+
   // Guardar el campo "id" explícitamente para poder hacer collectionGroup queries
-  await setDoc(surveyDoc(ownerId, id), {
+  await setDoc(ref, {
     ...data,
     id,
     ownerId,
     ownerName: data.ownerName || u.displayName || u.email || "Usuario",
     updatedAt: Date.now()
   });
+
+  if (isNew) {
+    try {
+      await setDoc(
+        doc(db, 'config', 'platformStats'),
+        { totalSurveys: increment(1), updatedAt: Date.now() },
+        { merge: true }
+      );
+    } catch (e) {}
+  }
 }
 
 export async function deleteSurveyFromDb(surveyId, targetOwnerUid) {
@@ -296,6 +313,57 @@ export async function deleteSurveyFromDb(surveyId, targetOwnerUid) {
 
   // 3. Borrar el documento principal de la encuesta
   await deleteDoc(surveyDoc(ownerUid, surveyId));
+
+  // 4. Actualizar contador global de encuestas
+  try {
+    const statsRef = doc(db, 'config', 'platformStats');
+    const statsSnap = await getDoc(statsRef);
+    if (statsSnap.exists() && Number(statsSnap.data().totalSurveys) > 0) {
+      await updateDoc(statsRef, { totalSurveys: increment(-1), updatedAt: Date.now() });
+    }
+  } catch (e) {}
+}
+
+/** Obtiene el total de encuestas creadas en la plataforma para el contador del Hero */
+export async function fetchPlatformSurveyCount() {
+  const statsRef = doc(db, 'config', 'platformStats');
+
+  // Si es admin, sincronizar el contador exacto desde collectionGroup
+  if (isAdmin()) {
+    try {
+      const countSnap = await getCountFromServer(collectionGroup(db, "surveys"));
+      const exactCount = countSnap.data().count;
+      await setDoc(statsRef, { totalSurveys: exactCount, updatedAt: Date.now() }, { merge: true });
+      return exactCount;
+    } catch (e) {}
+  }
+
+  // Lectura pública del documento de estadísticas globales
+  try {
+    const statsSnap = await getDoc(statsRef);
+    if (statsSnap.exists() && typeof statsSnap.data().totalSurveys === 'number') {
+      return statsSnap.data().totalSurveys;
+    }
+  } catch (e) {}
+
+  // Fallback: contar encuestas públicas activas si aún no existe platformStats
+  try {
+    const pubSnap = await getCountFromServer(
+      query(
+        collectionGroup(db, "surveys"),
+        where("status", "==", "active"),
+        where("visibility", "==", "public")
+      )
+    );
+    return pubSnap.data().count;
+  } catch (e) {
+    try {
+      const list = await fetchPublicSurveys(200);
+      return list.length;
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 // ============================================================

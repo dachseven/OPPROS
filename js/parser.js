@@ -112,6 +112,32 @@ export function parseSurveyText(raw) {
         currentQ.type = 'single';
       }
 
+      // Expand profile matrices into ordinary single-choice questions because
+      // response scoring and the UI consume optionProfiles on standard options.
+      if (currentQ.type === 'matrix' && currentQ.matrixRows?.length && currentQ.matrixProfiles) {
+        const known = new Set(survey.profileResults.map(p => p.id));
+        const mapped = (currentQ.matrixCols || []).map(label => currentQ.matrixProfiles[label]);
+        if (mapped.some(id => !id || !known.has(id))) {
+          errors.push(`La matriz "${currentQ.text}" debe asignar un perfil válido a cada columna.`);
+        } else {
+          for (const row of currentQ.matrixRows) {
+            survey.questions.push({
+              ...currentQ,
+              id: uid(),
+              type: 'single',
+              text: `${currentQ.text} — ${row}`,
+              options: [...(currentQ.matrixCols || [])],
+              optionProfiles: mapped,
+              matrixRows: undefined,
+              matrixCols: undefined,
+              matrixProfiles: undefined
+            });
+          }
+          currentQ = null;
+          return;
+        }
+      }
+
       // Normalizar respuestas correctas si la IA las expresó con letras o prefijos (ej: "B", "b", "B) París")
       if (currentQ.correctAnswers && Array.isArray(currentQ.correctAnswers) && currentQ.options && currentQ.options.length) {
         currentQ.correctAnswers = currentQ.correctAnswers.map(ans => {
@@ -171,7 +197,22 @@ export function parseSurveyText(raw) {
         currentQ.hasCorrectAnswer = true;
       }
 
-      if (currentQ.hasCorrectAnswer || currentQ.type === 'quiz' || (currentQ.points != null && currentQ.points > 0)) {
+      if (Array.isArray(currentQ.optionProfiles) && currentQ.optionProfiles.length) {
+        if (currentQ.type === 'quiz') currentQ.type = 'single';
+        if (currentQ.type === 'matrix') {
+          errors.push(`La pregunta de matriz "${currentQ.text}" no admite perfiles por opción; conviértela en preguntas de opción única.`);
+        } else {
+          if (currentQ.optionProfiles.length !== (currentQ.options || []).length) {
+            errors.push(`La pregunta "${currentQ.text}" tiene ${currentQ.options?.length || 0} opciones y ${currentQ.optionProfiles.length} perfiles asignados; deben coincidir.`);
+          }
+          const known = new Set(survey.profileResults.map(p => p.id));
+          currentQ.optionProfiles.forEach((id, idx) => {
+            if (id && !known.has(id)) errors.push(`Perfil "${id}" no definido en la opción ${idx + 1} de "${currentQ.text}".`);
+          });
+        }
+      }
+
+      if ((!currentQ.optionProfiles?.length) && (currentQ.hasCorrectAnswer || currentQ.type === 'quiz' || (currentQ.points != null && currentQ.points > 0))) {
         survey.isQuiz = true;
         if (currentQ.points == null) {
           currentQ.points = 1;
@@ -394,9 +435,16 @@ export function parseSurveyText(raw) {
     if (/^\[(PREGUNTAS?|QUESTIONS?)\]$/i.test(line)) {
       push(); section = 'questions'; continue;
     }
-    if (/^\[(RESULTADOS?|RESULTS?|RANGOS?|RANGOS_APROBACION|RANGOS_DE_APROBACION|APROBACION|EVALUACION|NIVELES?|TIERS?|PUNTAJES?|ESCALA)\]$/i.test(line)) {
-      push(); section = 'results'; survey.isQuiz = true; continue;
+    if (/^\[(PERFILES?|PROFILES?)\]$/i.test(line)) {
+      push(); section = 'profiles'; survey.isProfileTest = true; continue;
     }
+    if (/^\[(RESULTADOS?|RESULTS?|RANGOS?|RANGOS_APROBACION|RANGOS_DE_APROBACION|APROBACION|EVALUACION|NIVELES?|TIERS?|PUNTAJES?|ESCALA)\]$/i.test(line)) {
+      push();
+      if (survey.isProfileTest) { section = 'ignored_results'; continue; }
+      section = 'results'; survey.isQuiz = true; continue;
+    }
+
+    if (section === 'ignored_results') continue;
 
     // ---- HEADER section ----
     if (section === 'header') {
@@ -507,6 +555,50 @@ export function parseSurveyText(raw) {
       continue;
     }
 
+    // ---- PROFILE definitions ----
+    if (section === 'profiles') {
+      const profileMatch = line.match(/^(?:PERFIL|PROFILE)\s*:\s*(.+)$/i);
+      if (profileMatch) {
+        const parts = profileMatch[1].split('|').map(x => x.trim());
+        const id = sanitizeStr(parts[0] || '', 80).replace(/\s+/g, '_');
+        if (!id) {
+          errors.push(`Perfil sin identificador (línea ${i})`);
+          continue;
+        }
+        if (survey.profileResults.some(p => p.id === id)) {
+          errors.push(`Identificador de perfil duplicado "${id}" (línea ${i})`);
+          continue;
+        }
+        survey.profileResults.push({
+          id,
+          title: sanitizeStr(parts[1] || parts[0], MAX_TITLE_LEN),
+          description: '',
+          color: '#4F46E5',
+          imageUrl: ''
+        });
+        continue;
+      }
+      if (!survey.profileResults.length) {
+        errors.push(`Propiedad de perfil sin PERFIL previo (línea ${i})`);
+        continue;
+      }
+      const [k, v] = kv(line);
+      const profile = survey.profileResults[survey.profileResults.length - 1];
+      switch (k) {
+        case 'titulo': case 'title': case 'nombre':
+          profile.title = sanitizeStr(v, MAX_TITLE_LEN); break;
+        case 'descripcion': case 'description': case 'desc':
+          profile.description = sanitizeStr(v); break;
+        case 'color':
+          profile.color = sanitizeColor(v); break;
+        case 'imagen': case 'image': case 'imageurl':
+          profile.imageUrl = sanitizeUrl(v); break;
+        default:
+          errors.push(`Propiedad desconocida en perfil: "${sanitizeStr(k, 50)}" (línea ${i})`);
+      }
+      continue;
+    }
+
     // ---- QUESTIONS section ----
     if (section === 'questions') {
       if (survey.questions.length >= MAX_QUESTIONS && !currentQ) {
@@ -597,6 +689,26 @@ export function parseSurveyText(raw) {
             .map(o => sanitizeStr(o.trim(), 300))
             .filter(Boolean)
             .slice(0, MAX_OPTIONS);
+          break;
+
+        case 'perfiles':
+        case 'profiles':
+          if (currentQ.type === 'matrix' || v.includes('=')) {
+            currentQ.matrixProfiles = {};
+            v.split('|').forEach(pair => {
+              const eq = pair.indexOf('=');
+              if (eq > 0) {
+                const label = sanitizeStr(pair.slice(0, eq).trim(), 200);
+                const id = sanitizeStr(pair.slice(eq + 1).trim(), 80).replace(/\s+/g, '_');
+                if (label && id) currentQ.matrixProfiles[label] = id;
+              }
+            });
+          } else {
+            currentQ.optionProfiles = v.split('|')
+              .map(x => sanitizeStr(x.trim(), 80).replace(/\s+/g, '_'))
+              .filter(Boolean)
+              .slice(0, MAX_OPTIONS);
+          }
           break;
 
         case 'min':         currentQ.sliderMin   = parseNum(v); break;
@@ -996,6 +1108,7 @@ export function serializeSurvey(survey) {
       case 'multi':
       case 'dropdown':
         if (q.options?.length) lines.push(`opciones: ${q.options.join(' | ')}`);
+        if (q.optionProfiles?.length) lines.push(`perfiles: ${q.optionProfiles.join(' | ')}`);
         break;
       case 'slider':
         lines.push(`min: ${q.sliderMin ?? 0}`);

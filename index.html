@@ -13,6 +13,9 @@
 <meta name="author" content="OPPROS">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://oppros.web.app/">
+<link rel="alternate" hreflang="es" href="https://oppros.web.app/?lang=es">
+<link rel="alternate" hreflang="en" href="https://oppros.web.app/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://oppros.web.app/">
 
 <!-- OPEN GRAPH (Facebook, WhatsApp, LinkedIn, Telegram) -->
 <meta property="og:type" content="website">
@@ -20,15 +23,22 @@
 <meta property="og:site_name" content="OPPROS">
 <meta property="og:title" content="OPPROS — Plataforma Libre de Encuestas, Tests y Exámenes Online">
 <meta property="og:description" content="Crea encuestas interactivas, quizzes con corrección automática, autoentrega con tiempo límite y widgets embebidos en 1 clic. 100% gratuito y sin límites.">
-<meta property="og:image" content="https://oppros.web.app/favicon.svg">
+<meta property="og:image" content="https://oppros.web.app/assets/og-cover.png">
+<meta property="og:image:secure_url" content="https://oppros.web.app/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OPPROS — Encuestas, Tests y Exámenes Online Gratis">
 <meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
 
 <!-- TWITTER / X CARDS -->
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://oppros.web.app/">
 <meta name="twitter:title" content="OPPROS — Plataforma Libre de Encuestas, Tests y Exámenes Online">
 <meta name="twitter:description" content="Crea encuestas profesionales, cuestionarios con tiempo límite y autoentrega, exámenes con corrección automática y widgets embebidos en 1 clic.">
-<meta name="twitter:image" content="https://oppros.web.app/favicon.svg">
+<meta name="twitter:image" content="https://oppros.web.app/assets/og-cover.png">
+<meta name="twitter:image:alt" content="OPPROS — Encuestas, Tests y Exámenes Online Gratis">
 
 <!-- DATOS ESTRUCTURADOS SCHEMA.ORG (JSON-LD para Google Rich Results) -->
 <script type="application/ld+json">
@@ -36,11 +46,23 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "OPPROS",
+  "alternateName": "OPPROS Encuestario",
   "url": "https://oppros.web.app/",
   "description": "Plataforma gratuita para crear, gestionar y analizar encuestas, evaluaciones con corrección automática, tiempo límite y widgets embebidos.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "All",
   "browserRequirements": "Requires JavaScript. Requires HTML5.",
+  "softwareVersion": "2.0.0",
+  "inLanguage": ["es", "en"],
+  "screenshot": "https://oppros.web.app/assets/og-cover.png",
+  "featureList": [
+    "17 tipos de preguntas interactivas",
+    "Lógica condicional dinámica",
+    "Modo examen con cronómetro y autoentrega",
+    "Corrección automática y tests de perfiles",
+    "Widgets embebidos e iFrames responsivos",
+    "Analíticas en tiempo real y exportación Excel"
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -48,7 +70,8 @@
   },
   "author": {
     "@type": "Organization",
-    "name": "OPPROS"
+    "name": "OPPROS",
+    "url": "https://oppros.web.app/"
   }
 }
 </script>
@@ -59,41 +82,6 @@
   try { t = localStorage.getItem('oppros_theme'); } catch(e) {}
   if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t);
-  try {
-    var savedTheme = localStorage.getItem('oppros_admin_theme');
-    if (savedTheme) {
-      var cfg = JSON.parse(savedTheme);
-      var root = document.documentElement;
-      root.style.removeProperty('--bg');
-      root.style.removeProperty('--primary');
-      root.style.removeProperty('--accent');
-
-      if (cfg.primary) root.style.setProperty('--theme-primary', cfg.primary);
-      if (cfg.bg)      root.style.setProperty('--theme-bg', cfg.bg);
-      if (cfg.accent)  root.style.setProperty('--theme-accent', cfg.accent);
-
-      if (cfg.darkPrimary) root.style.setProperty('--theme-dark-primary', cfg.darkPrimary);
-      if (cfg.darkBg)      root.style.setProperty('--theme-dark-bg', cfg.darkBg);
-      if (cfg.darkAccent)  root.style.setProperty('--theme-dark-accent', cfg.darkAccent);
-
-      var isDark = t === 'dark';
-      var cTL = isDark ? (cfg.darkCornerTL || cfg.cornerTL) : cfg.cornerTL;
-      var cTR = isDark ? (cfg.darkCornerTR || cfg.cornerTR) : cfg.cornerTR;
-      var cBL = isDark ? (cfg.darkCornerBL || cfg.cornerBL) : cfg.cornerBL;
-      var cBR = isDark ? (cfg.darkCornerBR || cfg.cornerBR) : cfg.cornerBR;
-      if (cfg.cornerGradientEnabled && (cTL || cTR || cBL || cBR)) {
-        root.setAttribute('data-corner-gradient', 'true');
-        if (cTL) root.style.setProperty('--corner-tl', cTL);
-        if (cTR) root.style.setProperty('--corner-tr', cTR);
-        if (cBL) root.style.setProperty('--corner-bl', cBL);
-        if (cBR) root.style.setProperty('--corner-br', cBR);
-      }
-
-      if (cfg.heroPattern) root.setAttribute('data-hero-pattern', cfg.heroPattern);
-      if (cfg.uiStyle) root.setAttribute('data-ui-style', cfg.uiStyle);
-      else root.setAttribute('data-ui-style', 'classic');
-    }
-  } catch(e) {}
 })();
 </script>
 <link rel="dns-prefetch" href="https://fonts.googleapis.com">
@@ -104,12 +92,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
-<link rel="stylesheet" href="css/styles.css?v=2.1">
-<link rel="stylesheet" href="css/styles-enhanced.css?v=2.2">
-<link rel="stylesheet" href="css/styles-themes.css?v=2.6">
-<link rel="stylesheet" href="css/social.css?v=2.1">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preload" as="style" href="css/styles.css?v=4.3">
+<link rel="modulepreload" href="js/firebase-config.js">
+<link rel="modulepreload" href="js/data.js?v=8">
+<link rel="modulepreload" href="js/feed.js?v=2.3">
+<link rel="modulepreload" href="js/i18n.js?v=3">
+<link rel="modulepreload" href="js/app-init.js?v=2.3">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"></noscript>
+<link rel="stylesheet" href="css/styles.css?v=4.3">
 </head>
 <body>
 
@@ -119,10 +112,10 @@
 <div id="cookie-banner" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:4000;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(0,0,0,.08);padding:1rem 1.25rem;">
   <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
     <p style="flex:1;min-width:240px;margin:0;font-size:13px;color:var(--text2);line-height:1.6">
-      Usamos cookies esenciales para el funcionamiento del sitio (inicio de sesión) y guardamos tu preferencia de tema (claro/oscuro) en tu navegador. No usamos cookies de rastreo publicitario ni compartimos datos con terceros con ese fin.
-      <a href="#" onclick="showLegalModal('cookies'); return false;" style="color:var(--primary);text-decoration:underline">Más información</a>.
+      <span data-i18n="cookie.text">Usamos cookies esenciales para el funcionamiento del sitio (inicio de sesión) y guardamos tu preferencia de tema (claro/oscuro) e idioma en tu navegador. No usamos cookies de rastreo publicitario ni compartimos datos con terceros con ese fin.</span>
+      <a href="#" onclick="showLegalModal('cookies'); return false;" style="color:var(--primary);text-decoration:underline" data-i18n="cookie.moreInfo">Más información</a>.
     </p>
-    <button class="btn-primary-sm" onclick="acceptCookieBanner()" style="flex-shrink:0">Entendido</button>
+    <button class="btn-primary-sm" onclick="acceptCookieBanner()" style="flex-shrink:0" data-i18n="cookie.accept">Entendido</button>
   </div>
 </div>
 
@@ -141,6 +134,7 @@
     <a href="/embed-test.html" target="_blank" class="nav-btn nav-mobile-hide" style="text-decoration:none" title="Tutorial de integración web y embebidos"><i class="ti ti-code"></i><span class="nav-txt" data-i18n="nav.embedTutorial"> Tutorial Embebidos</span></a>
     <button class="nav-btn" onclick="renderSearchScreen()" title="Explorar encuestas"><i class="ti ti-search"></i><span class="nav-txt" data-i18n="nav.search"> Explorar</span></button>
     <button class="nav-btn nav-mobile-hide" onclick="downloadGuide()" title="Guía de formato ESDL"><i class="ti ti-file-text"></i><span class="nav-txt" data-i18n="nav.importGuide"> Guía de importación</span></button>
+    <button class="nav-btn" id="lang-toggle-btn" onclick="toggleLanguage()" data-i18n-title="nav.langTitle" title="Cambiar idioma (ES / EN)" style="padding:7px 9px;font-weight:700;font-size:12px;gap:4px"><i class="ti ti-language"></i><span class="lang-toggle-label">ES</span></button>
     <button class="nav-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema claro/oscuro" style="padding:7px 9px"><i class="theme-icon ti ti-moon" id="theme-icon"></i></button>
 
     <div id="nav-user-area" style="display:flex;align-items:center;gap:6px;flex-shrink:0">
@@ -153,7 +147,7 @@
   <div class="home-hero">
     <div class="hero-container">
       <div class="hero-left">
-        <h1 data-i18n="hero.title">Encuestas que la gente<br> Quiere <em>responder</em></h1>
+        <h1 data-i18n="hero.title">Creá encuestas claras<br> que sí te <em>respondan</em></h1>
         <div class="hero-btns">
           <!-- Botones para usuarios NO logueados (visible por defecto) -->
           <div id="hero-guest-btns" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center">
@@ -181,31 +175,14 @@
             </a>
           </div>
         </div>
-        <div class="hero-proof">
-          <div class="proof-item">
-            <span class="proof-num">17+</span>
-            <span class="proof-label">Tipos de pregunta</span>
-          </div>
-          <div class="proof-item">
-            <span class="proof-num">100%</span>
-            <span class="proof-label">Gratuito</span>
-          </div>
-          <div class="proof-item">
-            <span class="proof-num">crea</span>
-            <span class="proof-label">Sin límites</span>
-          </div>
-          <div class="proof-item">
-            <span class="proof-num">1-clic</span>
-            <span class="proof-label">Embebidos</span>
-          </div>
-        </div>
+        <div class="hero-real-stat" id="hero-real-stat">... encuestas creadas</div>
       </div>
       <div class="hero-right" id="hero-embed-container">
         <!-- Estado de carga mientras se sincroniza la encuesta viva -->
-        <div class="survey-mockup" id="hero-survey-card" style="min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px;text-align:center">
-          <div class="spinner" style="width:36px;height:36px;border-width:3px;margin:0 auto 14px"></div>
-          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Cargando encuesta en vivo...</div>
-          <div style="font-size:12px;color:var(--text3)">Preparando preguntas interactivas</div>
+        <div class="survey-mockup" id="hero-survey-card" style="min-height:320px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px;text-align:center">
+          <div class="spinner" style="width:32px;height:32px;border-width:3px;margin:0 auto 14px"></div>
+          <div style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px" data-i18n="hero.loadingSurvey">Cargando encuesta...</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text3)">OPPROS // ENCUESTA EN VIVO</div>
         </div>
       </div>
     </div>
@@ -254,27 +231,27 @@
         <span><i class="ti ti-layout-sidebar"></i> Agregar pregunta</span>
         <button type="button" class="drawer-close-btn" onclick="toggleBuilderPanel('left')" aria-label="Cerrar panel">&times;</button>
       </div>
-      <div class="panel-title">Agregar pregunta</div>
+      <div class="panel-title" data-i18n="builder.addQuestion">Agregar pregunta</div>
       <div class="q-type-grid">
-        <button class="q-type-btn" onclick="addQuestion('text')"><i class="ti ti-text-size"></i>Texto corto</button>
-        <button class="q-type-btn" onclick="addQuestion('textarea')"><i class="ti ti-align-left"></i>Texto largo</button>
-        <button class="q-type-btn" onclick="addQuestion('single')"><i class="ti ti-circle-dot"></i>Una opción</button>
-        <button class="q-type-btn" onclick="addQuestion('multi')"><i class="ti ti-checkbox"></i>Múltiple</button>
-        <button class="q-type-btn" onclick="addQuestion('slider')"><i class="ti ti-adjustments-horizontal"></i>Deslizable</button>
-        <button class="q-type-btn" onclick="addQuestion('rating')"><i class="ti ti-star"></i>Calificación</button>
-        <button class="q-type-btn" onclick="addQuestion('nps')"><i class="ti ti-chart-line"></i>NPS (0-10)</button>
-        <button class="q-type-btn" onclick="addQuestion('number')"><i class="ti ti-hash"></i>Número</button>
-        <button class="q-type-btn" onclick="addQuestion('date')"><i class="ti ti-calendar"></i>Fecha</button>
-        <button class="q-type-btn" onclick="addQuestion('time')"><i class="ti ti-clock"></i>Hora</button>
-        <button class="q-type-btn" onclick="addQuestion('email')"><i class="ti ti-mail"></i>Email</button>
-        <button class="q-type-btn" onclick="addQuestion('image_choice')"><i class="ti ti-photo"></i>Imagen</button>
-        <button class="q-type-btn" onclick="addQuestion('matrix')"><i class="ti ti-table"></i>Matriz</button>
-        <button class="q-type-btn" onclick="addQuestion('ranking')"><i class="ti ti-sort-ascending"></i>Ranking</button>
-        <button class="q-type-btn" onclick="addQuestion('dropdown')"><i class="ti ti-chevron-down"></i>Desplegable</button>
-        <button class="q-type-btn" onclick="addQuestion('yes_no')"><i class="ti ti-toggle-left"></i>Sí / No</button>
-        <button class="q-type-btn" onclick="addQuestion('likert')"><i class="ti ti-list-numbers"></i>Escala Likert</button>
-        <button class="q-type-btn" onclick="addQuestion('probabilidad')"><i class="ti ti-help-circle"></i>Probabilidad</button>
-        <button class="q-type-btn" onclick="addQuestion('quiz')" style="background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border-color:#C4B5FD;color:#5B21B6"><i class="ti ti-trophy" style="color:#7C3AED"></i>Test / Quiz</button>
+        <button class="q-type-btn" onclick="addQuestion('text')"><i class="ti ti-text-size"></i><span data-i18n="questionTypes.text">Texto corto</span></button>
+        <button class="q-type-btn" onclick="addQuestion('textarea')"><i class="ti ti-align-left"></i><span data-i18n="questionTypes.textarea">Texto largo</span></button>
+        <button class="q-type-btn" onclick="addQuestion('single')"><i class="ti ti-circle-dot"></i><span data-i18n="questionTypes.single">Una opción</span></button>
+        <button class="q-type-btn" onclick="addQuestion('multi')"><i class="ti ti-checkbox"></i><span data-i18n="questionTypes.multi">Múltiple</span></button>
+        <button class="q-type-btn" onclick="addQuestion('slider')"><i class="ti ti-adjustments-horizontal"></i><span data-i18n="questionTypes.slider">Deslizable</span></button>
+        <button class="q-type-btn" onclick="addQuestion('rating')"><i class="ti ti-star"></i><span data-i18n="questionTypes.rating">Calificación</span></button>
+        <button class="q-type-btn" onclick="addQuestion('nps')"><i class="ti ti-chart-line"></i><span data-i18n="questionTypes.nps">NPS (0-10)</span></button>
+        <button class="q-type-btn" onclick="addQuestion('number')"><i class="ti ti-hash"></i><span data-i18n="questionTypes.number">Número</span></button>
+        <button class="q-type-btn" onclick="addQuestion('date')"><i class="ti ti-calendar"></i><span data-i18n="questionTypes.date">Fecha</span></button>
+        <button class="q-type-btn" onclick="addQuestion('time')"><i class="ti ti-clock"></i><span data-i18n="questionTypes.time">Hora</span></button>
+        <button class="q-type-btn" onclick="addQuestion('email')"><i class="ti ti-mail"></i><span data-i18n="questionTypes.email">Email</span></button>
+        <button class="q-type-btn" onclick="addQuestion('image_choice')"><i class="ti ti-photo"></i><span data-i18n="questionTypes.image_choice">Imagen</span></button>
+        <button class="q-type-btn" onclick="addQuestion('matrix')"><i class="ti ti-table"></i><span data-i18n="questionTypes.matrix">Matriz</span></button>
+        <button class="q-type-btn" onclick="addQuestion('ranking')"><i class="ti ti-sort-ascending"></i><span data-i18n="questionTypes.ranking">Ranking</span></button>
+        <button class="q-type-btn" onclick="addQuestion('dropdown')"><i class="ti ti-chevron-down"></i><span data-i18n="questionTypes.dropdown">Desplegable</span></button>
+        <button class="q-type-btn" onclick="addQuestion('yes_no')"><i class="ti ti-toggle-left"></i><span data-i18n="questionTypes.yes_no">Sí / No</span></button>
+        <button class="q-type-btn" onclick="addQuestion('likert')"><i class="ti ti-list-numbers"></i><span data-i18n="questionTypes.likert">Escala Likert</span></button>
+        <button class="q-type-btn" onclick="addQuestion('probabilidad')"><i class="ti ti-help-circle"></i><span data-i18n="questionTypes.probabilidad">Probabilidad</span></button>
+        <button class="q-type-btn" onclick="addQuestion('quiz')" style="background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border-color:#C4B5FD;color:#5B21B6"><i class="ti ti-trophy" style="color:#7C3AED"></i><span data-i18n="questionTypes.quiz">Test / Quiz</span></button>
       </div>
       <div class="divider"></div>
       <div class="panel-title">Instrucciones</div>
@@ -512,6 +489,13 @@
         <textarea class="form-textarea" id="survey-thanks" placeholder="¡Gracias por tu respuesta!" maxlength="300"></textarea>
       </div>
 
+      <div class="form-group" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px">
+        <label class="form-label" style="margin-bottom:6px"><i class="ti ti-external-link" style="color:var(--primary)"></i> Botón con enlace al finalizar (opcional)</label>
+        <input type="text" class="form-input" id="survey-cta-label" placeholder="Texto del botón (ej: Ir al sitio)" maxlength="50" style="margin-bottom:6px;font-size:12.5px">
+        <input type="url" class="form-input" id="survey-cta-url" placeholder="https://tu-sitio.com" maxlength="500" style="font-size:12.5px">
+        <span class="text-muted" style="font-size:11px;margin-top:4px;display:block">Muestra un botón al terminar la encuesta que lleva a esa URL.</span>
+      </div>
+
       <div class="form-group">
         <div class="toggle">
           <label class="form-label" style="margin:0"><i class="ti ti-trophy" style="font-size:11px;color:#7C3AED"></i> Modo Test / Quiz</label>
@@ -695,55 +679,49 @@
 
 <!-- WELCOME TUTORIAL POPUP — shown once on first login -->
 <div id="welcome-tutorial-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;align-items:center;justify-content:center;padding:1rem" onclick="if(event.target===this)closeWelcomeTutorial()">
-  <div style="background:var(--surface);border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.3);width:100%;max-width:540px;overflow:hidden;animation:wtSlideUp .35s cubic-bezier(.16,1,.3,1)">
-    <!-- Header gradient -->
-    <div style="background:linear-gradient(135deg,#C86A08 0%,#F59E0B 100%);padding:2.25rem 2rem 1.75rem;text-align:center;position:relative">
-      <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;background:rgba(255,255,255,.2);border-radius:16px;margin-bottom:1rem;backdrop-filter:blur(8px)">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="white" fill-opacity="0.3" stroke="white" stroke-width="2"/><path d="M7.5 12L10.5 15L16.5 8.5" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);width:100%;max-width:540px;overflow:hidden">
+    <!-- Header sólido sin degradado -->
+    <div style="background:var(--surface2);border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem;text-align:left">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:0.85rem">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.12" stroke="var(--primary)" stroke-width="2"/><path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <h2 style="color:#fff;font-size:1.45rem;font-weight:800;margin-bottom:6px;letter-spacing:-0.02em">¡Bienvenido/a a OPPROS! 🎉</h2>
-      <p style="color:rgba(255,255,255,.88);font-size:14px;line-height:1.55;margin:0">La plataforma para crear encuestas, exámenes y tests en minutos.</p>
+      <h2 style="color:var(--text);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:6px;letter-spacing:-0.02em">Bienvenido/a a OPPROS</h2>
+      <p style="color:var(--text2);font-size:14px;line-height:1.55;margin:0">Armá formularios, encuestas y evaluaciones sin vueltas ni límites artificiales.</p>
     </div>
     <!-- Features grid -->
-    <div style="padding:1.75rem 2rem">
-      <p style="font-size:13.5px;color:var(--text2);margin-bottom:1.25rem;line-height:1.6">Con OPPROS podés crear desde encuestas simples hasta exámenes con puntaje, usar plantillas listas, embeberlos en tu sitio y mucho más.</p>
+    <div style="padding:1.5rem 2rem 1.75rem">
+      <p style="font-size:13.5px;color:var(--text2);margin-bottom:1.25rem;line-height:1.6">Podés empezar desde cero, usar un formato rápido de texto o embeber la encuesta directo en tu sitio.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem">
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border)">
-          <span style="font-size:18px;line-height:1">📋</span>
-          <div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px">Encuestas &amp; Tests</div><div style="font-size:12px;color:var(--text3)">15+ tipos de preguntas y modo quiz con puntaje</div></div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)">
+          <i class="ti ti-list-check" style="font-size:18px;color:var(--accent);margin-top:1px;flex-shrink:0"></i>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px">Encuestas y tests</div><div style="font-size:12px;color:var(--text3)">Más de 15 tipos de pregunta y corrección</div></div>
         </div>
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border)">
-          <span style="font-size:18px;line-height:1">🔒</span>
-          <div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px">Privado o Público</div><div style="font-size:12px;color:var(--text3)">Controlá quién puede ver y responder</div></div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)">
+          <i class="ti ti-lock" style="font-size:18px;color:var(--accent);margin-top:1px;flex-shrink:0"></i>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px">Privado o público</div><div style="font-size:12px;color:var(--text3)">Decidís quién ve y quién responde</div></div>
         </div>
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border)">
-          <span style="font-size:18px;line-height:1">📊</span>
-          <div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px">Análisis en tiempo real</div><div style="font-size:12px;color:var(--text3)">Gráficos y exportación a Excel</div></div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)">
+          <i class="ti ti-chart-bar" style="font-size:18px;color:var(--accent);margin-top:1px;flex-shrink:0"></i>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px">Análisis directo</div><div style="font-size:12px;color:var(--text3)">Gráficos claros y exportación a Excel</div></div>
         </div>
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border)">
-          <span style="font-size:18px;line-height:1">🔗</span>
-          <div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px">Widgets &amp; Embebidos</div><div style="font-size:12px;color:var(--text3)">Integrá encuestas en cualquier web</div></div>
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)">
+          <i class="ti ti-code" style="font-size:18px;color:var(--accent);margin-top:1px;flex-shrink:0"></i>
+          <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px">Embebidos en 1 clic</div><div style="font-size:12px;color:var(--text3)">Integrá el formulario en cualquier web</div></div>
         </div>
       </div>
       <!-- CTA buttons -->
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <a href="tutorial.html" onclick="closeWelcomeTutorial()" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:12px;background:var(--primary);color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;transition:all .15s;box-shadow:0 4px 14px rgba(200,106,8,.3)">
-          <i class="ti ti-book"></i> Ver la Guía Completa de la App
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <a href="tutorial.html" onclick="closeWelcomeTutorial()" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:var(--radius);background:var(--primary);color:var(--primary-fg);font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--primary)">
+          <i class="ti ti-book"></i> Ver guía de la app
         </a>
-        <button onclick="closeWelcomeTutorial()" style="padding:11px 20px;border-radius:12px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;transition:all .15s">
+        <button onclick="closeWelcomeTutorial()" style="padding:10px 18px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-weight:500;font-size:14px;cursor:pointer;font-family:inherit">
           Empezar a explorar
         </button>
       </div>
-      <p style="text-align:center;font-size:11.5px;color:var(--text3);margin-top:10px">Este mensaje no volverá a aparecer.</p>
+      <p style="text-align:center;font-size:11.5px;color:var(--text3);margin-top:10px">Este aviso se muestra solo la primera vez.</p>
     </div>
   </div>
 </div>
-<style>
-@keyframes wtSlideUp {
-  from { opacity:0; transform:translateY(24px) scale(.97); }
-  to   { opacity:1; transform:translateY(0) scale(1); }
-}
-</style>
 <script>
 function closeWelcomeTutorial() {
   const m = document.getElementById('welcome-tutorial-modal');
@@ -980,16 +958,16 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
   </div>
 </div>
 
-<!-- MODAL COMPARTIR ENCUESTA (QR + LINK + REDES + EMBED) -->
+<!-- MODAL COMPARTIR ENCUESTA / PERFIL (QR + LINK + REDES + EMBED) -->
 <div id="share-survey-modal" class="import-modal-overlay" onclick="if(event.target===this)closeShareModal()">
-  <div class="import-modal-box" style="max-width:540px;text-align:center;max-height:92vh;overflow-y:auto">
+  <div class="import-modal-box" style="max-width:560px;text-align:center;max-height:92vh;overflow-y:auto">
     <div class="import-modal-header" style="padding:1rem 1.25rem 0.5rem">
-      <span style="font-weight:700;font-size:1.05rem"><i class="ti ti-share" style="color:var(--primary)"></i> Compartir Encuesta</span>
+      <span style="font-weight:700;font-size:1.05rem"><i class="ti ti-share" style="color:var(--primary)"></i> <span id="share-modal-header-label">Compartir Encuesta</span></span>
       <button onclick="closeShareModal()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text2)"><i class="ti ti-x"></i></button>
     </div>
 
     <!-- TABS DEL MODAL COMPARTIR -->
-    <div style="display:flex;border-bottom:1px solid var(--border);padding:0 1.25rem;gap:6px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none">
+    <div id="share-modal-tabs" style="display:flex;border-bottom:1px solid var(--border);padding:0 1.25rem;gap:6px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none">
       <button type="button" id="share-tab-btn-link" onclick="switchShareTab('link')" style="padding:9px 16px;border:none;background:none;font-weight:600;font-size:13px;cursor:pointer;border-bottom:2px solid var(--primary);color:var(--primary);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto">
         <i class="ti ti-link"></i> Enlace & QR
       </button>
@@ -1004,21 +982,24 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
       <!-- TAB 1: ENLACE & QR -->
       <div id="share-tab-content-link">
         <!-- CONTENEDOR CÓDIGO QR -->
-        <div style="background:white;padding:1rem;border-radius:16px;display:inline-block;border:1px solid var(--border);margin-bottom:1rem;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
-          <img id="share-qr-img" src="" alt="Código QR Encuesta" style="width:180px;height:180px;display:block">
+        <div style="background:white;padding:1rem;border-radius:16px;display:inline-block;border:1px solid var(--border);margin-bottom:0.85rem;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
+          <img id="share-qr-img" src="" alt="Código QR" style="width:176px;height:176px;display:block">
         </div>
-        <div>
-          <a id="share-qr-download" href="" download="OPPROS_Encuesta_QR.png" target="_blank" class="btn-sm" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-bottom:1.25rem">
-            <i class="ti ti-download"></i> Descargar Código QR
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:1.15rem">
+          <a id="share-qr-download" href="" download="OPPROS_QR.png" target="_blank" class="btn-sm" style="display:inline-flex;align-items:center;gap:6px;font-size:12px">
+            <i class="ti ti-download"></i> Descargar QR
           </a>
+          <button type="button" id="share-native-btn" onclick="nativeShareCurrent()" class="btn-sm" style="display:none;align-items:center;gap:6px;font-size:12px">
+            <i class="ti ti-send"></i> Compartir rápido...
+          </button>
         </div>
 
         <!-- CAJA LINK DIRECTO -->
-        <div class="form-group" style="text-align:left;margin-bottom:1.25rem">
-          <label class="form-label"><i class="ti ti-link"></i> Enlace directo a la encuesta</label>
+        <div class="form-group" style="text-align:left;margin-bottom:1.15rem">
+          <label class="form-label" id="share-link-label"><i class="ti ti-link"></i> Enlace directo</label>
           <div style="display:flex;gap:6px">
-            <input type="text" id="share-link-input" readonly class="form-input" style="font-size:13px;background:var(--surface2)">
-            <button class="btn-primary-sm" onclick="copyShareLink()" style="white-space:nowrap;padding:0 16px;font-size:13px">
+            <input type="text" id="share-link-input" readonly class="form-input" style="font-size:13px;background:var(--surface2)" onclick="this.select()">
+            <button type="button" id="share-copy-link-btn" class="btn-primary-sm" onclick="copyShareLink()" style="white-space:nowrap;padding:0 16px;font-size:13px">
               <i class="ti ti-copy"></i> Copiar
             </button>
           </div>
@@ -1026,8 +1007,9 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
 
         <!-- REDES SOCIALES -->
         <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-align:left">Compartir en redes:</div>
-        <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px">
+        <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px">
           <a id="share-btn-wa" href="#" target="_blank" class="btn-sm" style="background:#25D366;color:white;border:none;justify-content:center" title="Compartir en WhatsApp"><i class="ti ti-brand-whatsapp" style="font-size:1.2rem"></i></a>
+          <a id="share-btn-tg" href="#" target="_blank" class="btn-sm" style="background:#229ED9;color:white;border:none;justify-content:center" title="Compartir en Telegram"><i class="ti ti-brand-telegram" style="font-size:1.2rem"></i></a>
           <a id="share-btn-x" href="#" target="_blank" class="btn-sm" style="background:#000;color:white;border:none;justify-content:center" title="Compartir en X / Twitter"><i class="ti ti-brand-x" style="font-size:1.2rem"></i></a>
           <a id="share-btn-ln" href="#" target="_blank" class="btn-sm" style="background:#0A66C2;color:white;border:none;justify-content:center" title="Compartir en LinkedIn"><i class="ti ti-brand-linkedin" style="font-size:1.2rem"></i></a>
           <a id="share-btn-fb" href="#" target="_blank" class="btn-sm" style="background:#1877F2;color:white;border:none;justify-content:center" title="Compartir en Facebook"><i class="ti ti-brand-facebook" style="font-size:1.2rem"></i></a>
@@ -1037,10 +1019,10 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
       <!-- TAB 2: EMBEBER EN TU WEB / APP -->
       <div id="share-tab-content-embed" style="display:none;text-align:left">
         <!-- Banner tutorial de integración -->
-        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:0.9rem;display:flex;align-items:center;justify-content:space-between;gap:12px">
           <div style="font-size:12px;color:#1e40af;line-height:1.4">
             <strong data-i18n="embedBanner.helpTitle">¿Cómo integrar encuestas en tu web o app?</strong><br>
-            <span data-i18n="embedBanner.helpDesc" style="color:#2563eb">Aprende a incrustar bloques iFrame, Pop-up Modals y Widgets flotantes en 1 línea con ejemplos en vivo.</span>
+            <span data-i18n="embedBanner.helpDesc" style="color:#2563eb">Incrusta bloques iFrame, Pop-up Modals o Widgets flotantes en 1 línea.</span>
           </div>
           <a href="/embed-test.html" target="_blank" class="btn-sm primary" style="text-decoration:none;font-size:11.5px;white-space:nowrap;padding:6px 12px;display:inline-flex;align-items:center;gap:4px">
             <span data-i18n="embedBanner.viewTutorial">Ver Tutorial ↗</span>
@@ -1049,7 +1031,7 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
 
         <!-- Selector Tipo: iFrame vs Pop-up vs Widget -->
         <label class="form-label" style="margin-bottom:6px">Formato de integración:</label>
-        <div style="display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;margin-bottom:0.9rem;flex-wrap:wrap">
           <button type="button" id="embed-btn-type-iframe" onclick="setEmbedType('iframe')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--primary);color:white;border:none;padding:7px 10px;font-size:12px">
             <i class="ti ti-layout-bottombar"></i> iFrame (Máx 2 preg)
           </button>
@@ -1057,13 +1039,13 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
             <i class="ti ti-app-window"></i> Pop-up Modal (1 preg)
           </button>
           <button type="button" id="embed-btn-type-widget" onclick="setEmbedType('widget')" class="btn-sm" style="flex:1;justify-content:center;font-weight:600;background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:7px 10px;font-size:12px">
-            <i class="ti ti-message-dots"></i> Widget Flotante (1 preg)
+            <i class="ti ti-message-dots"></i> Widget Flotante (Hasta 2 preg)
           </button>
         </div>
 
         <!-- Opciones de personalización -->
-        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:1rem">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:0.9rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
             <span style="font-size:12px;font-weight:600;color:var(--text)">Color de acento:</span>
             <div style="display:flex;align-items:center;gap:6px">
               <span onclick="setEmbedColor('#6366f1')" style="width:20px;height:20px;border-radius:50%;background:#6366f1;cursor:pointer;display:inline-block" title="Indigo OPPROS"></span>
@@ -1093,7 +1075,24 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
             </div>
           </div>
 
-          <div style="display:flex;gap:14px;margin-top:10px;font-size:12px">
+          <!-- Opciones exclusivas de Widget Flotante -->
+          <div id="embed-widget-extra-wrap" style="display:none;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;margin-top:10px">
+            <div>
+              <label class="form-label" style="margin-bottom:4px;font-size:11px">Texto de la burbuja:</label>
+              <input type="text" id="embed-opt-widget-title" class="form-input" style="font-size:12px;padding:6px 8px" value="💬 Danos tu opinión" maxlength="40" oninput="updateEmbedSnippet()">
+            </div>
+            <div>
+              <label class="form-label" style="margin-bottom:4px;font-size:11px">Apertura automática:</label>
+              <select id="embed-opt-auto-open" class="form-input" style="font-size:12px;padding:6px 8px" onchange="updateEmbedSnippet()">
+                <option value="0">Manual (al hacer clic)</option>
+                <option value="3000">A los 3 segundos</option>
+                <option value="5000">A los 5 segundos</option>
+                <option value="10000">A los 10 segundos</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:10px;font-size:12px;flex-wrap:wrap">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
               <input type="checkbox" id="embed-opt-transparent" checked onchange="updateEmbedSnippet()">
               <span>Fondo transparente</span>
@@ -1102,7 +1101,24 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
               <input type="checkbox" id="embed-opt-hidetitle" onchange="updateEmbedSnippet()">
               <span>Ocultar título</span>
             </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer" title="Envía automáticamente al responder 1 pregunta de escala/opción">
+              <input type="checkbox" id="embed-opt-autosubmit" checked onchange="updateEmbedSnippet()">
+              <span>Envío instantáneo (1-clic)</span>
+            </label>
           </div>
+        </div>
+
+        <!-- Vista previa en vivo integrada -->
+        <div id="embed-live-preview-wrap" style="border:1px dashed var(--border);border-radius:12px;padding:10px;margin-bottom:0.9rem;background:var(--bg)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;display:flex;align-items:center;gap:5px">
+              <i class="ti ti-eye" style="color:var(--primary)"></i> Vista previa en vivo
+            </span>
+            <a id="embed-preview-link" href="#" target="_blank" style="font-size:11px;color:var(--primary);text-decoration:none;font-weight:600">
+              Abrir en pestaña ↗
+            </a>
+          </div>
+          <div id="embed-live-preview-stage"></div>
         </div>
 
         <!-- Caja de Código -->
@@ -1111,16 +1127,13 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
             <span><i class="ti ti-code"></i> Código HTML listo para pegar:</span>
             <span id="embed-badge-type" style="font-size:10px;color:var(--primary);font-weight:700;text-transform:uppercase">iFrame</span>
           </label>
-          <textarea id="share-embed-code-output" readonly class="form-input" style="font-family:Consolas, monospace;font-size:11px;height:80px;resize:none;line-height:1.45;background:var(--surface2)"></textarea>
+          <textarea id="share-embed-code-output" readonly class="form-input" style="font-family:Consolas, monospace;font-size:11px;height:84px;resize:none;line-height:1.45;background:var(--surface2)" onclick="this.select()"></textarea>
         </div>
 
-        <div style="display:flex;gap:8px;margin-bottom:10px">
-          <button type="button" class="btn-primary-sm" onclick="copyEmbedSnippet()" style="flex:1;justify-content:center;font-size:13px;padding:8px">
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button type="button" id="share-copy-embed-btn" class="btn-primary-sm" onclick="copyEmbedSnippet()" style="flex:1;justify-content:center;font-size:13px;padding:8px">
             <i class="ti ti-copy"></i> Copiar Código
           </button>
-          <a id="embed-preview-link" href="#" target="_blank" class="btn-sm" style="justify-content:center;display:inline-flex;align-items:center;gap:4px;font-size:12px">
-            <i class="ti ti-external-link"></i> Vista previa en vivo
-          </a>
         </div>
 
         <p id="embed-instructions-text" style="font-size:11.5px;color:var(--text2);line-height:1.4;margin:0">
@@ -1267,37 +1280,37 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
             <rect x="2.5" y="2.5" width="19" height="19" rx="6.5" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2"/>
             <path d="M7.5 12L10.5 15L16.5 8.5" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>OPPROS Encuestario</span>
+          <span data-i18n="footer.brand">OPPROS Encuestario</span>
         </div>
-        <p style="max-width:280px;line-height:1.6">Plataforma de creación y gestión de encuestas en línea. Simple, clara y sin costos ocultos.</p>
+        <p style="max-width:280px;line-height:1.6" data-i18n="footer.tagline">Plataforma de creación y gestión de encuestas en línea. Simple, clara y sin costos ocultos.</p>
       </div>
       <div style="display:flex;gap:3rem;flex-wrap:wrap">
         <div>
-          <div style="font-weight:600;color:var(--text2);margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Legal</div>
+          <div style="font-weight:600;color:var(--text2);margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em" data-i18n="footer.legalTitle">Legal</div>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <a href="#" onclick="showLegalModal('terms'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'">Términos de uso</a>
-            <a href="#" onclick="showLegalModal('privacy'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'">Política de privacidad</a>
-            <a href="#" onclick="showLegalModal('cookies'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'">Uso de cookies</a>
+            <a href="#" onclick="showLegalModal('terms'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'" data-i18n="footer.terms">Términos de uso</a>
+            <a href="#" onclick="showLegalModal('privacy'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'" data-i18n="footer.privacy">Política de privacidad</a>
+            <a href="#" onclick="showLegalModal('cookies'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'" data-i18n="footer.cookies">Uso de cookies</a>
           </div>
         </div>
         <div>
-          <div style="font-weight:600;color:var(--text2);margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Soporte</div>
+          <div style="font-weight:600;color:var(--text2);margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em" data-i18n="footer.supportTitle">Soporte</div>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <a href="#" onclick="showLegalModal('data'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'">Manejo de datos</a>
-            <a href="#" onclick="showLegalModal('contact'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'">Contacto</a>
+            <a href="#" onclick="showLegalModal('data'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'" data-i18n="footer.dataHandling">Manejo de datos</a>
+            <a href="#" onclick="showLegalModal('contact'); return false;" style="color:var(--text3);text-decoration:none;transition:color .15s" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text3)'" data-i18n="footer.contact">Contacto</a>
           </div>
         </div>
         <div>
-          <div style="font-weight:600;color:var(--text2);margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Apoyar OPPROS</div>
-          <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:linear-gradient(135deg, #FF813F 0%, #FF5A00 100%);color:white;border-radius:20px;font-weight:600;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(255,90,0,0.25);transition:all .2s ease" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
-            <i class="ti ti-cup"></i> Invítame un Cafecito ☕
+          <div style="font-weight:600;color:var(--text2);margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em" data-i18n="footer.supportAppTitle">Apoyar OPPROS</div>
+          <a href="https://cafecito.app/dachmathcompany" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);font-weight:600;font-size:13px;text-decoration:none">
+            <i class="ti ti-cup" style="color:var(--accent)"></i> <span data-i18n="footer.coffee">Invitame un Cafecito</span>
           </a>
         </div>
       </div>
     </div>
     <div style="border-top:1px solid var(--border);padding-top:1.25rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center">
-      <span>© <span id="footer-year"></span> OPPROS Encuestario. Todos los derechos reservados.</span>
-      <span>Almacenamiento seguro con Firebase / Google Cloud</span>
+      <span>© <span id="footer-year"></span> <span data-i18n="footer.copyright">OPPROS Encuestario. Todos los derechos reservados.</span></span>
+      <span data-i18n="footer.cloudNotice">Almacenamiento seguro con Firebase / Google Cloud</span>
     </div>
   </div>
 </footer>
@@ -1311,7 +1324,7 @@ window.closeWelcomeTutorial = closeWelcomeTutorial;
     </div>
     <div id="legal-modal-body" style="padding:1.5rem;overflow-y:auto;flex:1;font-size:14px;line-height:1.75;color:var(--text2)"></div>
     <div style="padding:.875rem 1.25rem;border-top:1px solid var(--border);text-align:right">
-      <button onclick="closeLegalModal()" style="padding:8px 20px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;font-size:14px">Cerrar</button>
+      <button onclick="closeLegalModal()" style="padding:8px 20px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;font-size:14px" data-i18n="footer.close">Cerrar</button>
     </div>
   </div>
 </div>
@@ -1597,16 +1610,17 @@ function acceptCookieBanner() {
 
 <!-- ES MODULES -->
 <script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/i18n.js?v=3"></script>
 <script type="module" src="js/data.js?v=8"></script>
 <script type="module" src="js/builder.js?v=4"></script>
 <script type="module" src="js/survey.js?v=8"></script>
 <script type="module" src="js/admin.js?v=7"></script>
 <script type="module" src="js/app.js?v=6"></script>
-<script type="module" src="js/profile.js?v=6"></script>
-<script type="module" src="js/feed.js?v=2.1"></script>
+<script type="module" src="js/profile.js?v=6.1"></script>
+<script type="module" src="js/feed.js?v=2.3"></script>
 <script type="module" src="js/analysis.js?v=7"></script>
 <script type="module" src="js/search.js?v=6"></script>
-<script type="module" src="js/app-init.js?v=2.1"></script>
+<script type="module" src="js/app-init.js?v=2.3"></script>
 <script>
 // Wrapper global para que el HTML inline funcione antes de que carguen los módulos
 function showScreen(id) {
@@ -1680,8 +1694,34 @@ function closeImportActionModal() {
 var _shareCurrentSurveyId = '';
 var _shareCurrentOwnerUid = '';
 var _shareCurrentTitle = '';
+var _shareMode = 'survey'; // 'survey' | 'profile'
 var _embedType = 'iframe';
 var _embedColor = '#6366f1';
+
+function _flashCopyBtn(btn, label) {
+  if (!btn) return;
+  var prev = btn.innerHTML;
+  btn.innerHTML = '<i class="ti ti-check"></i> ' + (label || '¡Copiado!');
+  btn.disabled = true;
+  setTimeout(function() {
+    btn.innerHTML = prev;
+    btn.disabled = false;
+  }, 1800);
+}
+
+function _copyTextWithFeedback(text, btn, fallbackEl, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      _flashCopyBtn(btn, label);
+    }).catch(function() {
+      if (fallbackEl) { fallbackEl.select(); document.execCommand('copy'); }
+      _flashCopyBtn(btn, label);
+    });
+  } else {
+    if (fallbackEl) { fallbackEl.select(); document.execCommand('copy'); }
+    _flashCopyBtn(btn, label);
+  }
+}
 
 function switchShareTab(tab) {
   var btnLink = document.getElementById('share-tab-btn-link');
@@ -1689,7 +1729,7 @@ function switchShareTab(tab) {
   var contentLink = document.getElementById('share-tab-content-link');
   var contentEmbed = document.getElementById('share-tab-content-embed');
 
-  if (tab === 'link') {
+  if (tab === 'link' || _shareMode === 'profile') {
     if (btnLink) { btnLink.style.borderBottomColor = 'var(--primary)'; btnLink.style.color = 'var(--primary)'; }
     if (btnEmbed) { btnEmbed.style.borderBottomColor = 'transparent'; btnEmbed.style.color = 'var(--text2)'; }
     if (contentLink) contentLink.style.display = 'block';
@@ -1709,6 +1749,7 @@ function setEmbedType(type) {
   var btnPopup = document.getElementById('embed-btn-type-popup');
   var btnWidget = document.getElementById('embed-btn-type-widget');
   var posWrap = document.getElementById('embed-opt-pos-wrap');
+  var widgetExtraWrap = document.getElementById('embed-widget-extra-wrap');
   var badge = document.getElementById('embed-badge-type');
   var instrText = document.getElementById('embed-instructions-text');
 
@@ -1723,18 +1764,21 @@ function setEmbedType(type) {
   if (type === 'iframe') {
     if (btnIframe) { btnIframe.style.background = 'var(--primary)'; btnIframe.style.color = 'white'; btnIframe.style.border = 'none'; }
     if (posWrap) posWrap.style.display = 'none';
+    if (widgetExtraWrap) widgetExtraWrap.style.display = 'none';
     if (badge) badge.textContent = 'iFrame (Máx 2 preg)';
     if (instrText) instrText.textContent = 'Incrusta este bloque dentro de tu página web (React, WordPress, Webflow, HTML, etc.). Se adaptará automáticamente (muestra hasta 2 preguntas).';
   } else if (type === 'popup') {
     if (btnPopup) { btnPopup.style.background = 'var(--primary)'; btnPopup.style.color = 'white'; btnPopup.style.border = 'none'; }
     if (posWrap) posWrap.style.display = 'none';
+    if (widgetExtraWrap) widgetExtraWrap.style.display = 'none';
     if (badge) badge.textContent = 'Pop-up Modal (1 preg)';
     if (instrText) instrText.textContent = 'Crea una ventana emergente en tu web que tus usuarios pueden abrir con un botón o evento. Limita automáticamente a 1 pregunta para máxima conversión.';
   } else {
     if (btnWidget) { btnWidget.style.background = 'var(--primary)'; btnWidget.style.color = 'white'; btnWidget.style.border = 'none'; }
     if (posWrap) posWrap.style.display = 'block';
-    if (badge) badge.textContent = 'Widget Flotante (1 preg)';
-    if (instrText) instrText.textContent = 'Pega este script antes del cierre de tu etiqueta </body>. Aparecerá una pastilla flotante que tus usuarios podrán pulsar para responder en 1 clic (1 pregunta).';
+    if (widgetExtraWrap) widgetExtraWrap.style.display = 'grid';
+    if (badge) badge.textContent = 'Widget Flotante (Hasta 2 preg)';
+    if (instrText) instrText.textContent = 'Pega este script antes del cierre de tu etiqueta </body>. Aparecerá una pastilla flotante que muestra hasta 2 preguntas una tras otra al responder.';
   }
   updateEmbedSnippet();
 }
@@ -1746,14 +1790,12 @@ function setEmbedColor(hex) {
   updateEmbedSnippet();
 }
 
-function updateEmbedSnippet() {
-  if (!_shareCurrentSurveyId) return;
-
+function _buildEmbedUrl(forcePopup) {
   var origin = window.location.origin;
   var theme = document.getElementById('embed-opt-theme')?.value || 'light';
   var isTransparent = document.getElementById('embed-opt-transparent')?.checked !== false;
   var isHideTitle = document.getElementById('embed-opt-hidetitle')?.checked === true;
-  var position = document.getElementById('embed-opt-position')?.value || 'bottom-right';
+  var isAutoSubmit = document.getElementById('embed-opt-autosubmit')?.checked !== false;
 
   var embedUrl = origin + '/embed.html?id=' + _shareCurrentSurveyId;
   if (_shareCurrentOwnerUid) embedUrl += '&owner=' + _shareCurrentOwnerUid;
@@ -1761,14 +1803,71 @@ function updateEmbedSnippet() {
   if (theme && theme !== 'light') embedUrl += '&theme=' + theme;
   if (isTransparent) embedUrl += '&transparent=true';
   if (isHideTitle) embedUrl += '&hide_title=true';
-  if (_embedType === 'popup') {
+  if (!isAutoSubmit) embedUrl += '&auto_submit=false';
+  if (forcePopup || _embedType === 'popup') {
     embedUrl += '&popup=true&src=popup';
+  } else if (_embedType === 'widget') {
+    embedUrl += '&popup=true&src=widget';
   } else {
     embedUrl += '&src=embed';
   }
+  return embedUrl;
+}
+
+function _renderEmbedLivePreview(embedUrl) {
+  var stage = document.getElementById('embed-live-preview-stage');
+  if (!stage) return;
+  var theme = document.getElementById('embed-opt-theme')?.value || 'light';
+  var color = _embedColor || '#6366f1';
+  var widgetTitle = document.getElementById('embed-opt-widget-title')?.value?.trim() || '💬 Danos tu opinión';
+  var stageBg = theme === 'dark' ? '#0f172a' : '#f8fafc';
+  stage.style.background = stageBg;
+  stage.style.borderRadius = '10px';
+  stage.style.padding = _embedType === 'iframe' ? '6px' : '16px';
+  stage.style.textAlign = 'center';
+
+  if (_embedType === 'iframe') {
+    stage.innerHTML = '<iframe id="embed-modal-live-iframe" src="' + embedUrl + '" width="100%" height="220" frameborder="0" style="border:none;border-radius:8px;display:block;transition:height 0.2s ease" allowtransparency="true"></iframe>';
+  } else if (_embedType === 'popup') {
+    var safeTitle = widgetTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    stage.innerHTML =
+      '<div style="font-size:11.5px;color:' + (theme === 'dark' ? '#94a3b8' : '#64748b') + ';margin-bottom:10px">Así se verá el botón disparador en tu web:</div>' +
+      '<button type="button" onclick="window.open(\'' + embedUrl.replace(/'/g, "\\'") + '\', \'_blank\')" style="background:' + color + ';color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.12)">' +
+        safeTitle +
+      '</button>';
+  } else {
+    var safePillTitle = widgetTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    stage.innerHTML =
+      '<div style="font-size:11.5px;color:' + (theme === 'dark' ? '#94a3b8' : '#64748b') + ';margin-bottom:10px">Así se verá la burbuja flotante en la esquina:</div>' +
+      '<button type="button" onclick="window.open(\'' + embedUrl.replace(/'/g, "\\'") + '\', \'_blank\')" style="display:inline-flex;align-items:center;gap:8px;background:' + color + ';color:#fff;border:none;border-radius:9999px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(15,23,42,0.2)">' +
+        '<i class="ti ti-message-dots"></i> <span>' + safePillTitle + '</span>' +
+      '</button>';
+  }
+}
+
+window.addEventListener('message', function(e) {
+  if (!e.data || e.data.type !== 'oppros:resize') return;
+  var liveFrame = document.getElementById('embed-modal-live-iframe');
+  if (liveFrame && e.source === liveFrame.contentWindow && e.data.height) {
+    liveFrame.style.height = Math.max(160, Math.min(e.data.height + 6, 340)) + 'px';
+  }
+});
+
+function updateEmbedSnippet() {
+  if (!_shareCurrentSurveyId) return;
+
+  var origin = window.location.origin;
+  var theme = document.getElementById('embed-opt-theme')?.value || 'light';
+  var position = document.getElementById('embed-opt-position')?.value || 'bottom-right';
+  var widgetTitle = document.getElementById('embed-opt-widget-title')?.value?.trim() || '💬 Danos tu opinión';
+  var autoOpen = document.getElementById('embed-opt-auto-open')?.value || '0';
+
+  var embedUrl = _buildEmbedUrl(false);
 
   var previewLink = document.getElementById('embed-preview-link');
   if (previewLink) previewLink.href = embedUrl;
+
+  _renderEmbedLivePreview(embedUrl);
 
   var output = document.getElementById('share-embed-code-output');
   if (!output) return;
@@ -1777,24 +1876,26 @@ function updateEmbedSnippet() {
     output.value = '<iframe\n' +
       '  src="' + embedUrl + '"\n' +
       '  width="100%"\n' +
-      '  height="260"\n' +
+      '  height="300"\n' +
       '  frameborder="0"\n' +
       '  style="border-radius:12px;overflow:hidden;border:none;"\n' +
       '  allowtransparency="true">\n' +
       '</iframe>';
   } else if (_embedType === 'popup') {
+    var safeBtnLabel = widgetTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;');
     output.value = '<!-- Botón disparador y Pop-up Modal OPPROS -->\n' +
       '<button type="button" onclick="document.getElementById(\'oppros-popup-overlay\').style.display=\'flex\'"\n' +
       '  style="background:' + (_embedColor || '#6366f1') + ';color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer;">\n' +
-      '  💬 Danos tu opinión\n' +
+      '  ' + safeBtnLabel + '\n' +
       '</button>\n\n' +
       '<div id="oppros-popup-overlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:99999;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display=\'none\'">\n' +
-      '  <div style="background:#ffffff;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);width:100%;max-width:460px;position:relative;overflow:hidden">\n' +
+      '  <div style="background:' + (theme === 'dark' ? '#1e293b' : '#ffffff') + ';border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);width:100%;max-width:460px;position:relative;overflow:hidden">\n' +
       '    <button onclick="document.getElementById(\'oppros-popup-overlay\').style.display=\'none\'" style="position:absolute;top:10px;right:12px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:#64748b;z-index:10">&times;</button>\n' +
-      '    <iframe src="' + embedUrl + '" width="100%" height="240" frameborder="0" style="border:none;display:block" allowtransparency="true"></iframe>\n' +
+      '    <iframe src="' + embedUrl + '" width="100%" height="260" frameborder="0" style="border:none;display:block" allowtransparency="true"></iframe>\n' +
       '  </div>\n' +
       '</div>';
   } else {
+    var safeAttrTitle = widgetTitle.replace(/"/g, '&quot;');
     var widgetScript = '<script\n' +
       '  src="' + origin + '/widget.js"\n' +
       '  data-survey="' + _shareCurrentSurveyId + '"\n' +
@@ -1802,6 +1903,8 @@ function updateEmbedSnippet() {
       (_embedColor ? '  data-color="' + _embedColor + '"\n' : '') +
       (theme !== 'light' ? '  data-theme="' + theme + '"\n' : '') +
       (position !== 'bottom-right' ? '  data-position="' + position + '"\n' : '') +
+      (widgetTitle !== '💬 Danos tu opinión' ? '  data-title="' + safeAttrTitle + '"\n' : '') +
+      (autoOpen !== '0' ? '  data-auto-open="' + autoOpen + '"\n' : '') +
       '><\/script>';
     output.value = widgetScript;
   }
@@ -1809,19 +1912,61 @@ function updateEmbedSnippet() {
 
 function copyEmbedSnippet() {
   var output = document.getElementById('share-embed-code-output');
+  var btn = document.getElementById('share-copy-embed-btn');
   if (!output) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(output.value).then(function() {
-      alert('¡Código copiado al portapapeles! Ya puedes pegarlo en tu web.');
-    }).catch(function() {
-      output.select();
-      document.execCommand('copy');
-      alert('¡Código copiado al portapapeles!');
-    });
-  } else {
-    output.select();
-    document.execCommand('copy');
-    alert('¡Código copiado al portapapeles!');
+  _copyTextWithFeedback(output.value, btn, output, '¡Código copiado!');
+}
+
+function _populateShareLinks(baseLink, shareText, qrFilename) {
+  var link = baseLink + '?src=link';
+  var inputEl = document.getElementById('share-link-input');
+  var qrImg   = document.getElementById('share-qr-img');
+  var qrDl    = document.getElementById('share-qr-download');
+  var nativeBtn = document.getElementById('share-native-btn');
+
+  if (inputEl) inputEl.value = link;
+
+  var qrLink = baseLink + '?src=qr';
+  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(qrLink);
+  if (qrImg) qrImg.src = qrUrl;
+  if (qrDl) {
+    qrDl.href = qrUrl;
+    qrDl.setAttribute('download', qrFilename || 'OPPROS_QR.png');
+  }
+  if (nativeBtn) {
+    nativeBtn.style.display = (typeof navigator !== 'undefined' && navigator.share) ? 'inline-flex' : 'none';
+  }
+
+  var waLink = baseLink + '?src=whatsapp';
+  var tgLink = baseLink + '?src=telegram';
+  var xLink  = baseLink + '?src=x';
+  var lnLink = baseLink + '?src=linkedin';
+  var fbLink = baseLink + '?src=facebook';
+
+  var waBtn = document.getElementById('share-btn-wa');
+  var tgBtn = document.getElementById('share-btn-tg');
+  var xBtn  = document.getElementById('share-btn-x');
+  var lnBtn = document.getElementById('share-btn-ln');
+  var fbBtn = document.getElementById('share-btn-fb');
+
+  if (waBtn) waBtn.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText + ' ' + waLink);
+  if (tgBtn) tgBtn.href = 'https://t.me/share/url?url=' + encodeURIComponent(tgLink) + '&text=' + encodeURIComponent(shareText);
+  if (xBtn)  xBtn.href  = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText + ' ' + xLink);
+  if (lnBtn) lnBtn.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(lnLink);
+  if (fbBtn) fbBtn.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(fbLink);
+}
+
+function nativeShareCurrent() {
+  var inputEl = document.getElementById('share-link-input');
+  var url = inputEl ? inputEl.value : window.location.href;
+  if (navigator.share) {
+    navigator.share({
+      title: _shareCurrentTitle || 'OPPROS',
+      text: _shareMode === 'profile'
+        ? ('Mirá el perfil de ' + (_shareCurrentTitle || 'este creador') + ' en OPPROS')
+        : ('Te invito a responder "' + (_shareCurrentTitle || 'OPPROS') + '"'),
+      url: url
+    }).catch(function() {});
   }
 }
 
@@ -1829,46 +1974,54 @@ function openShareModal(surveyId, ownerUid, title) {
   var modal = document.getElementById('share-survey-modal');
   if (!modal) return;
 
+  _shareMode = 'survey';
   _shareCurrentSurveyId = surveyId;
   _shareCurrentOwnerUid = ownerUid || '';
-  _shareCurrentTitle = title || '';
+  _shareCurrentTitle = title || 'Encuesta OPPROS';
+
+  var headerLabel = document.getElementById('share-modal-header-label');
+  var tabsWrap = document.getElementById('share-modal-tabs');
+  var linkLabel = document.getElementById('share-link-label');
+  var titleEl = document.getElementById('share-modal-title');
+
+  if (headerLabel) headerLabel.textContent = 'Compartir Encuesta';
+  if (tabsWrap) tabsWrap.style.display = 'flex';
+  if (linkLabel) linkLabel.innerHTML = '<i class="ti ti-link"></i> Enlace directo a la encuesta';
+  if (titleEl) titleEl.textContent = _shareCurrentTitle;
 
   var origin = window.location.origin + window.location.pathname;
   var baseLink = origin + '#survey/' + (ownerUid ? ownerUid + '/' : '') + surveyId;
-  var link = baseLink + '?src=link';
+  _populateShareLinks(baseLink, 'Te invito a responder la encuesta "' + _shareCurrentTitle + '":', 'OPPROS_Encuesta_QR.png');
 
+  switchShareTab('link');
+
+  modal.classList.add('open');
+  modal.style.display = 'flex';
+  if (window.pushModalHistory) window.pushModalHistory('share-modal');
+}
+
+function openShareProfileModal(uid, displayName, handle) {
+  var modal = document.getElementById('share-survey-modal');
+  if (!modal || !uid) return;
+
+  _shareMode = 'profile';
+  _shareCurrentSurveyId = '';
+  _shareCurrentOwnerUid = uid;
+  _shareCurrentTitle = displayName || 'Perfil OPPROS';
+
+  var headerLabel = document.getElementById('share-modal-header-label');
+  var tabsWrap = document.getElementById('share-modal-tabs');
+  var linkLabel = document.getElementById('share-link-label');
   var titleEl = document.getElementById('share-modal-title');
-  var inputEl = document.getElementById('share-link-input');
-  var qrImg   = document.getElementById('share-qr-img');
-  var qrDl    = document.getElementById('share-qr-download');
 
-  if (titleEl) titleEl.textContent = title || 'Encuesta OPPROS';
-  if (inputEl) inputEl.value = link;
+  if (headerLabel) headerLabel.textContent = 'Compartir Perfil';
+  if (tabsWrap) tabsWrap.style.display = 'none';
+  if (linkLabel) linkLabel.innerHTML = '<i class="ti ti-link"></i> Enlace directo al perfil';
+  if (titleEl) titleEl.textContent = _shareCurrentTitle + (handle ? ' (@' + handle + ')' : '');
 
-  var qrLink = baseLink + '?src=qr';
-  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(qrLink);
-  if (qrImg) qrImg.src = qrUrl;
-  if (qrDl) qrDl.href = qrUrl;
-
-  var waLink = baseLink + '?src=whatsapp';
-  var xLink  = baseLink + '?src=x';
-  var lnLink = baseLink + '?src=linkedin';
-  var fbLink = baseLink + '?src=facebook';
-
-  var encMsgWa = encodeURIComponent('Te invito a responder la encuesta "' + (title || 'OPPROS') + '": ' + waLink);
-  var encMsgX  = encodeURIComponent('Te invito a responder la encuesta "' + (title || 'OPPROS') + '": ' + xLink);
-  var encLinkLn = encodeURIComponent(lnLink);
-  var encLinkFb = encodeURIComponent(fbLink);
-
-  var waBtn = document.getElementById('share-btn-wa');
-  var xBtn  = document.getElementById('share-btn-x');
-  var lnBtn = document.getElementById('share-btn-ln');
-  var fbBtn = document.getElementById('share-btn-fb');
-
-  if (waBtn) waBtn.href = 'https://api.whatsapp.com/send?text=' + encMsgWa;
-  if (xBtn)  xBtn.href  = 'https://twitter.com/intent/tweet?text=' + encMsgX;
-  if (lnBtn) lnBtn.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encLinkLn;
-  if (fbBtn) fbBtn.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encLinkFb;
+  var origin = window.location.origin + window.location.pathname;
+  var baseLink = origin + '#profile/' + uid;
+  _populateShareLinks(baseLink, 'Mirá las encuestas de ' + _shareCurrentTitle + ' en OPPROS:', 'OPPROS_Perfil_QR.png');
 
   switchShareTab('link');
 
@@ -1883,6 +2036,8 @@ function closeShareModal() {
     modal.classList.remove('open');
     modal.style.display = 'none';
   }
+  var stage = document.getElementById('embed-live-preview-stage');
+  if (stage) stage.innerHTML = '';
   if (history.state && history.state.modalOpen) {
     history.back();
   }
@@ -1890,24 +2045,15 @@ function closeShareModal() {
 
 function copyShareLink() {
   var inputEl = document.getElementById('share-link-input');
+  var btn = document.getElementById('share-copy-link-btn');
   if (!inputEl) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(inputEl.value).then(function() {
-      alert('¡Enlace copiado al portapapeles!');
-    }).catch(function() {
-      inputEl.select();
-      document.execCommand('copy');
-      alert('¡Enlace copiado al portapapeles!');
-    });
-  } else {
-    inputEl.select();
-    document.execCommand('copy');
-    alert('¡Enlace copiado al portapapeles!');
-  }
+  _copyTextWithFeedback(inputEl.value, btn, inputEl, '¡Copiado!');
 }
 window.openShareModal = openShareModal;
+window.openShareProfileModal = openShareProfileModal;
 window.closeShareModal = closeShareModal;
 window.copyShareLink = copyShareLink;
+window.nativeShareCurrent = nativeShareCurrent;
 window.switchShareTab = switchShareTab;
 window.setEmbedType = setEmbedType;
 window.setEmbedColor = setEmbedColor;
@@ -2043,5 +2189,12 @@ window.copyEmbedSnippet = copyEmbedSnippet;
 </script>
 <!-- Chart.js diferido en segundo plano (no bloqueante para el renderizado inicial) -->
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" data-chartjs="true"></script>
+<!-- Burbuja de encuesta OPPROS -->
+<script
+  src="/js/widget.js"
+  data-survey="mxfdv937zw2t"
+  data-owner="eAtIp01TGTSA41NmVzCVMWdK1z52"
+  data-color="#6366f1"
+></script>
 </body>
 </html>

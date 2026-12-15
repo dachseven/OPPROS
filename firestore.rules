@@ -86,7 +86,7 @@ service cloud.firestore {
           (
             request.resource.data.diff(resource.data).affectedKeys().hasOnly(["responseCount"]) &&
             request.resource.data.responseCount is int &&
-            request.resource.data.responseCount >= resource.data.responseCount
+            (!("responseCount" in resource.data) || request.resource.data.responseCount >= resource.data.responseCount)
           );
 
         // ========================================================
@@ -171,6 +171,26 @@ service cloud.firestore {
     // Lectura pública (todos los usuarios, incluso anónimos).
     // Escritura solo el admin.
     // ============================================================
+
+    match /config/platformStats {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.keys().hasOnly(["totalSurveys", "updatedAt"]) &&
+        request.resource.data.totalSurveys is int &&
+        request.resource.data.totalSurveys >= 0
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(["totalSurveys", "updatedAt"]) &&
+        request.resource.data.totalSurveys is int &&
+        request.resource.data.totalSurveys >= 0 &&
+        (
+          request.resource.data.totalSurveys == resource.data.totalSurveys + 1 ||
+          request.resource.data.totalSurveys == resource.data.totalSurveys - 1
+        )
+      );
+    }
 
     match /config/{docId} {
       allow read: if true;

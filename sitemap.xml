@@ -1,23 +1,97 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <!-- Página de inicio / Plataforma principal -->
   <url>
     <loc>https://oppros.web.app/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/"/>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://oppros.web.app/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- Casos de uso SEO -->
+  <url>
+    <loc>https://oppros.web.app/para-profesores.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/para-profesores.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/para-profesores.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-profesores.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://oppros.web.app/para-alumnos.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/para-alumnos.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/para-alumnos.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-alumnos.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://oppros.web.app/para-feedback.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/para-feedback.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/para-feedback.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-feedback.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://oppros.web.app/para-encuestas.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/para-encuestas.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/para-encuestas.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-encuestas.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://oppros.web.app/para-tests.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/para-tests.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/para-tests.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-tests.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://oppros.web.app/para-autocorreccion.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/para-autocorreccion.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/para-autocorreccion.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/para-autocorreccion.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <!-- Guía Oficial y Tutorial paso a paso -->
   <url>
     <loc>https://oppros.web.app/tutorial.html</loc>
-    <lastmod>2026-10-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/tutorial.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/tutorial.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/tutorial.html"/>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <!-- Tutorial de Integración de Widgets y Embebidos -->
   <url>
     <loc>https://oppros.web.app/embed-test.html</loc>
-    <lastmod>2026-10-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://oppros.web.app/embed-test.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oppros.web.app/embed-test.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oppros.web.app/embed-test.html"/>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

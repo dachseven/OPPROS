@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, follow">
   <title>OPPROS — Encuesta</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
   <style>
     :root {
@@ -140,18 +141,41 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 1.85rem;
       color: var(--border);
-      cursor: pointer;
       user-select: none;
     }
-    .embed-stars i {
+    .embed-star-btn {
+      background: none;
+      border: none;
+      padding: 2px;
+      margin: 0;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--border);
       transition: transform 0.15s, color 0.15s;
+      flex-shrink: 0;
     }
-    .embed-stars i:hover,
-    .embed-stars i.active {
+    .embed-star-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+      display: block;
+      transition: fill 0.15s, stroke 0.15s;
+    }
+    .embed-star-btn:hover,
+    .embed-star-btn.active {
       color: var(--star-color);
-      transform: scale(1.15);
+      transform: scale(1.12);
+    }
+    .embed-star-btn.active svg {
+      fill: currentColor;
     }
 
     /* NPS & Scale */
@@ -346,47 +370,60 @@
     /* Likert & Probability Scale Buttons */
     .embed-scale-opt-group {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 7px;
     }
     .embed-scale-opt-btn {
-      flex: 1 1 calc(20% - 6px);
-      min-width: 60px;
-      display: inline-flex;
+      width: 100%;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 9px 8px;
+      justify-content: flex-start;
+      text-align: left;
+      gap: 10px;
+      padding: 9px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-card);
       color: var(--text);
       font-weight: 500;
-      font-size: 0.82rem;
-      line-height: 1.25;
+      font-size: 0.88rem;
+      line-height: 1.35;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.15s ease;
       user-select: none;
+      word-break: break-word;
+    }
+    .embed-scale-opt-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
     }
     .embed-scale-opt-btn:hover {
       border-color: var(--primary);
       background: var(--primary-light);
-      color: var(--primary);
     }
     .embed-scale-opt-btn.active {
       border-color: var(--primary);
-      background: var(--primary);
-      color: #ffffff;
+      background: var(--primary-light);
+      color: var(--primary);
       font-weight: 600;
-      box-shadow: 0 2px 8px var(--primary-light);
     }
-    @media (max-width: 440px) {
-      .embed-scale-opt-btn {
-        flex: 1 1 100%;
-        text-align: left;
-        justify-content: flex-start;
-        padding: 9px 12px;
-      }
+    .embed-scale-opt-btn.active .embed-scale-opt-dot {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+    .embed-scale-opt-btn.active .embed-scale-opt-dot::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 50%;
     }
 
     /* Text & Inputs */
@@ -577,14 +614,15 @@
   const hideTitleParam = urlParams.get('hide_title') === 'true';
   const autoSubmitParam = urlParams.get('auto_submit') !== 'false';
   const isPopup = urlParams.get('popup') === 'true' || urlParams.get('mode') === 'popup' || urlParams.get('type') === 'popup';
-  // Límite: 2 preguntas para encuestas embebidas normales, 1 pregunta para pop-ups
-  const maxAllowedQuestions = isPopup ? 1 : 2;
+  const srcParam = urlParams.get('src') || urlParams.get('utm_source') || '';
+  const isWidget = srcParam === 'widget' || urlParams.get('step') === 'true';
+  // Límite: 2 preguntas para embebidos y burbuja (paso a paso), 1 pregunta para pop-ups simples
+  const maxAllowedQuestions = isWidget ? 2 : (isPopup ? 1 : 2);
 
   // Respondent metadata passed from external host
   const extUser = urlParams.get('ext_user') || urlParams.get('user') || '';
   const extEmail = urlParams.get('ext_email') || urlParams.get('email') || '';
   const extId = urlParams.get('ext_id') || urlParams.get('id_user') || null;
-  const srcParam = urlParams.get('src') || urlParams.get('utm_source') || '';
   const parentUrlParam = urlParams.get('parent_url') || '';
 
   // Apply visual settings
@@ -605,12 +643,69 @@
   let targetOwnerUid = null;
   const answers = {};
   const startTime = Date.now();
+  let stepQuestions = [];
+  let currentStepIdx = 0;
+  let isStepMode = false;
+  let _stepAdvanceTimer = null;
+
+  function isOneClickType(q) {
+    const qType = String(q?.type || '').trim().toLowerCase();
+    return ['rating', 'nps', 'opinion_scale', 'single', 'choice', 'yes_no', 'quiz', 'image_choice', 'likert', 'probabilidad'].includes(qType);
+  }
+
+  function updateStepView() {
+    if (!isStepMode) return;
+    stepQuestions.forEach((q, idx) => {
+      const card = document.getElementById(`q-card-${q.id}`);
+      if (card) card.style.display = idx === currentStepIdx ? '' : 'none';
+    });
+
+    let stepBadge = document.getElementById('embed-step-indicator');
+    if (!stepBadge) {
+      stepBadge = document.createElement('div');
+      stepBadge.id = 'embed-step-indicator';
+      stepBadge.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:8px;';
+      const qListEl = document.getElementById('embed-questions-list');
+      if (qListEl && qListEl.parentNode) {
+        qListEl.parentNode.insertBefore(stepBadge, qListEl);
+      }
+    }
+    const backBtnHtml = currentStepIdx > 0
+      ? '<button type="button" id="embed-step-back-btn" style="background:none;border:none;color:var(--primary);cursor:pointer;font-size:11.5px;font-weight:600;padding:0;display:inline-flex;align-items:center;gap:3px"><i class="ti ti-arrow-left"></i> Anterior</button>'
+      : '<span></span>';
+    stepBadge.innerHTML = `${backBtnHtml}<span>Pregunta ${currentStepIdx + 1} de ${stepQuestions.length}</span>`;
+    const backBtn = document.getElementById('embed-step-back-btn');
+    if (backBtn) {
+      backBtn.onclick = () => goToStep(currentStepIdx - 1);
+    }
+
+    const activeQ = stepQuestions[currentStepIdx];
+    const submitBtn = document.getElementById('embed-submit-btn');
+    if (submitBtn) {
+      const isLast = currentStepIdx >= stepQuestions.length - 1;
+      const autoAdv = autoSubmitParam && isOneClickType(activeQ);
+      submitBtn.style.display = autoAdv ? 'none' : 'inline-flex';
+      submitBtn.innerHTML = isLast
+        ? '<span>Enviar</span> <i class="ti ti-arrow-right"></i>'
+        : '<span>Siguiente</span> <i class="ti ti-arrow-right"></i>';
+    }
+    notifyParentHeight();
+  }
+
+  function goToStep(idx) {
+    if (!isStepMode) return;
+    currentStepIdx = Math.max(0, Math.min(idx, stepQuestions.length - 1));
+    updateStepView();
+  }
 
   // ResizeObserver to notify parent window of iframe height
+  let _lastNotifiedHeight = 0;
   function notifyParentHeight() {
     const container = document.getElementById('oppros-embed-container');
     if (!container) return;
     const height = Math.ceil(container.offsetHeight + 24);
+    if (Math.abs(height - _lastNotifiedHeight) < 2) return;
+    _lastNotifiedHeight = height;
     window.parent.postMessage({
       type: 'oppros:resize',
       height: height,
@@ -618,7 +713,10 @@
     }, '*');
   }
 
-  new ResizeObserver(notifyParentHeight).observe(document.body);
+  const _embedContainerEl = document.getElementById('oppros-embed-container');
+  if (_embedContainerEl) {
+    new ResizeObserver(notifyParentHeight).observe(_embedContainerEl);
+  }
   window.addEventListener('load', notifyParentHeight);
 
   // Fetch Survey
@@ -695,15 +793,18 @@
     }
 
     const rawQuestions = surveyData.questions || [];
-    // User requirement: límite de 2 preguntas en las encuestas embebidas y 1 para los pop ups
+    // User requirement: límite de 2 preguntas en embebidos/burbuja y 1 para pop-ups
     const qList = rawQuestions.slice(0, maxAllowedQuestions);
+    stepQuestions = qList;
+    currentStepIdx = 0;
+    isStepMode = isWidget && qList.length > 1;
     const container = document.getElementById('embed-questions-list');
     container.innerHTML = '';
 
     const isSingleQuestion = qList.length === 1;
 
     // Check if we should auto-hide submit button for 1-click rating
-    const isOneClickEligible = isSingleQuestion && autoSubmitParam && ['rating', 'nps', 'opinion_scale', 'single', 'choice', 'yes_no', 'quiz', 'image_choice', 'likert', 'probabilidad'].includes(qList[0]?.type);
+    const isOneClickEligible = isSingleQuestion && autoSubmitParam && isOneClickType(qList[0]);
     if (isOneClickEligible) {
       document.getElementById('embed-submit-btn').style.display = 'none';
     }
@@ -713,7 +814,7 @@
       card.className = 'embed-q-card';
       card.id = `q-card-${q.id}`;
 
-      const qNum = qList.length > 1 ? `<span class="embed-q-num">P${idx+1}.</span> ` : '';
+      const qNum = (qList.length > 1 && !isStepMode) ? `<span class="embed-q-num">P${idx+1}.</span> ` : '';
       const reqBadge = q.required ? '<span class="embed-q-req">*</span>' : '';
       const descHtml = q.description ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px">${q.description}</div>` : '';
 
@@ -726,14 +827,19 @@
       `;
       container.appendChild(card);
 
-      renderQuestionInput(q, card.querySelector(`#q-input-${q.id}`), idx, isOneClickEligible);
+      const stepAutoOneClick = isStepMode ? (autoSubmitParam && isOneClickType(q)) : isOneClickEligible;
+      renderQuestionInput(q, card.querySelector(`#q-input-${q.id}`), idx, stepAutoOneClick);
     });
 
-    notifyParentHeight();
+    if (isStepMode) {
+      updateStepView();
+    } else {
+      notifyParentHeight();
+    }
   }
 
   function renderQuestionInput(q, targetEl, qIdx, isOneClickEligible) {
-    const type = q.type || 'text';
+    const type = String(q.type || 'text').trim().toLowerCase();
 
     // 1. Rating (Stars)
     if (type === 'rating') {
@@ -741,11 +847,13 @@
       const wrap = document.createElement('div');
       wrap.className = 'embed-stars';
       for (let s = 1; s <= maxStars; s++) {
-        const star = document.createElement('i');
-        star.className = 'ti ti-star';
+        const star = document.createElement('button');
+        star.type = 'button';
+        star.className = 'embed-star-btn';
         star.dataset.val = s;
+        star.setAttribute('aria-label', `${s} estrellas`);
+        star.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/></svg>';
         star.addEventListener('mouseenter', () => highlightStars(wrap, s));
-        star.addEventListener('mouseleave', () => highlightStars(wrap, answers[q.id] || 0));
         star.addEventListener('click', () => {
           answers[q.id] = s;
           highlightStars(wrap, s);
@@ -753,6 +861,7 @@
         });
         wrap.appendChild(star);
       }
+      wrap.addEventListener('mouseleave', () => highlightStars(wrap, answers[q.id] || 0));
       targetEl.appendChild(wrap);
       return;
     }
@@ -826,11 +935,17 @@
       const wrap = document.createElement('div');
       wrap.className = 'embed-scale-opt-group';
 
-      opts.forEach((optText) => {
+      opts.forEach((optRaw) => {
+        const optText = (typeof optRaw === 'object' && optRaw !== null) ? (optRaw.label || optRaw.text || String(optRaw)) : String(optRaw);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'embed-scale-opt-btn' + (answers[q.id] === optText ? ' active' : '');
-        btn.textContent = optText;
+        const dot = document.createElement('span');
+        dot.className = 'embed-scale-opt-dot';
+        const lbl = document.createElement('span');
+        lbl.textContent = optText;
+        btn.appendChild(dot);
+        btn.appendChild(lbl);
         btn.addEventListener('click', () => {
           wrap.querySelectorAll('.embed-scale-opt-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
@@ -851,11 +966,17 @@
       const wrap = document.createElement('div');
       wrap.className = 'embed-scale-opt-group';
 
-      opts.forEach((optText) => {
+      opts.forEach((optRaw) => {
+        const optText = (typeof optRaw === 'object' && optRaw !== null) ? (optRaw.label || optRaw.text || String(optRaw)) : String(optRaw);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'embed-scale-opt-btn' + (answers[q.id] === optText ? ' active' : '');
-        btn.textContent = optText;
+        const dot = document.createElement('span');
+        dot.className = 'embed-scale-opt-dot';
+        const lbl = document.createElement('span');
+        lbl.textContent = optText;
+        btn.appendChild(dot);
+        btn.appendChild(lbl);
         btn.addEventListener('click', () => {
           wrap.querySelectorAll('.embed-scale-opt-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
@@ -1226,20 +1347,35 @@
   }
 
   function highlightStars(wrap, count) {
-    const stars = wrap.querySelectorAll('i');
+    const stars = wrap.querySelectorAll('.embed-star-btn');
     stars.forEach((s, idx) => {
       if (idx < count) {
         s.classList.add('active');
-        s.classList.replace('ti-star', 'ti-star-filled');
       } else {
         s.classList.remove('active');
-        s.classList.replace('ti-star-filled', 'ti-star');
       }
     });
   }
 
   function handleQuestionAnswered(q, isOneClickEligible) {
     notifyParentHeight();
+    if (isStepMode) {
+      if (autoSubmitParam && isOneClickType(q)) {
+        if (currentStepIdx < stepQuestions.length - 1) {
+          if (_stepAdvanceTimer) clearTimeout(_stepAdvanceTimer);
+          _stepAdvanceTimer = setTimeout(() => {
+            goToStep(currentStepIdx + 1);
+          }, 180);
+          return;
+        }
+        submitEmbedSurvey();
+        return;
+      }
+      const submitBtn = document.getElementById('embed-submit-btn');
+      if (submitBtn) submitBtn.style.display = 'inline-flex';
+      return;
+    }
+
     if (isOneClickEligible) {
       submitEmbedSurvey();
       return;
@@ -1249,49 +1385,60 @@
     if (submitBtn) submitBtn.style.display = 'inline-flex';
   }
 
+  function _validateQuestionStep(q) {
+    const val = answers[q.id];
+    const card = document.getElementById(`q-card-${q.id}`);
+
+    if (q.required) {
+      const isEmpty = val === undefined || val === null || val === '' || (Array.isArray(val) && !val.length);
+      if (isEmpty) {
+        if (card) {
+          card.style.borderColor = '#ef4444';
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => card.style.borderColor = '', 2500);
+        }
+        return false;
+      }
+    }
+
+    if (q.type === 'email' && val) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(val)) {
+        if (card) {
+          card.style.borderColor = '#ef4444';
+          let errEl = card.querySelector('.embed-field-err');
+          if (!errEl) {
+            errEl = document.createElement('div');
+            errEl.className = 'embed-field-err';
+            errEl.style.color = '#ef4444';
+            errEl.style.fontSize = '0.78rem';
+            errEl.style.marginTop = '6px';
+            card.appendChild(errEl);
+          }
+          errEl.textContent = 'Por favor ingresa un correo electrónico válido.';
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => {
+            card.style.borderColor = '';
+            if (errEl) errEl.remove();
+          }, 3000);
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
   window.submitEmbedSurvey = async function() {
+    if (isStepMode && currentStepIdx < stepQuestions.length - 1) {
+      if (_validateQuestionStep(stepQuestions[currentStepIdx])) {
+        goToStep(currentStepIdx + 1);
+      }
+      return;
+    }
+
     const qList = (surveyData.questions || []).slice(0, maxAllowedQuestions);
     for (const q of qList) {
-      const val = answers[q.id];
-      const card = document.getElementById(`q-card-${q.id}`);
-
-      if (q.required) {
-        const isEmpty = val === undefined || val === null || val === '' || (Array.isArray(val) && !val.length);
-        if (isEmpty) {
-          if (card) {
-            card.style.borderColor = '#ef4444';
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => card.style.borderColor = '', 2500);
-          }
-          return;
-        }
-      }
-
-      // Check email format
-      if (q.type === 'email' && val) {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(val)) {
-          if (card) {
-            card.style.borderColor = '#ef4444';
-            let errEl = card.querySelector('.embed-field-err');
-            if (!errEl) {
-              errEl = document.createElement('div');
-              errEl.className = 'embed-field-err';
-              errEl.style.color = '#ef4444';
-              errEl.style.fontSize = '0.78rem';
-              errEl.style.marginTop = '6px';
-              card.appendChild(errEl);
-            }
-            errEl.textContent = 'Por favor ingresa un correo electrónico válido.';
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => {
-              card.style.borderColor = '';
-              if (errEl) errEl.remove();
-            }, 3000);
-          }
-          return;
-        }
-      }
+      if (!_validateQuestionStep(q)) return;
     }
 
     const submitBtn = document.getElementById('embed-submit-btn');
@@ -1354,20 +1501,41 @@
       // Guardar en la misma colección de Firestore: users/{ownerId}/surveys/{surveyId}/responses/{responseId}
       await setDoc(doc(db, "users", ownerId, "surveys", surveyData.id, "responses", responseId), responsePayload);
 
-      // Incrementar responseCount en el documento de la encuesta
+      // Incrementar responseCount en el documento de la encuesta (best-effort)
       try {
         await updateDoc(doc(db, "users", ownerId, "surveys", surveyData.id), {
           responseCount: increment(1)
         });
       } catch(e) {
-        await updateDoc(doc(db, "users", ownerId, "surveys", surveyData.id), {
-          responseCount: 1
-        });
+        try {
+          await updateDoc(doc(db, "users", ownerId, "surveys", surveyData.id), {
+            responseCount: (Number(surveyData.responseCount) || 0) + 1
+          });
+        } catch(e2) {
+          console.warn('No se pudo actualizar responseCount:', e2);
+        }
       }
 
       // Pantalla de agradecimiento
       document.getElementById('embed-content-state').style.display = 'none';
-      document.getElementById('embed-success-state').style.display = 'block';
+      const successStateEl = document.getElementById('embed-success-state');
+      const rawCtaUrl = (surveyData.ctaUrl || '').trim();
+      const existingCta = document.getElementById('embed-cta-btn');
+      if (existingCta) existingCta.remove();
+      if (/^https?:\/\/.+/i.test(rawCtaUrl) && successStateEl) {
+        const ctaLink = document.createElement('a');
+        ctaLink.id = 'embed-cta-btn';
+        ctaLink.href = rawCtaUrl;
+        ctaLink.target = '_blank';
+        ctaLink.rel = 'noopener noreferrer';
+        ctaLink.className = 'embed-submit-btn';
+        ctaLink.style.cssText = 'text-decoration:none;margin:0 auto 12px;display:inline-flex;';
+        ctaLink.innerHTML = `<span>${String(surveyData.ctaLabel || 'Continuar').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span> <i class="ti ti-external-link"></i>`;
+        const brandEl = successStateEl.querySelector('.embed-footer-brand');
+        if (brandEl) successStateEl.insertBefore(ctaLink, brandEl);
+        else successStateEl.appendChild(ctaLink);
+      }
+      successStateEl.style.display = 'block';
       notifyParentHeight();
 
       // Emitir postMessage al padre

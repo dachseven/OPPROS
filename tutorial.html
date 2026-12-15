@@ -2,15 +2,52 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Guía de Uso — OPPROS</title>
+  <title>Guía de Uso — OPPROS | Cómo Crear Encuestas, Exámenes y Analíticas</title>
+  <meta name="description" content="Aprende paso a paso a crear encuestas, configurar exámenes con tiempo límite y corrección automática, usar lógica condicional e importar preguntas con IA en OPPROS.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://oppros.web.app/tutorial.html">
+  <link rel="alternate" hreflang="es" href="https://oppros.web.app/tutorial.html?lang=es">
+  <link rel="alternate" hreflang="en" href="https://oppros.web.app/tutorial.html?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://oppros.web.app/tutorial.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://oppros.web.app/tutorial.html">
+  <meta property="og:site_name" content="OPPROS">
+  <meta property="og:title" content="Guía de Uso — OPPROS | Encuestas, Tests y Exámenes Online">
+  <meta property="og:description" content="Tutorial oficial de OPPROS: 17 tipos de preguntas, lógica condicional, exámenes cronometrados e importación con IA.">
+  <meta property="og:image" content="https://oppros.web.app/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Guía de Uso — OPPROS">
+  <meta name="twitter:description" content="Aprende paso a paso a crear encuestas y exámenes con corrección automática en OPPROS.">
+  <meta name="twitter:image" content="https://oppros.web.app/assets/og-cover.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Guía de Uso Oficial de OPPROS",
+    "description": "Aprende a crear encuestas, exámenes con tiempo límite, lógica condicional y analíticas en OPPROS.",
+    "url": "https://oppros.web.app/tutorial.html",
+    "image": "https://oppros.web.app/assets/og-cover.png",
+    "inLanguage": ["es", "en"],
+    "publisher": {
+      "@type": "Organization",
+      "name": "OPPROS",
+      "url": "https://oppros.web.app/"
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=2.1">
-  <link rel="stylesheet" href="css/styles-enhanced.css?v=2.2">
-  <link rel="stylesheet" href="css/styles-themes.css?v=2.6">
+  <link rel="preload" as="style" href="css/styles.css?v=4.3">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"></noscript>
+  <link rel="stylesheet" href="css/styles.css?v=4.3">
   <script>
     (function(){
       var t;
@@ -48,23 +85,23 @@
       top: 0;
       z-index: 50;
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border-ink);
       padding: 0.75rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      backdrop-filter: blur(8px);
     }
     .tut-logo {
       display: flex;
       align-items: center;
       gap: 8px;
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
       font-weight: 800;
       font-size: 1.15rem;
       color: var(--text);
       text-decoration: none;
     }
-    .tut-logo span {
+    .tut-logo > span > span {
       color: var(--primary);
     }
     .tut-container {
@@ -73,41 +110,54 @@
       padding: 2.5rem 1.5rem 5rem;
     }
     .tut-hero {
-      text-align: center;
-      margin-bottom: 3rem;
+      text-align: left;
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1.5px solid var(--border);
     }
     .tut-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: #E2F163;
+      color: #111318;
+      border: 1.5px solid #18181B;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
       font-weight: 700;
       margin-bottom: 1rem;
     }
+    [data-theme="dark"] .tut-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--border-ink);
+    }
     .tut-hero h1 {
-      font-size: 2.1rem;
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      font-size: clamp(1.9rem, 3.5vw, 2.5rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0 0 0.8rem;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0 0 0.85rem;
       color: var(--text);
     }
     .tut-hero p {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: var(--text2);
       max-width: 640px;
-      margin: 0 auto;
+      margin: 0;
+      line-height: 1.6;
     }
     .tut-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.8rem;
-      margin-bottom: 1.8rem;
-      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border-ink);
+      border-top: 4px solid var(--border-ink);
+      border-radius: 8px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      box-shadow: 4px 4px 0 var(--border-ink);
     }
     .tut-card-header {
       display: flex;
@@ -118,17 +168,24 @@
     .tut-icon-box {
       width: 42px;
       height: 42px;
-      border-radius: 10px;
-      background: var(--primary-light);
-      color: var(--primary);
+      border-radius: 6px;
+      background: #E2F163;
+      color: #111318;
+      border: 1.5px solid #18181B;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.25rem;
       flex-shrink: 0;
     }
+    [data-theme="dark"] .tut-icon-box {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--border-ink);
+    }
     .tut-card h2 {
-      font-size: 1.35rem;
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      font-size: 1.3rem;
       font-weight: 700;
       margin: 0;
       color: var(--text);
@@ -137,6 +194,7 @@
       margin: 0 0 1rem;
       color: var(--text2);
       font-size: 0.95rem;
+      line-height: 1.6;
     }
     .tut-steps {
       display: flex;
@@ -148,44 +206,48 @@
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
       padding: 12px 14px;
       font-size: 0.92rem;
     }
     .tut-step-num {
       width: 24px;
       height: 24px;
-      border-radius: 50%;
+      border-radius: 4px;
       background: var(--primary);
       color: #fff;
+      border: 1.5px solid var(--border-ink);
+      font-family: 'JetBrains Mono', monospace;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.75rem;
-      font-weight: 800;
+      font-weight: 700;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 1px;
     }
     .tut-pill {
       display: inline-block;
-      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 4px;
       background: var(--primary-light);
       color: var(--primary);
+      border: 1px solid var(--border);
       margin-right: 4px;
     }
     .tut-code-box {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: #111318;
+      border: 1.5px solid var(--border-ink);
+      border-radius: 6px;
       padding: 12px 14px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
-      color: var(--text);
+      font-size: 0.84rem;
+      color: #F4F5F7;
       overflow-x: auto;
       margin: 0.8rem 0;
     }
@@ -194,12 +256,21 @@
       align-items: center;
       gap: 8px;
       padding: 8px 16px;
-      border-radius: var(--radius);
+      border-radius: 6px;
       background: var(--primary);
       color: #fff;
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
+      border: 1.5px solid var(--border-ink);
+      box-shadow: 3px 3px 0 var(--border-ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .tut-btn:hover {
+      background: var(--primary-dark);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--border-ink);
+    }
       border: none;
       cursor: pointer;
       transition: opacity 0.2s;
@@ -231,7 +302,7 @@
   <header class="tut-nav">
     <a href="index.html" class="tut-logo">
       <i class="ti ti-chart-dots" style="color:var(--primary)"></i>
-      OPP<span>ROS</span>
+      <span>OPP<span>ROS</span></span>
     </a>
     <div style="display:flex;align-items:center;gap:10px">
       <button class="theme-toggle-btn" onclick="toggleTheme()" title="Alternar modo claro / oscuro">
@@ -397,5 +468,12 @@
     }
     updateThemeIcon(document.documentElement.getAttribute('data-theme') || 'light');
   </script>
+  <!-- Burbuja de encuesta OPPROS -->
+  <script
+    src="/js/widget.js"
+    data-survey="mxfdv937zw2t"
+    data-owner="eAtIp01TGTSA41NmVzCVMWdK1z52"
+    data-color="#6366f1"
+  ></script>
 </body>
 </html>

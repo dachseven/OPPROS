@@ -4,7 +4,7 @@
 
 import { getSurveyById, getResponses, addResponse, editResponse as editResponseInDb, checkUserResponded, getSurveyClosedReason, getVisibleQuestions, uid, addSurveyFeedback, showScreen, getCorrectAnswersSet, isAnswerCorrect } from './data.js';
 import { currentUser, loginWithGoogle, isAdmin } from './firebase-config.js';
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=3';
 
 
 let takeSurveyData = null;
