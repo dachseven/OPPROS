@@ -119,8 +119,7 @@ body {
 
 /* ── FONDO SOLIDO SIN DEGRADADOS EN ESQUINAS ── */
 [data-corner-gradient="true"],
-[data-corner-gradient="true"] body,
-[data-corner-gradient="true"] .home-hero {
+[data-corner-gradient="true"] body {
   background: var(--bg);
   background-image: none;
 }

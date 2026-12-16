@@ -4,11 +4,11 @@
 import { disableDevTools } from './disable-devtools.js';
 import { renderHomeScreen } from './feed.js?v=2.3';
 import { renderNavUser, openUserLogin, closeUserLogin, doUserLogin, doUserLogout, renderProfileScreen, applyGlobalThemeConfig, getLastRenderedProfileUid } from './profile.js';
-import { onUserChange, currentUser, fetchGlobalThemeFromDb, fetchHeroSurveyConfigFromDb, waitForAuth, isAdmin } from './firebase-config.js';
+import { onUserChange, currentUser, fetchGlobalThemeFromDb, fetchHeroSurveyConfigFromDb, fetchPlatformSurveyCount, waitForAuth, isAdmin } from './firebase-config.js';
 import { invalidateAllCache, getSurveyById, getPublicSurveys, addResponse, uid } from './data.js';
 import { renderAnalysisScreen } from './analysis.js';
 import { renderSearchScreen } from './search.js';
-import { updateDOMTranslations, toggleLanguage } from './i18n.js?v=3';
+import { updateDOMTranslations, toggleLanguage, t } from './i18n.js?v=3';
 window.toggleLanguage = toggleLanguage;
 
 // ============================================================
@@ -73,6 +73,27 @@ function updateHeroButtons(user) {
   }
   initHeroSurvey();
 }
+
+let _cachedPlatformSurveyCount = null;
+export async function updateHeroSurveyCount(forceFetch = false) {
+  const el = document.getElementById('hero-real-stat');
+  if (!el) return;
+  try {
+    if (forceFetch || _cachedPlatformSurveyCount === null) {
+      const count = await fetchPlatformSurveyCount();
+      if (typeof count === 'number' && !Number.isNaN(count)) {
+        _cachedPlatformSurveyCount = count;
+      }
+    }
+    if (typeof _cachedPlatformSurveyCount === 'number') {
+      const key = _cachedPlatformSurveyCount === 1 ? 'hero.statCreatedOne' : 'hero.statCreatedMany';
+      el.textContent = t(key, { count: _cachedPlatformSurveyCount.toLocaleString() });
+    }
+  } catch (e) {
+    console.warn('[hero] No se pudo obtener el contador de encuestas:', e);
+  }
+}
+window.updateHeroSurveyCount = updateHeroSurveyCount;
 
 function escapeHtml(str) {
   if (typeof str !== 'string') return '';
@@ -1207,6 +1228,7 @@ window.handleHash = handleHash;
 // Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
   updateDOMTranslations();
+  updateHeroSurveyCount();
 
   // Pre-seed del historial si se ingresó directamente con un enlace profundo (deep link).
   // Esto asegura que al pulsar "Atrás" en el navegador se regrese a #home de la app en vez de salir de la web.
@@ -1271,6 +1293,7 @@ onUserChange(user => {
 
   renderNavUser(user);
   updateHeroButtons(user);
+  updateHeroSurveyCount(true);
 
   // FIX: invalidar todo el cache al cambiar auth para que el feed
   // se recargue con los permisos correctos del nuevo estado.
